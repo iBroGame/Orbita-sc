@@ -1,0 +1,6 @@
+# Direct HTTPS on the VPS. Caddy requests the certificate from Let's Encrypt.
+# Do not put this host behind a Cloudflare proxy.
+orbitasc.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+}

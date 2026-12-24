@@ -1,1 +1,90 @@
-# Orbita-sc
+# Орбита (Orbita) — Star Citizen MFD-компаньон
+
+**Орбита** — веб- и Android-компаньон для Star Citizen: живой многофункциональный дисплей (MFD) корабля на телефоне или планшете рядом с ПК, плюс калькуляторы для добычи, переработки, торговли и сборок.
+
+> **This is an unofficial Star Citizen fan project, not affiliated with Cloud Imperium Games.**
+> Это неофициальный фанатский проект по Star Citizen, не связанный с Cloud Imperium Games.
+
+## Возможности
+
+### Живой кокпит SC 5.0 (вкладка «Полёт»)
+- Подключение к официальному **Star Citizen 5.0 Game Telemetry API** через локальный ПК-мост по домашней сети (LAN).
+- Телеметрия: модель и производитель корабля, щиты по 4 граням, корпус, SCM/NAV и скорость, квантовый режим, H₂/QT топливо, шасси, двери, замки, свет, VTOL, остаток ловушек Decoy/Noise, состояние питания узлов ON/OFF, сигнализаторы, HP/вода/еда пилота, aUEC, локация.
+- Команды в игру через официальный `TriggerGameAction`: щиты вперёд/назад/влево/вправо/баланс, SCM/NAV, шасси, двери/рампы, замки, свет, запрос посадки ATC, VTOL, квант, питание узлов. Опасные команды (катапульта, самоуничтожение) — только с удержанием 1.5 с.
+- Честно о данных: SC 5.0 API v1 **не** передаёт пипсы питания, IR/EM-сигнатуры, температуры узлов, данные скана камней и отстрел ловушек — приложение их не выдумывает.
+
+### Авто-тема MFD по производителю
+Стиль MFD автоматически подстраивается под производителя корабля из телеметрии: **Anvil, Drake, Aegis, Origin, RSI, Crusader, MISC/Mirai, Argo**. В демо-режиме корабль можно выбрать вручную в меню настроек (шестерёнка).
+
+### Переключаемый MFD + тактильный пульт
+- Зона приборов — переключаемые экраны MFD: `SELF STATUS` (щиты и броня), `POWER` (питание и системы), `FUEL & NAV` (топливо и статус), `COMMS` (Луна).
+- Отдельный тактильный пульт с группами **Бой / Корабль / Системы / Луна**; авто-переключение Бой↔Корабль по SCM/NAV и выпущенному шасси.
+
+### Майнинг и сальваж
+- **Майнинг**: RS-сигнатуры и кластеры, калькулятор раскалывания, таймеры переработки, «куда сдать», плюс пульт: режим майнинга, модули 1–3, модификатор, сброс нестабильного груза (удержание 1.5 с).
+- **Сальваж**: буфер SCU по кораблю (Vulture / Fortune / Reclaimer), «куда сдать», плюс пульт официальных команд сальважа: режим сальважа, модификаторы левый/правый/структурный, свести/развести лучи, ось разнесения, режим и сброс подвеса.
+
+## ПК-мост для Windows (LAN)
+
+Папка `bridge/orbita-bridge` (подробно — `bridge/orbita-bridge/README_RU.txt`):
+
+1. В Star Citizen включите **Game Telemetry** и **Game Telemetry Actions** (Options → Comms, FOIP & Head Tracking).
+2. Запустите `START_ORBITA_BRIDGE.bat` (нужен Node.js 20+; для проверки без игры — `START_ORBITA_DEMO.bat`). Разрешите Node.js в брандмауэре для частной сети.
+3. Отсканируйте QR-код из консоли камерой телефона — «Орбита» откроется и подключится к кораблю. Либо откройте настройки (шестерёнка) → «Мост 5.0» и введите адрес ПК и PIN.
+
+Мост работает только в локальной сети и пропускает команды только из белого списка официальных action ID.
+
+## Поддержать
+
+Orbita полностью бесплатна: все функции открыты всем. Поддержать разработку можно добровольным донатом на Boosty: [boosty.to/ibrogame](https://boosty.to/ibrogame). Это благодарность сообщества, а не оплата доступа; платных ограничений нет.
+
+## Android APK
+
+Готовый APK публикуется в релизах. Для сборки из исходников:
+
+```bash
+npm install
+npm run build
+./build-apk.sh 1.2.1     # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
+```
+
+Подпись берётся из файла вне репозитория (`<path-to-keystore.env>` по умолчанию, см. `android-app/app/build.gradle.kts`). Никогда не коммитьте keystore и пароли.
+
+## Разработка
+
+Node.js 22+.
+
+```bash
+npm install
+npm run dev          # API + сервер
+npm run dev:client   # Vite dev-сервер
+npm test             # vitest
+npx tsc --noEmit     # проверка типов
+npm run build        # dist/client + dist/server.cjs
+```
+
+Структура: `client/` — React-интерфейс, `shared/` — общая логика (телеметрия, MFD, темы брендов, майнинг, сальваж), `server/` — Express API, `bridge/` — ПК-мост SC 5.0, `android-app/` — Android-обёртка, `data/` — наборы данных калькуляторов.
+
+---
+
+## English
+
+**Orbita** is a web and Android companion for Star Citizen: a live ship MFD on a phone or tablet next to your PC, plus mining, refining, trade and ship-fit calculators.
+
+- Live cockpit over the official **Star Citizen 5.0 Game Telemetry API** via a local Windows LAN bridge, with official `TriggerGameAction` controls (hazard actions require a 1.5 s hold).
+- MFD theme auto-adapts to the ship manufacturer: Anvil, Drake, Aegis, Origin, RSI, Crusader, MISC/Mirai, Argo.
+- Switchable MFD screens (Self Status, Power, Fuel & Nav, Comms) separated from a tactile control deck (Combat / Ship / Systems / Luna).
+- Mining and Salvage tabs include calculator tools and tactile decks wired to official SC 5.0 actions.
+- Data honesty: the SC 5.0 API v1 does not expose power pips, IR/EM signatures, component temperatures or rock scan data, and Orbita does not fake them.
+
+Run locally: `npm install && npm test && npm run build && npm start`, then open http://127.0.0.1:8080.
+
+## Support
+
+Orbita is completely free and every feature is open to everyone. If you want to support development, voluntary community donations are welcome on Boosty: [boosty.to/ibrogame](https://boosty.to/ibrogame). Donations are a thank-you, not a payment for access; nothing is paywalled.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+**Disclaimer:** This is an unofficial Star Citizen fan project, not affiliated with Cloud Imperium Games. Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC / Cloud Imperium Rights Ltd.

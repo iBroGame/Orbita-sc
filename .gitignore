@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+android-app/build/
+android-app/app/build/
+android-app/.gradle/
+android-app/app/src/main/assets/web/
+android-app/local.properties
+.vite/
+android/
+ios/
+.capacitor/
+
+# Release binaries (publish via GitHub Releases, not the repo)
+releases/
+*.apk
+*.aab
+
+# Scratch / previews / screenshots
+tmp/
+previews/
+screenshots_apk/
+screenshots_v12/
+ui-concepts/
+
+# Local data caches
+data/cache/
+*.sqlite
+*.sqlite-journal
+
+# Secrets & signing material — never commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+*-keystore.env
+signing.properties
+
+# Logs & OS noise
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,363 @@
+{
+  "patch": "4.10.3-community",
+  "note": "Nine refinery methods and their published trade-offs (yield / cost / speed). Numeric factors are Orbita's tunable model of those trade-offs. Station modifiers are explicit dataset bonuses, shown in the UI. Sell prices are a UEX snapshot and can be overlaid from the live commodity cache. Stileron, Savrilium, Ouratite, Riccite, Lindinium, Aslarite, Torite, Tin, Silicon and Ice use community average prices; their minutes-per-SCU and yield bias are Orbita estimates in line with the other ores.",
+  "feeBase": 0.07,
+  "methods": [
+    {
+      "id": "dinyx",
+      "tier": "slow",
+      "care": "careful",
+      "yield": 0.95,
+      "timeFactor": 2.6,
+      "costFactor": 0.55
+    },
+    {
+      "id": "thermonatic",
+      "tier": "slow",
+      "care": "normal",
+      "yield": 0.8,
+      "timeFactor": 1.9,
+      "costFactor": 0.45
+    },
+    {
+      "id": "kazen",
+      "tier": "slow",
+      "care": "wasteful",
+      "yield": 0.62,
+      "timeFactor": 1.45,
+      "costFactor": 0.4
+    },
+    {
+      "id": "ferron",
+      "tier": "normal",
+      "care": "careful",
+      "yield": 0.93,
+      "timeFactor": 2.1,
+      "costFactor": 1
+    },
+    {
+      "id": "electrostarolysis",
+      "tier": "normal",
+      "care": "normal",
+      "yield": 0.78,
+      "timeFactor": 1,
+      "costFactor": 1
+    },
+    {
+      "id": "cormack",
+      "tier": "normal",
+      "care": "wasteful",
+      "yield": 0.58,
+      "timeFactor": 0.42,
+      "costFactor": 0.95
+    },
+    {
+      "id": "pyrometric",
+      "tier": "fast",
+      "care": "careful",
+      "yield": 0.9,
+      "timeFactor": 0.8,
+      "costFactor": 1.65
+    },
+    {
+      "id": "gaskin",
+      "tier": "fast",
+      "care": "normal",
+      "yield": 0.74,
+      "timeFactor": 0.5,
+      "costFactor": 1.75
+    },
+    {
+      "id": "xcr",
+      "tier": "fast",
+      "care": "wasteful",
+      "yield": 0.52,
+      "timeFactor": 0.28,
+      "costFactor": 1.9
+    }
+  ],
+  "stations": [
+    {
+      "id": "arc-l1",
+      "system": "Stanton",
+      "name": "ARC-L1 Wide Forest",
+      "yieldMul": 1,
+      "timeMul": 1,
+      "feeMul": 0.94
+    },
+    {
+      "id": "cru-l1",
+      "system": "Stanton",
+      "name": "CRU-L1 Ambitious Dream",
+      "yieldMul": 1.03,
+      "timeMul": 1.05,
+      "feeMul": 1
+    },
+    {
+      "id": "hur-l1",
+      "system": "Stanton",
+      "name": "HUR-L1 Green Glade",
+      "yieldMul": 1,
+      "timeMul": 0.92,
+      "feeMul": 1.04
+    },
+    {
+      "id": "hur-l2",
+      "system": "Stanton",
+      "name": "HUR-L2 Faithful Dream",
+      "yieldMul": 1.01,
+      "timeMul": 1,
+      "feeMul": 0.96
+    },
+    {
+      "id": "mic-l1",
+      "system": "Stanton",
+      "name": "MIC-L1 Shallow Frontier",
+      "yieldMul": 1.02,
+      "timeMul": 1.06,
+      "feeMul": 1.02
+    },
+    {
+      "id": "checkmate",
+      "system": "Pyro",
+      "name": "Checkmate",
+      "yieldMul": 0.98,
+      "timeMul": 1.04,
+      "feeMul": 0.9
+    },
+    {
+      "id": "orbituary",
+      "system": "Pyro",
+      "name": "Orbituary",
+      "yieldMul": 1,
+      "timeMul": 1,
+      "feeMul": 0.92
+    },
+    {
+      "id": "ruin",
+      "system": "Pyro",
+      "name": "Ruin Station",
+      "yieldMul": 0.97,
+      "timeMul": 0.96,
+      "feeMul": 0.88
+    }
+  ],
+  "ores": [
+    {
+      "id": "quantainium",
+      "name": "Quantainium",
+      "sellPrice": 147083,
+      "minutesPerScu": 6.5,
+      "yieldBias": 0.9,
+      "volatile": true
+    },
+    {
+      "id": "bexalite",
+      "name": "Bexalite",
+      "sellPrice": 28784,
+      "minutesPerScu": 4.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "taranite",
+      "name": "Taranite",
+      "sellPrice": 25945,
+      "minutesPerScu": 4,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "borase",
+      "name": "Borase",
+      "sellPrice": 26842,
+      "minutesPerScu": 3.8,
+      "yieldBias": 0.97,
+      "volatile": false
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "sellPrice": 28443,
+      "minutesPerScu": 3.6,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "beryl",
+      "name": "Beryl",
+      "sellPrice": 19640,
+      "minutesPerScu": 3.4,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "laranite",
+      "name": "Laranite",
+      "sellPrice": 8466,
+      "minutesPerScu": 3.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "agricium",
+      "name": "Agricium",
+      "sellPrice": 9685,
+      "minutesPerScu": 3.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "tungsten",
+      "name": "Tungsten",
+      "sellPrice": 10286,
+      "minutesPerScu": 3.5,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "titanium",
+      "name": "Titanium",
+      "sellPrice": 8077,
+      "minutesPerScu": 3,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "diamond",
+      "name": "Diamond",
+      "sellPrice": 7513,
+      "minutesPerScu": 3.3,
+      "yieldBias": 0.98,
+      "volatile": false
+    },
+    {
+      "id": "hephaestanite",
+      "name": "Hephaestanite",
+      "sellPrice": 4634,
+      "minutesPerScu": 2.8,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "quartz",
+      "name": "Quartz",
+      "sellPrice": 4390,
+      "minutesPerScu": 2.4,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "copper",
+      "name": "Copper",
+      "sellPrice": 3737,
+      "minutesPerScu": 2.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "corundum",
+      "name": "Corundum",
+      "sellPrice": 3686,
+      "minutesPerScu": 2.3,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "aluminum",
+      "name": "Aluminum",
+      "sellPrice": 3631,
+      "minutesPerScu": 2.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "iron",
+      "name": "Iron",
+      "sellPrice": 3348,
+      "minutesPerScu": 2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "stileron",
+      "name": "Stileron",
+      "sellPrice": 136000,
+      "minutesPerScu": 6.0,
+      "yieldBias": 0.92,
+      "volatile": true
+    },
+    {
+      "id": "savrilium",
+      "name": "Savrilium",
+      "sellPrice": 120000,
+      "minutesPerScu": 6.0,
+      "yieldBias": 0.92,
+      "volatile": true
+    },
+    {
+      "id": "ouratite",
+      "name": "Ouratite",
+      "sellPrice": 44200,
+      "minutesPerScu": 4.8,
+      "yieldBias": 0.96,
+      "volatile": false
+    },
+    {
+      "id": "riccite",
+      "name": "Riccite",
+      "sellPrice": 70300,
+      "minutesPerScu": 4.8,
+      "yieldBias": 0.92,
+      "volatile": true
+    },
+    {
+      "id": "lindinium",
+      "name": "Lindinium",
+      "sellPrice": 47400,
+      "minutesPerScu": 4.8,
+      "yieldBias": 0.92,
+      "volatile": true
+    },
+    {
+      "id": "aslarite",
+      "name": "Aslarite",
+      "sellPrice": 5100,
+      "minutesPerScu": 3.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "torite",
+      "name": "Torite",
+      "sellPrice": 7400,
+      "minutesPerScu": 3.1,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "tin",
+      "name": "Tin",
+      "sellPrice": 3800,
+      "minutesPerScu": 2.2,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "silicon",
+      "name": "Silicon",
+      "sellPrice": 2400,
+      "minutesPerScu": 2.3,
+      "yieldBias": 1,
+      "volatile": false
+    },
+    {
+      "id": "ice",
+      "name": "Ice",
+      "sellPrice": 5200,
+      "minutesPerScu": 1.8,
+      "yieldBias": 1,
+      "volatile": false
+    }
+  ]
+}

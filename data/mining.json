@@ -1,0 +1,679 @@
+{
+ "patch": "4.10.3-community",
+ "note": "Community reference for the fracture minigame. Module percentages follow published item cards. Laser power is on a 0–100 break scale so it can be compared with rock resistance. Edit this file after a patch — the server reads it from disk.",
+ "ships": [
+  {
+   "id": "roc",
+   "name": "ROC",
+   "maker": "Greycat Industrial",
+   "laserSize": 0,
+   "minMass": 0.2,
+   "maxMass": 25,
+   "role": "deposit",
+   "holdScu": 1
+  },
+  {
+   "id": "roc-ds",
+   "name": "ROC-DS",
+   "maker": "Greycat Industrial",
+   "laserSize": 0,
+   "minMass": 0.2,
+   "maxMass": 25,
+   "role": "deposit",
+   "holdScu": 1
+  },
+  {
+   "id": "prospector",
+   "name": "Prospector",
+   "maker": "MISC",
+   "laserSize": 1,
+   "minMass": 50,
+   "maxMass": 8000,
+   "role": "asteroid",
+   "holdScu": 32,
+   "pods": {
+    "count": 4,
+    "options": [
+     {
+      "id": "stock",
+      "podScu": 8
+     },
+     {
+      "id": "argo",
+      "podScu": 12
+     },
+     {
+      "id": "enhanced",
+      "podScu": 15
+     }
+    ]
+   }
+  },
+  {
+   "id": "mole",
+   "name": "MOLE",
+   "maker": "Argo Astronautics",
+   "laserSize": 2,
+   "minMass": 50,
+   "maxMass": 20000,
+   "role": "asteroid",
+   "holdScu": 96,
+   "pods": {
+    "count": 8,
+    "options": [
+     {
+      "id": "stock",
+      "podScu": 12
+     },
+     {
+      "id": "enhanced",
+      "podScu": 15
+     }
+    ]
+   }
+  },
+  {
+   "id": "golem",
+   "name": "Golem",
+   "maker": "Drake Interplanetary",
+   "laserSize": 1,
+   "minMass": 50,
+   "maxMass": 8000,
+   "role": "asteroid",
+   "holdScu": 32,
+   "pods": {
+    "count": 2,
+    "options": [
+     {
+      "id": "stock",
+      "podScu": 16
+     },
+     {
+      "id": "mc4",
+      "podScu": 20
+     }
+    ]
+   }
+  }
+ ],
+ "lasers": [
+  {
+   "id": "arbor-roc",
+   "name": "Arbor Micro",
+   "size": 0,
+   "power": 52,
+   "window": 20,
+   "instability": 2,
+   "extraction": 0.9,
+   "moduleSlots": 1,
+   "price": 12000
+  },
+  {
+   "id": "impact-roc",
+   "name": "Impact Micro",
+   "size": 0,
+   "power": 66,
+   "window": 11,
+   "instability": 8,
+   "extraction": 1.05,
+   "moduleSlots": 1,
+   "price": 14500
+  },
+  {
+   "id": "arbor-mh1",
+   "name": "Arbor MH1",
+   "size": 1,
+   "power": 58,
+   "window": 16,
+   "instability": 4,
+   "extraction": 1,
+   "moduleSlots": 3,
+   "price": 45000
+  },
+  {
+   "id": "helix-i",
+   "name": "Helix I",
+   "size": 1,
+   "power": 72,
+   "window": 9,
+   "instability": 11,
+   "extraction": 1.2,
+   "moduleSlots": 2,
+   "price": 82000
+  },
+  {
+   "id": "lancet-mh1",
+   "name": "Lancet MH1",
+   "size": 1,
+   "power": 46,
+   "window": 26,
+   "instability": 0,
+   "extraction": 0.8,
+   "moduleSlots": 3,
+   "price": 67000
+  },
+  {
+   "id": "impact-i",
+   "name": "Impact I",
+   "size": 1,
+   "power": 80,
+   "window": 7,
+   "instability": 15,
+   "extraction": 1.05,
+   "moduleSlots": 1,
+   "price": 54000
+  },
+  {
+   "id": "hofstede-s1",
+   "name": "Hofstede S1",
+   "size": 1,
+   "power": 55,
+   "window": 14,
+   "instability": 5,
+   "extraction": 1.35,
+   "moduleSlots": 2,
+   "price": 48000
+  },
+  {
+   "id": "arbor-mh2",
+   "name": "Arbor MH2",
+   "size": 2,
+   "power": 74,
+   "window": 15,
+   "instability": 5,
+   "extraction": 1.05,
+   "moduleSlots": 3,
+   "price": 125000
+  },
+  {
+   "id": "helix-ii",
+   "name": "Helix II",
+   "size": 2,
+   "power": 86,
+   "window": 8,
+   "instability": 13,
+   "extraction": 1.25,
+   "moduleSlots": 2,
+   "price": 168000
+  },
+  {
+   "id": "lancet-mh2",
+   "name": "Lancet MH2",
+   "size": 2,
+   "power": 62,
+   "window": 24,
+   "instability": 1,
+   "extraction": 0.85,
+   "moduleSlots": 3,
+   "price": 154000
+  },
+  {
+   "id": "impact-ii",
+   "name": "Impact II",
+   "size": 2,
+   "power": 94,
+   "window": 6,
+   "instability": 17,
+   "extraction": 1.1,
+   "moduleSlots": 1,
+   "price": 139000
+  }
+ ],
+ "modules": [
+  {
+   "id": "focus",
+   "name": "Focus",
+   "kind": "passive",
+   "powerMul": 0.85,
+   "windowAdd": 30,
+   "price": 3989,
+   "uses": null,
+   "durationSec": null
+  },
+  {
+   "id": "focus-2",
+   "name": "Focus II",
+   "kind": "passive",
+   "powerMul": 0.9,
+   "windowAdd": 37,
+   "price": 11957,
+   "uses": null,
+   "durationSec": null
+  },
+  {
+   "id": "focus-3",
+   "name": "Focus III",
+   "kind": "passive",
+   "powerMul": 0.95,
+   "windowAdd": 40,
+   "price": 40000,
+   "uses": null,
+   "durationSec": null
+  },
+  {
+   "id": "fltr",
+   "name": "FLTR",
+   "kind": "passive",
+   "extractionMul": 0.85,
+   "inertReduction": 20,
+   "price": 18500,
+   "uses": null,
+   "durationSec": null
+  },
+  {
+   "id": "fltr-xl",
+   "name": "FLTR-XL",
+   "kind": "passive",
+   "extractionMul": 0.95,
+   "inertReduction": 24,
+   "price": 59786,
+   "uses": null,
+   "durationSec": null
+  },
+  {
+   "id": "xtr-xl",
+   "name": "XTR-XL",
+   "kind": "passive",
+   "extractionMul": 0.95,
+   "windowAdd": 25,
+   "price": 20000,
+   "uses": null,
+   "durationSec": null
+  },
+  {
+   "id": "rime",
+   "name": "Rime",
+   "kind": "active",
+   "powerMul": 0.85,
+   "resistanceAdd": -25,
+   "price": 1097,
+   "uses": 10,
+   "durationSec": 20
+  },
+  {
+   "id": "stampede",
+   "name": "Stampede",
+   "kind": "active",
+   "powerMul": 1.35,
+   "instabilityAdd": -10,
+   "extractionMul": 0.85,
+   "price": 1396,
+   "uses": 6,
+   "durationSec": 30
+  },
+  {
+   "id": "surge",
+   "name": "Surge",
+   "kind": "active",
+   "powerMul": 1.5,
+   "resistanceAdd": -15,
+   "instabilityAdd": 10,
+   "price": 1400,
+   "uses": 7,
+   "durationSec": 15
+  },
+  {
+   "id": "brandt",
+   "name": "Brandt",
+   "kind": "active",
+   "powerMul": 1.35,
+   "resistanceAdd": 15,
+   "price": 2200,
+   "uses": 5,
+   "durationSec": 60
+  },
+  {
+   "id": "forel",
+   "name": "Forel",
+   "kind": "active",
+   "extractionMul": 1.5,
+   "resistanceAdd": 15,
+   "price": 1800,
+   "uses": 6,
+   "durationSec": 60
+  },
+  {
+   "id": "lifeline",
+   "name": "Lifeline",
+   "kind": "active",
+   "instabilityAdd": -20,
+   "resistanceAdd": -15,
+   "price": 2600,
+   "uses": 3,
+   "durationSec": 15
+  },
+  {
+   "id": "optimum",
+   "name": "Optimum",
+   "kind": "active",
+   "powerMul": 0.85,
+   "instabilityAdd": -10,
+   "price": 1600,
+   "uses": 5,
+   "durationSec": 60
+  },
+  {
+   "id": "torpid",
+   "name": "Torpid",
+   "kind": "active",
+   "timeMul": 0.72,
+   "price": 1750,
+   "uses": 5,
+   "durationSec": 60
+  }
+ ],
+ "signatures": [
+  {
+   "id": "quantainium",
+   "oreId": "quantainium",
+   "kind": "asteroid",
+   "rsMin": 8500,
+   "rsMax": 14500,
+   "resMin": 35,
+   "resMax": 75,
+   "instMin": 45,
+   "instMax": 90,
+   "massMin": 1500,
+   "massMax": 7000
+  },
+  {
+   "id": "bexalite",
+   "oreId": "bexalite",
+   "kind": "asteroid",
+   "rsMin": 7000,
+   "rsMax": 11000,
+   "resMin": 28,
+   "resMax": 60,
+   "instMin": 20,
+   "instMax": 55,
+   "massMin": 1200,
+   "massMax": 6500
+  },
+  {
+   "id": "taranite",
+   "oreId": "taranite",
+   "kind": "asteroid",
+   "rsMin": 5600,
+   "rsMax": 8800,
+   "resMin": 25,
+   "resMax": 55,
+   "instMin": 18,
+   "instMax": 48,
+   "massMin": 1000,
+   "massMax": 6000
+  },
+  {
+   "id": "gold",
+   "oreId": "gold",
+   "kind": "asteroid",
+   "rsMin": 4800,
+   "rsMax": 7600,
+   "resMin": 22,
+   "resMax": 50,
+   "instMin": 12,
+   "instMax": 40,
+   "massMin": 800,
+   "massMax": 5500
+  },
+  {
+   "id": "laranite",
+   "oreId": "laranite",
+   "kind": "asteroid",
+   "rsMin": 4000,
+   "rsMax": 6500,
+   "resMin": 18,
+   "resMax": 45,
+   "instMin": 10,
+   "instMax": 35,
+   "massMin": 700,
+   "massMax": 5000
+  },
+  {
+   "id": "agricium",
+   "oreId": "agricium",
+   "kind": "asteroid",
+   "rsMin": 3400,
+   "rsMax": 5600,
+   "resMin": 15,
+   "resMax": 40,
+   "instMin": 8,
+   "instMax": 30,
+   "massMin": 600,
+   "massMax": 4500
+  },
+  {
+   "id": "hephaestanite",
+   "oreId": "hephaestanite",
+   "kind": "asteroid",
+   "rsMin": 2800,
+   "rsMax": 4600,
+   "resMin": 12,
+   "resMax": 36,
+   "instMin": 8,
+   "instMax": 28,
+   "massMin": 500,
+   "massMax": 4000
+  },
+  {
+   "id": "titanium",
+   "oreId": "titanium",
+   "kind": "asteroid",
+   "rsMin": 2000,
+   "rsMax": 3600,
+   "resMin": 10,
+   "resMax": 32,
+   "instMin": 5,
+   "instMax": 22,
+   "massMin": 400,
+   "massMax": 3500
+  },
+  {
+   "id": "diamond",
+   "oreId": "diamond",
+   "kind": "asteroid",
+   "rsMin": 2500,
+   "rsMax": 4200,
+   "resMin": 20,
+   "resMax": 48,
+   "instMin": 6,
+   "instMax": 24,
+   "massMin": 400,
+   "massMax": 3000
+  },
+  {
+   "id": "beryl",
+   "oreId": "beryl",
+   "kind": "asteroid",
+   "rsMin": 1500,
+   "rsMax": 2800,
+   "resMin": 8,
+   "resMax": 28,
+   "instMin": 4,
+   "instMax": 18,
+   "massMin": 300,
+   "massMax": 2800
+  },
+  {
+   "id": "borase",
+   "oreId": "borase",
+   "kind": "asteroid",
+   "rsMin": 1200,
+   "rsMax": 2300,
+   "resMin": 14,
+   "resMax": 38,
+   "instMin": 10,
+   "instMax": 32,
+   "massMin": 300,
+   "massMax": 2600
+  },
+  {
+   "id": "tungsten",
+   "oreId": "tungsten",
+   "kind": "asteroid",
+   "rsMin": 1800,
+   "rsMax": 3200,
+   "resMin": 16,
+   "resMax": 40,
+   "instMin": 6,
+   "instMax": 20,
+   "massMin": 500,
+   "massMax": 4000
+  },
+  {
+   "id": "corundum",
+   "oreId": "corundum",
+   "kind": "asteroid",
+   "rsMin": 900,
+   "rsMax": 1800,
+   "resMin": 6,
+   "resMax": 22,
+   "instMin": 3,
+   "instMax": 14,
+   "massMin": 200,
+   "massMax": 2200
+  },
+  {
+   "id": "quartz",
+   "oreId": "quartz",
+   "kind": "asteroid",
+   "rsMin": 600,
+   "rsMax": 1400,
+   "resMin": 4,
+   "resMax": 18,
+   "instMin": 2,
+   "instMax": 12,
+   "massMin": 200,
+   "massMax": 2000
+  },
+  {
+   "id": "aluminum",
+   "oreId": "aluminum",
+   "kind": "asteroid",
+   "rsMin": 400,
+   "rsMax": 1000,
+   "resMin": 3,
+   "resMax": 14,
+   "instMin": 2,
+   "instMax": 10,
+   "massMin": 200,
+   "massMax": 1800
+  },
+  {
+   "id": "copper",
+   "oreId": "copper",
+   "kind": "asteroid",
+   "rsMin": 300,
+   "rsMax": 800,
+   "resMin": 3,
+   "resMax": 12,
+   "instMin": 1,
+   "instMax": 8,
+   "massMin": 150,
+   "massMax": 1600
+  },
+  {
+   "id": "iron",
+   "oreId": "iron",
+   "kind": "asteroid",
+   "rsMin": 150,
+   "rsMax": 500,
+   "resMin": 2,
+   "resMax": 10,
+   "instMin": 1,
+   "instMax": 6,
+   "massMin": 150,
+   "massMax": 1500
+  },
+  {
+   "id": "inert",
+   "oreId": null,
+   "kind": "asteroid",
+   "rsMin": 50,
+   "rsMax": 250,
+   "resMin": 1,
+   "resMax": 8,
+   "instMin": 0,
+   "instMax": 5,
+   "massMin": 100,
+   "massMax": 2000
+  },
+  {
+   "id": "hadanite",
+   "oreId": null,
+   "kind": "deposit",
+   "rsMin": 2800,
+   "rsMax": 4600,
+   "resMin": 30,
+   "resMax": 65,
+   "instMin": 15,
+   "instMax": 45,
+   "massMin": 2,
+   "massMax": 18
+  },
+  {
+   "id": "dolivine",
+   "oreId": null,
+   "kind": "deposit",
+   "rsMin": 1800,
+   "rsMax": 3200,
+   "resMin": 18,
+   "resMax": 45,
+   "instMin": 8,
+   "instMax": 28,
+   "massMin": 1,
+   "massMax": 14
+  },
+  {
+   "id": "aphorite",
+   "oreId": null,
+   "kind": "deposit",
+   "rsMin": 1400,
+   "rsMax": 2600,
+   "resMin": 12,
+   "resMax": 36,
+   "instMin": 6,
+   "instMax": 22,
+   "massMin": 1,
+   "massMax": 12
+  },
+  {
+   "id": "janalite",
+   "oreId": null,
+   "kind": "deposit",
+   "rsMin": 900,
+   "rsMax": 1800,
+   "resMin": 8,
+   "resMax": 28,
+   "instMin": 4,
+   "instMax": 16,
+   "massMin": 1,
+   "massMax": 10
+  },
+  {
+   "id": "feynmaline",
+   "oreId": null,
+   "kind": "deposit",
+   "rsMin": 600,
+   "rsMax": 1400,
+   "resMin": 6,
+   "resMax": 22,
+   "instMin": 3,
+   "instMax": 14,
+   "massMin": 0.5,
+   "massMax": 8
+  },
+  {
+   "id": "quantainium-deposit",
+   "oreId": "quantainium",
+   "kind": "deposit",
+   "rsMin": 3200,
+   "rsMax": 5200,
+   "resMin": 40,
+   "resMax": 78,
+   "instMin": 40,
+   "instMax": 85,
+   "massMin": 2,
+   "massMax": 16
+  }
+ ]
+}

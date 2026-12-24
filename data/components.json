@@ -1,0 +1,97 @@
+{
+  "patch": "4.10.3-community",
+  "note": "Component stats are anchored to public vehicle pages (Alpha 4.10.3) where a stock part is named, and filled out with grade variants so the advisor can actually choose. Prices are shop-scale aUEC, not live. Edit freely.",
+  "components": [
+    { "id": "durango-s1", "name": "Durango", "type": "power", "size": 1, "grade": "civilian", "output": 12, "powerDraw": 0, "heat": 6, "em": 6, "ir": 4, "price": 14000, "shop": "Dumpers Depot, Area18" },
+    { "id": "regulus-s1", "name": "Regulus", "type": "power", "size": 1, "grade": "military", "output": 16, "powerDraw": 0, "heat": 12, "em": 14, "ir": 8, "price": 72000, "shop": "CenterMass, Area18" },
+    { "id": "eclipse-s1", "name": "Eclipse", "type": "power", "size": 1, "grade": "stealth", "output": 11, "powerDraw": 0, "heat": 5, "em": 3, "ir": 2, "price": 110000, "shop": "Grim HEX" },
+    { "id": "vortex-s1", "name": "Vortex", "type": "power", "size": 1, "grade": "competition", "output": 18, "powerDraw": 0, "heat": 14, "em": 16, "ir": 10, "price": 130000, "shop": "Cousin Crow's, Orison" },
+
+    { "id": "daybreak-s2", "name": "DayBreak", "type": "power", "size": 2, "grade": "civilian", "output": 18, "powerDraw": 0, "heat": 8, "em": 10, "ir": 6, "price": 48000, "shop": "Dumpers Depot, Area18" },
+    { "id": "diligence-s2", "name": "Diligence", "type": "power", "size": 2, "grade": "industrial", "output": 19, "powerDraw": 0, "heat": 7, "em": 9, "ir": 6, "price": 76000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "trommel-s2", "name": "Trommel", "type": "power", "size": 2, "grade": "industrial", "output": 17, "powerDraw": 0, "heat": 6, "em": 8, "ir": 5, "price": 52000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "maelstrom-s2", "name": "Maelstrom", "type": "power", "size": 2, "grade": "military", "output": 20, "powerDraw": 0, "heat": 13, "em": 16, "ir": 9, "price": 155000, "shop": "CenterMass, Area18" },
+    { "id": "whisper-s2", "name": "Whisper", "type": "power", "size": 2, "grade": "stealth", "output": 14, "powerDraw": 0, "heat": 5, "em": 4, "ir": 2, "price": 210000, "shop": "Grim HEX" },
+
+    { "id": "newdawn-s3", "name": "NewDawn", "type": "power", "size": 3, "grade": "civilian", "output": 22, "powerDraw": 0, "heat": 10, "em": 12, "ir": 7, "price": 140000, "shop": "Dumpers Depot, Area18" },
+    { "id": "ginzel-s3", "name": "Ginzel", "type": "power", "size": 3, "grade": "industrial", "output": 23, "powerDraw": 0, "heat": 9, "em": 11, "ir": 6, "price": 185000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "citadel-s3", "name": "Citadel", "type": "power", "size": 3, "grade": "military", "output": 28, "powerDraw": 0, "heat": 16, "em": 20, "ir": 12, "price": 420000, "shop": "CenterMass, Area18" },
+    { "id": "umbra-s3", "name": "Umbra", "type": "power", "size": 3, "grade": "stealth", "output": 18, "powerDraw": 0, "heat": 7, "em": 5, "ir": 3, "price": 460000, "shop": "Grim HEX" },
+
+    { "id": "breeze-s1", "name": "Breeze", "type": "cooler", "size": 1, "grade": "civilian", "cooling": 26, "powerDraw": 1, "heat": 2, "em": 4, "ir": 3, "price": 9000, "shop": "Dumpers Depot, Area18" },
+    { "id": "bracer-s1", "name": "Bracer", "type": "cooler", "size": 1, "grade": "military", "cooling": 34, "powerDraw": 1, "heat": 3, "em": 8, "ir": 5, "price": 28000, "shop": "CenterMass, Area18" },
+    { "id": "veil-s1", "name": "Veil", "type": "cooler", "size": 1, "grade": "stealth", "cooling": 22, "powerDraw": 1, "heat": 1, "em": 2, "ir": 1, "price": 86000, "shop": "Grim HEX" },
+
+    { "id": "coldsnap-s2", "name": "ColdSnap", "type": "cooler", "size": 2, "grade": "civilian", "cooling": 34, "powerDraw": 1, "heat": 3, "em": 6, "ir": 4, "price": 42000, "shop": "Dumpers Depot, Area18" },
+    { "id": "coolcore-s2", "name": "CoolCore", "type": "cooler", "size": 2, "grade": "industrial", "cooling": 41, "powerDraw": 1, "heat": 3, "em": 5, "ir": 4, "price": 68000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "arctic-s2", "name": "Arctic", "type": "cooler", "size": 2, "grade": "military", "cooling": 46, "powerDraw": 1, "heat": 4, "em": 10, "ir": 6, "price": 120000, "shop": "CenterMass, Area18" },
+    { "id": "frost-s2", "name": "Frost-Star EX", "type": "cooler", "size": 2, "grade": "civilian", "cooling": 34, "powerDraw": 1, "heat": 3, "em": 6, "ir": 4, "price": 55000, "shop": "Tammany & Sons, Lorville" },
+    { "id": "shade-cool-s2", "name": "Shade", "type": "cooler", "size": 2, "grade": "stealth", "cooling": 30, "powerDraw": 1, "heat": 2, "em": 2, "ir": 1, "price": 175000, "shop": "Grim HEX" },
+
+    { "id": "frost-xl-s3", "name": "Frost-Star XL", "type": "cooler", "size": 3, "grade": "civilian", "cooling": 45, "powerDraw": 2, "heat": 4, "em": 8, "ir": 5, "price": 160000, "shop": "Dumpers Depot, Area18" },
+    { "id": "thermalcore-s3", "name": "ThermalCore", "type": "cooler", "size": 3, "grade": "industrial", "cooling": 52, "powerDraw": 2, "heat": 4, "em": 7, "ir": 5, "price": 190000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "glacier-s3", "name": "Glacier", "type": "cooler", "size": 3, "grade": "military", "cooling": 60, "powerDraw": 2, "heat": 5, "em": 12, "ir": 7, "price": 280000, "shop": "CenterMass, Area18" },
+    { "id": "hush-s3", "name": "Hush", "type": "cooler", "size": 3, "grade": "stealth", "cooling": 38, "powerDraw": 1, "heat": 2, "em": 3, "ir": 2, "price": 340000, "shop": "Grim HEX" },
+
+    { "id": "fr66-s1", "name": "FR-66", "type": "shield", "size": 1, "grade": "civilian", "shieldHp": 2400, "powerDraw": 2, "heat": 4, "em": 8, "ir": 4, "price": 18000, "shop": "Dumpers Depot, Area18" },
+    { "id": "allstop-s1", "name": "AllStop", "type": "shield", "size": 1, "grade": "military", "shieldHp": 3168, "powerDraw": 3, "heat": 6, "em": 14, "ir": 6, "price": 62000, "shop": "CenterMass, Area18" },
+    { "id": "mirage-s1", "name": "Mirage", "type": "shield", "size": 1, "grade": "stealth", "shieldHp": 1700, "powerDraw": 2, "heat": 3, "em": 3, "ir": 2, "price": 125000, "shop": "Grim HEX" },
+
+    { "id": "stop-s2", "name": "STOP", "type": "shield", "size": 2, "grade": "civilian", "shieldHp": 7200, "powerDraw": 3, "heat": 6, "em": 12, "ir": 6, "price": 85000, "shop": "Dumpers Depot, Area18" },
+    { "id": "bulwark-s2", "name": "Bulwark", "type": "shield", "size": 2, "grade": "industrial", "shieldHp": 11000, "powerDraw": 4, "heat": 7, "em": 10, "ir": 6, "price": 140000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "palisade-s2", "name": "Palisade", "type": "shield", "size": 2, "grade": "military", "shieldHp": 9000, "powerDraw": 4, "heat": 8, "em": 18, "ir": 8, "price": 175000, "shop": "CenterMass, Area18" },
+    { "id": "shroud-s2", "name": "Shroud", "type": "shield", "size": 2, "grade": "stealth", "shieldHp": 4800, "powerDraw": 3, "heat": 4, "em": 4, "ir": 2, "price": 240000, "shop": "Grim HEX" },
+
+    { "id": "akura-s3", "name": "5CA Akura", "type": "shield", "size": 3, "grade": "civilian", "shieldHp": 100000, "powerDraw": 5, "heat": 8, "em": 16, "ir": 8, "price": 260000, "shop": "Tammany & Sons, Lorville" },
+    { "id": "stronghold-s3", "name": "Stronghold", "type": "shield", "size": 3, "grade": "industrial", "shieldHp": 72000, "powerDraw": 5, "heat": 8, "em": 14, "ir": 7, "price": 310000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "fortress-s3", "name": "Fortress", "type": "shield", "size": 3, "grade": "military", "shieldHp": 86000, "powerDraw": 6, "heat": 10, "em": 24, "ir": 12, "price": 480000, "shop": "CenterMass, Area18" },
+    { "id": "ghost-s3", "name": "Ghost", "type": "shield", "size": 3, "grade": "stealth", "shieldHp": 42000, "powerDraw": 4, "heat": 5, "em": 5, "ir": 3, "price": 620000, "shop": "Grim HEX" },
+
+    { "id": "eos-s1", "name": "Eos", "type": "quantum", "size": 1, "grade": "civilian", "speedKms": 199000, "efficiency": 25.1, "powerDraw": 1, "heat": 3, "em": 10, "ir": 6, "price": 28000, "shop": "Platinum Bay, Port Tressler" },
+    { "id": "beacon-s1", "name": "Beacon", "type": "quantum", "size": 1, "grade": "military", "speedKms": 161000, "efficiency": 31, "powerDraw": 1, "heat": 4, "em": 16, "ir": 8, "price": 46000, "shop": "CenterMass, Area18" },
+    { "id": "spectre-s1", "name": "Spectre", "type": "quantum", "size": 1, "grade": "stealth", "speedKms": 142000, "efficiency": 22, "powerDraw": 1, "heat": 2, "em": 4, "ir": 2, "price": 155000, "shop": "Grim HEX" },
+    { "id": "drift-s1", "name": "Drift", "type": "quantum", "size": 1, "grade": "competition", "speedKms": 236000, "efficiency": 38, "powerDraw": 1, "heat": 5, "em": 18, "ir": 10, "price": 118000, "shop": "Cousin Crow's, Orison" },
+
+    { "id": "odyssey-s2", "name": "Odyssey", "type": "quantum", "size": 2, "grade": "civilian", "speedKms": 238000, "efficiency": 70, "powerDraw": 2, "heat": 4, "em": 12, "ir": 7, "price": 92000, "shop": "Dumpers Depot, Area18" },
+    { "id": "torrent-s2", "name": "Torrent", "type": "quantum", "size": 2, "grade": "civilian", "speedKms": 263000, "efficiency": 83.5, "powerDraw": 2, "heat": 4, "em": 13, "ir": 7, "price": 110000, "shop": "Tammany & Sons, Lorville" },
+    { "id": "bolon-s2", "name": "Bolon", "type": "quantum", "size": 2, "grade": "industrial", "speedKms": 276000, "efficiency": 72.5, "powerDraw": 2, "heat": 4, "em": 11, "ir": 6, "price": 148000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "huracan-s2", "name": "Huracan", "type": "quantum", "size": 2, "grade": "industrial", "speedKms": 304000, "efficiency": 65.9, "powerDraw": 2, "heat": 5, "em": 12, "ir": 7, "price": 198000, "shop": "Platinum Bay, CRU-L1" },
+    { "id": "sparkfire-s2", "name": "SparkFire", "type": "quantum", "size": 2, "grade": "competition", "speedKms": 301000, "efficiency": 73.1, "powerDraw": 2, "heat": 5, "em": 20, "ir": 12, "price": 236000, "shop": "Cousin Crow's, Orison" },
+    { "id": "shade-qd-s2", "name": "Shade", "type": "quantum", "size": 2, "grade": "stealth", "speedKms": 188000, "efficiency": 48, "powerDraw": 2, "heat": 3, "em": 5, "ir": 2, "price": 275000, "shop": "Grim HEX" },
+
+    { "id": "kama-s3", "name": "Kama", "type": "quantum", "size": 3, "grade": "civilian", "speedKms": 280000, "efficiency": 90, "powerDraw": 3, "heat": 6, "em": 16, "ir": 8, "price": 210000, "shop": "Dumpers Depot, Area18" },
+    { "id": "wanderer-s3", "name": "Wanderer", "type": "quantum", "size": 3, "grade": "civilian", "speedKms": 460000, "efficiency": 84.8, "powerDraw": 3, "heat": 6, "em": 18, "ir": 9, "price": 360000, "shop": "New Babbage" },
+    { "id": "rampart-s3", "name": "Rampart", "type": "quantum", "size": 3, "grade": "military", "speedKms": 340000, "efficiency": 68, "powerDraw": 3, "heat": 7, "em": 22, "ir": 12, "price": 440000, "shop": "CenterMass, Area18" },
+    { "id": "null-s3", "name": "Null", "type": "quantum", "size": 3, "grade": "stealth", "speedKms": 250000, "efficiency": 55, "powerDraw": 3, "heat": 4, "em": 6, "ir": 3, "price": 510000, "shop": "Grim HEX" },
+
+    { "id": "civil-s1", "name": "9-Series Repeater", "type": "weapon", "size": 1, "grade": "civilian", "kind": "repeater", "burstDps": 150, "sustainedDps": 120, "alpha": 12, "powerDraw": 0.5, "heat": 3, "em": 8, "ir": 4, "price": 6000, "shop": "Dumpers Depot, Area18" },
+    { "id": "bulldog-s1", "name": "CF-117 Bulldog", "type": "weapon", "size": 1, "grade": "military", "kind": "repeater", "burstDps": 210, "sustainedDps": 165, "alpha": 16, "powerDraw": 0.6, "heat": 4, "em": 12, "ir": 6, "price": 16000, "shop": "CenterMass, Area18" },
+    { "id": "omni-s1", "name": "Omnisky III", "type": "weapon", "size": 1, "grade": "civilian", "kind": "cannon", "burstDps": 180, "sustainedDps": 80, "alpha": 70, "powerDraw": 0.8, "heat": 5, "em": 14, "ir": 7, "price": 19000, "shop": "Cousin Crow's, Orison" },
+    { "id": "saw-s1", "name": "Sledge I", "type": "weapon", "size": 1, "grade": "military", "kind": "gatling", "burstDps": 260, "sustainedDps": 260, "alpha": 12, "powerDraw": 0.4, "heat": 2, "em": 6, "ir": 8, "price": 14000, "shop": "CenterMass, Area18" },
+    { "id": "whisper-gun-s1", "name": "Whisper-11", "type": "weapon", "size": 1, "grade": "stealth", "kind": "repeater", "burstDps": 140, "sustainedDps": 110, "alpha": 12, "powerDraw": 0.5, "heat": 2, "em": 3, "ir": 2, "price": 72000, "shop": "Grim HEX" },
+
+    { "id": "civil-s2", "name": "9-Series Repeater", "type": "weapon", "size": 2, "grade": "civilian", "kind": "repeater", "burstDps": 240, "sustainedDps": 180, "alpha": 20, "powerDraw": 0.7, "heat": 4, "em": 10, "ir": 6, "price": 14000, "shop": "Dumpers Depot, Area18" },
+    { "id": "badger-s2", "name": "CF-227 Badger", "type": "weapon", "size": 2, "grade": "military", "kind": "repeater", "burstDps": 328, "sustainedDps": 250, "alpha": 26.2, "powerDraw": 0.8, "heat": 5, "em": 16, "ir": 8, "price": 42000, "shop": "CenterMass, Area18" },
+    { "id": "broad-s2", "name": "M4A Cannon", "type": "weapon", "size": 2, "grade": "military", "kind": "cannon", "burstDps": 310, "sustainedDps": 140, "alpha": 160, "powerDraw": 1.1, "heat": 6, "em": 18, "ir": 9, "price": 48000, "shop": "CenterMass, Area18" },
+    { "id": "mantis-s2", "name": "Mantis GT-210", "type": "weapon", "size": 2, "grade": "military", "kind": "gatling", "burstDps": 480, "sustainedDps": 480, "alpha": 22, "powerDraw": 0.5, "heat": 3, "em": 8, "ir": 10, "price": 36000, "shop": "CenterMass, Area18" },
+    { "id": "whisper-gun-s2", "name": "Whisper-22", "type": "weapon", "size": 2, "grade": "stealth", "kind": "repeater", "burstDps": 220, "sustainedDps": 170, "alpha": 18, "powerDraw": 0.7, "heat": 3, "em": 4, "ir": 2, "price": 98000, "shop": "Grim HEX" },
+
+    { "id": "civil-s3", "name": "9-Series Repeater", "type": "weapon", "size": 3, "grade": "civilian", "kind": "repeater", "burstDps": 400, "sustainedDps": 300, "alpha": 30, "powerDraw": 1, "heat": 6, "em": 18, "ir": 10, "price": 35000, "shop": "Dumpers Depot, Area18" },
+    { "id": "panther-s3", "name": "CF-337 Panther", "type": "weapon", "size": 3, "grade": "military", "kind": "repeater", "burstDps": 546, "sustainedDps": 420, "alpha": 43.7, "powerDraw": 1.1, "heat": 7, "em": 28, "ir": 12, "price": 95000, "shop": "CenterMass, Area18" },
+    { "id": "omnisky-s3", "name": "Omnisky IX", "type": "weapon", "size": 3, "grade": "civilian", "kind": "cannon", "burstDps": 547, "sustainedDps": 230, "alpha": 219, "powerDraw": 1.5, "heat": 8, "em": 32, "ir": 14, "price": 110000, "shop": "Cousin Crow's, Orison" },
+    { "id": "mantis-s3", "name": "Mantis GT-220", "type": "weapon", "size": 3, "grade": "military", "kind": "gatling", "burstDps": 853, "sustainedDps": 853, "alpha": 32, "powerDraw": 0.7, "heat": 4, "em": 10, "ir": 14, "price": 78000, "shop": "CenterMass, Area18" },
+    { "id": "whisper-gun-s3", "name": "Whisper-33", "type": "weapon", "size": 3, "grade": "stealth", "kind": "repeater", "burstDps": 360, "sustainedDps": 280, "alpha": 30, "powerDraw": 0.9, "heat": 4, "em": 6, "ir": 3, "price": 185000, "shop": "Grim HEX" },
+
+    { "id": "civil-s4", "name": "9-Series Repeater", "type": "weapon", "size": 4, "grade": "civilian", "kind": "repeater", "burstDps": 640, "sustainedDps": 480, "alpha": 50, "powerDraw": 1.4, "heat": 8, "em": 22, "ir": 12, "price": 70000, "shop": "Dumpers Depot, Area18" },
+    { "id": "rhino-s4", "name": "CF-447 Rhino", "type": "weapon", "size": 4, "grade": "military", "kind": "repeater", "burstDps": 900, "sustainedDps": 700, "alpha": 72, "powerDraw": 1.6, "heat": 9, "em": 36, "ir": 16, "price": 210000, "shop": "CenterMass, Area18" },
+    { "id": "m6a-s4", "name": "M6A Cannon", "type": "weapon", "size": 4, "grade": "military", "kind": "cannon", "burstDps": 1000, "sustainedDps": 430, "alpha": 615, "powerDraw": 2, "heat": 11, "em": 42, "ir": 18, "price": 240000, "shop": "CenterMass, Area18" },
+    { "id": "revenant-s4", "name": "Revenant Gatling", "type": "weapon", "size": 4, "grade": "military", "kind": "gatling", "burstDps": 1300, "sustainedDps": 1300, "alpha": 63.3, "powerDraw": 0.9, "heat": 5, "em": 14, "ir": 18, "price": 195000, "shop": "CenterMass, Area18" },
+    { "id": "whisper-gun-s4", "name": "Whisper-44", "type": "weapon", "size": 4, "grade": "stealth", "kind": "repeater", "burstDps": 560, "sustainedDps": 430, "alpha": 48, "powerDraw": 1.3, "heat": 5, "em": 8, "ir": 4, "price": 390000, "shop": "Grim HEX" },
+
+    { "id": "civil-s5", "name": "9-Series Repeater", "type": "weapon", "size": 5, "grade": "civilian", "kind": "repeater", "burstDps": 860, "sustainedDps": 640, "alpha": 70, "powerDraw": 1.8, "heat": 10, "em": 26, "ir": 14, "price": 120000, "shop": "Dumpers Depot, Area18" },
+    { "id": "galdereen-s5", "name": "CF-557 Galdereen", "type": "weapon", "size": 5, "grade": "military", "kind": "repeater", "burstDps": 1200, "sustainedDps": 920, "alpha": 98.2, "powerDraw": 2, "heat": 11, "em": 44, "ir": 18, "price": 510000, "shop": "CenterMass, Area18" },
+    { "id": "m7a-s5", "name": "M7A Cannon", "type": "weapon", "size": 5, "grade": "military", "kind": "cannon", "burstDps": 1500, "sustainedDps": 560, "alpha": 922, "powerDraw": 2.6, "heat": 14, "em": 52, "ir": 22, "price": 560000, "shop": "CenterMass, Area18" },
+    { "id": "revenant-s5", "name": "Revenant II", "type": "weapon", "size": 5, "grade": "military", "kind": "gatling", "burstDps": 1700, "sustainedDps": 1700, "alpha": 80, "powerDraw": 1.2, "heat": 6, "em": 16, "ir": 20, "price": 470000, "shop": "CenterMass, Area18" },
+    { "id": "whisper-gun-s5", "name": "Whisper-55", "type": "weapon", "size": 5, "grade": "stealth", "kind": "repeater", "burstDps": 780, "sustainedDps": 600, "alpha": 70, "powerDraw": 1.7, "heat": 6, "em": 9, "ir": 4, "price": 720000, "shop": "Grim HEX" }
+  ]
+}

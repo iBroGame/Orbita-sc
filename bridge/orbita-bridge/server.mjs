@@ -1,0 +1,407 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import QRCode from "qrcode";
+import { WebSocketServer } from "ws";
+import { discoverPassphrase } from "./passphrase.mjs";
+import { resolveSc50Action } from "./telemetry-normalizer.mjs";
+import { Sc50GrpcClient } from "./grpc-client.mjs";
+import { Sc50DemoSimulator } from "./demo-sim.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const MIME_TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".ttf": "font/ttf",
+  ".webmanifest": "application/manifest+json",
+};
+
+function getLanIps() {
+  const ips = [];
+  const ifaces = os.networkInterfaces();
+  for (const list of Object.values(ifaces)) {
+    if (!list) continue;
+    for (const addr of list) {
+      if (addr.family === "IPv4" && !addr.internal) {
+        ips.push(addr.address);
+      }
+    }
+  }
+  return ips.length > 0 ? ips : ["127.0.0.1"];
+}
+
+function isLoopback(remoteAddress) {
+  if (!remoteAddress) return false;
+  return remoteAddress === "127.0.0.1" || remoteAddress === "::1" || remoteAddress === "::ffff:127.0.0.1";
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ""), "utf8");
+  const bb = Buffer.from(String(b || ""), "utf8");
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function setSecurityHeaders(res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+export async function startBridge(options = {}) {
+  const port = Number(options.port ?? 2943);
+  const host = options.host ?? "0.0.0.0";
+  const grpcTarget = options.grpcTarget ?? "127.0.0.1:2942";
+  const demoMode = Boolean(options.demo);
+  const hz = Math.max(1, Math.min(20, Number(options.hz ?? 10)));
+  const minIntervalMs = Math.floor(1000 / hz);
+  const pin = String(options.pin || crypto.randomBytes(3).toString("hex").toUpperCase());
+  const publicDir = options.publicDir || path.join(__dirname, "public");
+  const configPath = options.configPath || path.join(__dirname, "bridge.config.json");
+  const quiet = Boolean(options.quiet);
+
+  let lastPassDiscovery = discoverPassphrase({
+    explicit: options.passphrase,
+    configPath,
+    scRoots: options.scRoots,
+  });
+
+  const getPassphrase = () => {
+    // Re-check disk if we haven't found one yet or if auth failed (user might regenerate in-game)
+    if (!lastPassDiscovery.passphrase || grpcState.status === "auth_error") {
+      lastPassDiscovery = discoverPassphrase({
+        explicit: options.passphrase,
+        configPath,
+        scRoots: options.scRoots,
+      });
+    }
+    return lastPassDiscovery.passphrase;
+  };
+
+  const grpcState = {
+    status: demoMode ? "demo" : "waiting_for_game",
+    authError: null,
+  };
+
+  let latestFrame = null;
+  let lastBroadcastAt = 0;
+  let liveActionSet = new Set();
+  let liveHoldableSet = new Set();
+
+  const clients = new Set();
+
+  function broadcast(payload) {
+    const raw = JSON.stringify(payload);
+    for (const ws of clients) {
+      if (ws.readyState === 1) {
+        ws.send(raw);
+      }
+    }
+  }
+
+  function handleIncomingFrame(frame, force = false) {
+    latestFrame = frame;
+    const now = Date.now();
+    if (!force && now - lastBroadcastAt < minIntervalMs) return;
+    lastBroadcastAt = now;
+    broadcast(frame);
+  }
+
+  let demoSim = null;
+  let demoTimer = null;
+  let grpcClient = null;
+
+  if (demoMode) {
+    demoSim = new Sc50DemoSimulator();
+    for (const a of demoSim.listActions()) {
+      liveActionSet.add(a.action_name);
+      if (a.holdable) liveHoldableSet.add(a.action_name);
+    }
+    demoTimer = setInterval(() => {
+      handleIncomingFrame(demoSim.nextFrame(), true);
+    }, minIntervalMs);
+  } else {
+    grpcClient = new Sc50GrpcClient({
+      target: grpcTarget,
+      getPassphrase,
+      onFrame: (frame) => handleIncomingFrame(frame, false),
+      onStatus: ({ status, authError }) => {
+        grpcState.status = status;
+        grpcState.authError = authError;
+        broadcast({ type: "bridgeStatus", mode: "sc50", gameStatus: status, authError });
+      },
+      onActions: (actions) => {
+        liveActionSet = new Set(actions.map((a) => a.action_name));
+        liveHoldableSet = new Set(actions.filter((a) => a.holdable).map((a) => a.action_name));
+        broadcast({ type: "actions", count: actions.length, actions });
+      },
+    });
+    grpcClient.start();
+  }
+
+  const server = http.createServer(async (req, res) => {
+    setSecurityHeaders(res);
+    const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    const pathname = reqUrl.pathname;
+
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "method_not_allowed" }));
+      return;
+    }
+
+    if (pathname === "/health") {
+      const actualPort = server.address()?.port || port;
+      const lanIps = getLanIps();
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          service: "orbita-sc50-bridge",
+          version: "1.0.0",
+          mode: demoMode ? "demo" : "sc50",
+          gameConnected: demoMode ? true : grpcState.status === "connected",
+          gameStatus: grpcState.status,
+          authError: grpcState.authError,
+          passphraseSource: demoMode ? "demo" : lastPassDiscovery.source,
+          hz,
+          clients: clients.size,
+          lanUrls: lanIps.map((ip) => `http://${ip}:${actualPort}`),
+        }),
+      );
+      return;
+    }
+
+    // Pairing QR page — strictly localhost-only so LAN peers cannot read the session PIN
+    if (pathname === "/connect") {
+      if (!isLoopback(req.socket.remoteAddress)) {
+        res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Open http://127.0.0.1:" + port + "/connect on the host PC to view the pairing QR code.");
+        return;
+      }
+      const actualPort = server.address()?.port || port;
+      const primaryIp = getLanIps()[0];
+      const pairUrl = `http://${primaryIp}:${actualPort}/?token=${encodeURIComponent(pin)}`;
+      const qrSvg = await QRCode.toString(pairUrl, { type: "svg", margin: 2, width: 280 });
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:;",
+      });
+      res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Orbita Bridge · Pairing</title>
+<style>body{background:#090d14;color:#e6f0ff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0}
+.card{background:#101826;border:1px solid #1f334d;border-radius:14px;padding:24px 28px;text-align:center;max-width:420px}
+.qr{background:#fff;padding:12px;border-radius:10px;display:inline-block;margin:14px 0}
+code{background:#090d14;border:1px solid #243b59;padding:4px 8px;border-radius:6px;color:#38d6f5;font-size:15px}
+p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
+<body><div class="card">
+<h2>ORBITA · SC 5.0 BRIDGE</h2>
+<p>Отсканируй QR-код камерой телефона (в домашнем Wi-Fi):</p>
+<div class="qr">${qrSvg}</div>
+<p>Адрес: <code>${escapeHtml(primaryIp)}:${actualPort}</code></p>
+<p>PIN: <code>${escapeHtml(pin)}</code></p>
+<p>Режим: <b>${demoMode ? "DEMO" : "SC 5.0 LIVE"}</b> · Статус игры: <b>${escapeHtml(grpcState.status)}</b></p>
+</div></body></html>`);
+      return;
+    }
+
+    // Serve built Orbita web UI from public/
+    if (fs.existsSync(publicDir)) {
+      const safeRel = path.normalize(pathname === "/" ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
+      let filePath = path.join(publicDir, safeRel);
+      if (!filePath.startsWith(path.resolve(publicDir))) {
+        res.writeHead(403);
+        res.end("Forbidden");
+        return;
+      }
+      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+        filePath = path.join(publicDir, "index.html");
+      }
+      if (fs.existsSync(filePath)) {
+        const ext = path.extname(filePath).toLowerCase();
+        const mime = MIME_TYPES[ext] || "application/octet-stream";
+        res.writeHead(200, {
+          "Content-Type": mime,
+          "Cache-Control": ext === ".html" ? "no-store" : "public, max-age=3600",
+        });
+        fs.createReadStream(filePath).pipe(res);
+        return;
+      }
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Orbita Bridge running. Build UI into public/ or connect via WebSocket /ws?token=<PIN>.");
+  });
+
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
+
+  server.on("upgrade", (req, socket, head) => {
+    const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    if (reqUrl.pathname !== "/ws" && reqUrl.pathname !== "/") {
+      socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    const token = reqUrl.searchParams.get("token") || "";
+    if (!safeEqual(token, pin)) {
+      socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit("connection", ws, req);
+    });
+  });
+
+  wss.on("connection", (ws) => {
+    clients.add(ws);
+    // Per-client action rate limit: max 8 actions per 1000ms
+    const actionTimestamps = [];
+
+    ws.send(
+      JSON.stringify({
+        type: "bridgeStatus",
+        mode: demoMode ? "demo" : "sc50",
+        gameStatus: grpcState.status,
+        authError: grpcState.authError,
+        hz,
+      }),
+    );
+
+    if (latestFrame) {
+      ws.send(JSON.stringify(latestFrame));
+    }
+
+    ws.on("message", async (data) => {
+      let msg;
+      try {
+        msg = JSON.parse(String(data));
+      } catch {
+        ws.send(JSON.stringify({ type: "actionResult", ok: false, status: "BAD_JSON" }));
+        return;
+      }
+
+      if (msg?.type === "ping") {
+        ws.send(JSON.stringify({ type: "pong", ts: Date.now() }));
+        return;
+      }
+
+      if (msg?.type === "TriggerGameAction") {
+        const now = Date.now();
+        while (actionTimestamps.length > 0 && now - actionTimestamps[0] > 1000) {
+          actionTimestamps.shift();
+        }
+        if (actionTimestamps.length >= 8) {
+          ws.send(JSON.stringify({ type: "actionResult", action: msg.action, ok: false, status: "RATE_LIMITED", message: "Bridge rate limit" }));
+          return;
+        }
+        actionTimestamps.push(now);
+
+        const resolved = resolveSc50Action(msg.action, msg.holdMs, liveActionSet, liveHoldableSet);
+        if (!resolved.ok) {
+          ws.send(JSON.stringify({ type: "actionResult", action: String(msg.action || ""), ok: false, status: "REJECTED", message: resolved.error }));
+          return;
+        }
+
+        if (demoMode && demoSim) {
+          const result = demoSim.triggerAction(resolved.actionName, resolved.holdMs);
+          ws.send(JSON.stringify({ type: "actionResult", action: resolved.actionName, ok: true, status: "OK", message: result.message }));
+          handleIncomingFrame(demoSim.nextFrame(), true);
+          return;
+        }
+
+        if (grpcClient) {
+          const result = await grpcClient.triggerAction(resolved.actionName, resolved.holdMs);
+          ws.send(JSON.stringify({ type: "actionResult", action: resolved.actionName, ...result }));
+        }
+      }
+    });
+
+    ws.on("close", () => {
+      clients.delete(ws);
+    });
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => resolve());
+  });
+
+  const actualPort = server.address().port;
+  const lanIps = getLanIps();
+  const primaryPairUrl = `http://${lanIps[0]}:${actualPort}/?token=${encodeURIComponent(pin)}`;
+
+  if (!quiet) {
+    console.log("============================================================");
+    console.log("  ORBITA · Star Citizen 5.0 Telemetry Bridge v1.0.0");
+    console.log("============================================================");
+    console.log(`  Mode       : ${demoMode ? "DEMO SIMULATOR" : `SC 5.0 LIVE gRPC (${grpcTarget})`}`);
+    if (!demoMode) {
+      console.log(`  Passphrase : ${lastPassDiscovery.passphrase ? `loaded from ${lastPassDiscovery.source}` : "NOT FOUND (set in SC Options > Comms or pass --passphrase)"}`);
+    }
+    console.log(`  Rate       : ${hz} Hz`);
+    console.log(`  Session PIN: ${pin}`);
+    console.log(`  Phone URL  : ${primaryPairUrl}`);
+    console.log(`  PC QR Page : http://127.0.0.1:${actualPort}/connect`);
+    console.log("============================================================");
+    try {
+      const asciiQr = await QRCode.toString(primaryPairUrl, { type: "terminal", small: true });
+      console.log(asciiQr);
+    } catch {
+      // ignore terminal QR error
+    }
+  }
+
+  return {
+    port: actualPort,
+    pin,
+    lanIps,
+    pairUrl: primaryPairUrl,
+    async close() {
+      if (demoTimer) clearInterval(demoTimer);
+      if (grpcClient) grpcClient.stop();
+      for (const ws of clients) {
+        try { ws.close(); } catch {}
+      }
+      await new Promise((resolve) => wss.close(() => resolve()));
+      await new Promise((resolve) => server.close(() => resolve()));
+    },
+  };
+}
+
+// CLI execution
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const args = process.argv.slice(2);
+  const opts = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === "--demo") opts.demo = true;
+    else if (a === "--port" && args[i + 1]) opts.port = Number(args[++i]);
+    else if (a === "--hz" && args[i + 1]) opts.hz = Number(args[++i]);
+    else if (a === "--pin" && args[i + 1]) opts.pin = args[++i];
+    else if (a === "--grpc-target" && args[i + 1]) opts.grpcTarget = args[++i];
+    else if (a === "--passphrase" && args[i + 1]) opts.passphrase = args[++i];
+    else if (a === "--sc-dir" && args[i + 1]) opts.scRoots = [args[++i]];
+  }
+  startBridge(opts).catch((err) => {
+    console.error("Failed to start Orbita Bridge:", err.message);
+    process.exit(1);
+  });
+}

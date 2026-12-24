@@ -1,0 +1,2046 @@
+{
+ "patch": "4.10.3-community",
+ "source": "UEX Corp /2.0/vehicles + star-citizen.wiki /api/v2/vehicles (CIG role)",
+ "generatedAt": "2026-12-13T15:41:09.756Z",
+ "rolesAt": "2026-12-13T20:43:57.830Z",
+ "ships": [
+  {
+   "id": "aegis-avenger-stalker",
+   "name": "Aegis Avenger Stalker",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interceptor"
+  },
+  {
+   "id": "aegis-avenger-titan",
+   "name": "Aegis Avenger Titan",
+   "maker": "Aegis Dynamics",
+   "scu": 8,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "aegis-avenger-titan-renegade",
+   "name": "Aegis Avenger Titan Renegade",
+   "maker": "Aegis Dynamics",
+   "scu": 8,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "aegis-avenger-warlock",
+   "name": "Aegis Avenger Warlock",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interdiction"
+  },
+  {
+   "id": "aegis-eclipse",
+   "name": "Aegis Eclipse",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Bomber"
+  },
+  {
+   "id": "aegis-gladius",
+   "name": "Aegis Gladius",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "aegis-gladius-pirate",
+   "name": "Aegis Gladius Pirate",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "aegis-gladius-valiant",
+   "name": "Aegis Gladius Valiant",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "aegis-hammerhead",
+   "name": "Aegis Hammerhead",
+   "maker": "Aegis Dynamics",
+   "scu": 40,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Heavy Gunship"
+  },
+  {
+   "id": "aegis-hammerhead-best-in-show-edition",
+   "name": "Aegis Hammerhead Best In Show Edition",
+   "maker": "Aegis Dynamics",
+   "scu": 40,
+   "role": "combat",
+   "crew": 9,
+   "cigRole": "Heavy Gunship"
+  },
+  {
+   "id": "aegis-idris-m",
+   "name": "Aegis Idris-M",
+   "maker": "Aegis Dynamics",
+   "scu": 1326,
+   "role": "support",
+   "crew": 28,
+   "cigRole": "Frigate"
+  },
+  {
+   "id": "aegis-idris-p",
+   "name": "Aegis Idris-P",
+   "maker": "Aegis Dynamics",
+   "scu": 1374,
+   "role": "combat",
+   "crew": 28,
+   "cigRole": "Frigate"
+  },
+  {
+   "id": "aegis-javelin",
+   "name": "Aegis Javelin",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "concept": true,
+   "cigRole": "Destroyer"
+  },
+  {
+   "id": "aegis-nautilus",
+   "name": "Aegis Nautilus",
+   "maker": "Aegis Dynamics",
+   "scu": 64,
+   "role": "combat",
+   "crew": 8,
+   "concept": true
+  },
+  {
+   "id": "aegis-nautilus-solstice-edition",
+   "name": "Aegis Nautilus Solstice Edition",
+   "maker": "Aegis Dynamics",
+   "scu": 64,
+   "role": "combat",
+   "crew": 8,
+   "concept": true
+  },
+  {
+   "id": "aegis-reclaimer",
+   "name": "Aegis Reclaimer",
+   "maker": "Aegis Dynamics",
+   "scu": 420,
+   "role": "salvage",
+   "crew": 1,
+   "cigRole": "Heavy Salvage"
+  },
+  {
+   "id": "aegis-reclaimer-best-in-show-edition",
+   "name": "Aegis Reclaimer Best In Show Edition",
+   "maker": "Aegis Dynamics",
+   "scu": 180,
+   "role": "salvage",
+   "crew": 5,
+   "cigRole": "Heavy Salvage"
+  },
+  {
+   "id": "aegis-redeemer",
+   "name": "Aegis Redeemer",
+   "maker": "Aegis Dynamics",
+   "scu": 2,
+   "role": "combat",
+   "crew": 4,
+   "cigRole": "Gunship"
+  },
+  {
+   "id": "aegis-retaliator",
+   "name": "Aegis Retaliator",
+   "maker": "Aegis Dynamics",
+   "scu": 74,
+   "role": "combat",
+   "crew": 7,
+   "cigRole": "Modular"
+  },
+  {
+   "id": "aegis-retaliator-bomber",
+   "name": "Aegis Retaliator Bomber",
+   "maker": "Aegis Dynamics",
+   "scu": 74,
+   "role": "combat",
+   "crew": 7,
+   "cigRole": "Modular"
+  },
+  {
+   "id": "aegis-sabre",
+   "name": "Aegis Sabre",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Fighter"
+  },
+  {
+   "id": "aegis-sabre-comet",
+   "name": "Aegis Sabre Comet",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Fighter"
+  },
+  {
+   "id": "aegis-sabre-firebird",
+   "name": "Aegis Sabre Firebird",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Fighter"
+  },
+  {
+   "id": "aegis-sabre-peregrine",
+   "name": "Aegis Sabre Peregrine",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "aegis-sabre-raven",
+   "name": "Aegis Sabre Raven",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interdiction"
+  },
+  {
+   "id": "aegis-sabre-raven-ex",
+   "name": "Aegis Sabre Raven EX",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "aegis-tiburon",
+   "name": "Aegis Tiburon",
+   "maker": "Aegis Dynamics",
+   "scu": 64,
+   "role": "combat",
+   "crew": 7,
+   "cigRole": "Heavy Gunship"
+  },
+  {
+   "id": "aegis-vanguard-harbinger",
+   "name": "Aegis Vanguard Harbinger",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter / Bomber"
+  },
+  {
+   "id": "aegis-vanguard-hoplite",
+   "name": "Aegis Vanguard Hoplite",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Dropship"
+  },
+  {
+   "id": "aegis-vanguard-sentinel",
+   "name": "Aegis Vanguard Sentinel",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter / Bomber"
+  },
+  {
+   "id": "aegis-vanguard-warden",
+   "name": "Aegis Vanguard Warden",
+   "maker": "Aegis Dynamics",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "aegis-vulcan",
+   "name": "Aegis Vulcan",
+   "maker": "Aegis Dynamics",
+   "scu": 12,
+   "role": "support",
+   "crew": 3,
+   "concept": true
+  },
+  {
+   "id": "anvil-arrow",
+   "name": "Anvil Arrow",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "anvil-asgard",
+   "name": "Anvil Asgard",
+   "maker": "Anvil Aerospace",
+   "scu": 180,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Dropship"
+  },
+  {
+   "id": "anvil-c8-pisces",
+   "name": "Anvil C8 Pisces",
+   "maker": "Anvil Aerospace",
+   "scu": 4,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "anvil-c8r-pisces-rescue",
+   "name": "Anvil C8R Pisces Rescue",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "medical",
+   "crew": 2,
+   "cigRole": "Medical"
+  },
+  {
+   "id": "anvil-c8x-pisces-expedition",
+   "name": "Anvil C8X Pisces Expedition",
+   "maker": "Anvil Aerospace",
+   "scu": 4,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "anvil-carrack",
+   "name": "Anvil Carrack",
+   "maker": "Anvil Aerospace",
+   "scu": 456,
+   "role": "support",
+   "crew": 6,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "anvil-carrack-expedition",
+   "name": "Anvil Carrack Expedition",
+   "maker": "Anvil Aerospace",
+   "scu": 456,
+   "role": "support",
+   "crew": 6,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "anvil-crucible",
+   "name": "Anvil Crucible",
+   "maker": "Anvil Aerospace",
+   "scu": 240,
+   "role": "support",
+   "crew": 8,
+   "concept": true
+  },
+  {
+   "id": "anvil-f7a-hornet-mk-i",
+   "name": "Anvil F7A Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7a-hornet-mk-ii",
+   "name": "Anvil F7A Hornet Mk II",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7c-hornet-mk-i",
+   "name": "Anvil F7C Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7c-hornet-mk-ii",
+   "name": "Anvil F7C Hornet Mk II",
+   "maker": "Anvil Aerospace",
+   "scu": 2,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7c-hornet-wildfire-mk-i",
+   "name": "Anvil F7C Hornet Wildfire Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7c-m-super-hornet-heartseeker-mk-i",
+   "name": "Anvil F7C-M Super Hornet Heartseeker Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2
+  },
+  {
+   "id": "anvil-f7c-m-super-hornet-mk-i",
+   "name": "Anvil F7C-M Super Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7c-m-super-hornet-mk-ii",
+   "name": "Anvil F7C-M Super Hornet Mk II",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "anvil-f7c-r-hornet-tracker-mk-i",
+   "name": "Anvil F7C-R Hornet Tracker Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "anvil-f7c-r-hornet-tracker-mk-ii",
+   "name": "Anvil F7C-R Hornet Tracker Mk II",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "anvil-f7c-s-hornet-ghost-mk-i",
+   "name": "Anvil F7C-S Hornet Ghost Mk I",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Fighter"
+  },
+  {
+   "id": "anvil-f7c-s-hornet-ghost-mk-ii",
+   "name": "Anvil F7C-S Hornet Ghost Mk II",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Fighter"
+  },
+  {
+   "id": "anvil-f8c-lightning",
+   "name": "Anvil F8C Lightning",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "anvil-f8c-lightning-executive-edition",
+   "name": "Anvil F8C Lightning Executive Edition",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "anvil-gladiator",
+   "name": "Anvil Gladiator",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Bomber"
+  },
+  {
+   "id": "anvil-hawk",
+   "name": "Anvil Hawk",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "anvil-hurricane",
+   "name": "Anvil Hurricane",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "anvil-legionnaire",
+   "name": "Anvil Legionnaire",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2,
+   "concept": true
+  },
+  {
+   "id": "anvil-liberator",
+   "name": "Anvil Liberator",
+   "maker": "Anvil Aerospace",
+   "scu": 400,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Light Carrier"
+  },
+  {
+   "id": "anvil-odin",
+   "name": "Anvil Odin",
+   "maker": "Anvil Aerospace",
+   "scu": 6000,
+   "role": "medical",
+   "crew": 65,
+   "concept": true
+  },
+  {
+   "id": "anvil-paladin",
+   "name": "Anvil Paladin",
+   "maker": "Anvil Aerospace",
+   "scu": 4,
+   "role": "combat",
+   "crew": 4,
+   "cigRole": "Gunship"
+  },
+  {
+   "id": "anvil-terrapin",
+   "name": "Anvil Terrapin",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "anvil-terrapin-medic",
+   "name": "Anvil Terrapin Medic",
+   "maker": "Anvil Aerospace",
+   "scu": 0,
+   "role": "medical",
+   "crew": 1,
+   "cigRole": "Medical"
+  },
+  {
+   "id": "anvil-valkyrie",
+   "name": "Anvil Valkyrie",
+   "maker": "Anvil Aerospace",
+   "scu": 90,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Dropship"
+  },
+  {
+   "id": "anvil-valkyrie-liberator-edition",
+   "name": "Anvil Valkyrie Liberator Edition",
+   "maker": "Anvil Aerospace",
+   "scu": 30,
+   "role": "combat",
+   "crew": 5
+  },
+  {
+   "id": "aopoa-khartu-al",
+   "name": "Aopoa Khartu-al",
+   "maker": "Aopoa",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "aopoa-nox",
+   "name": "Aopoa Nox",
+   "maker": "Aopoa",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "aopoa-nox-kue",
+   "name": "Aopoa Nox Kue",
+   "maker": "Aopoa",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "aopoa-san-tok-y-i",
+   "name": "Aopoa San'tok.yāi",
+   "maker": "Aopoa",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "argo-mole",
+   "name": "Argo MOLE",
+   "maker": "Argo Astronautics",
+   "scu": 32,
+   "role": "mining",
+   "crew": 5,
+   "cigRole": "Medium Mining"
+  },
+  {
+   "id": "argo-mole-carbon-edition",
+   "name": "Argo MOLE Carbon Edition",
+   "maker": "Argo Astronautics",
+   "scu": 96,
+   "role": "mining",
+   "crew": 4
+  },
+  {
+   "id": "argo-mole-talus-edition",
+   "name": "Argo MOLE Talus Edition",
+   "maker": "Argo Astronautics",
+   "scu": 96,
+   "role": "mining",
+   "crew": 4
+  },
+  {
+   "id": "argo-moth",
+   "name": "Argo MOTH",
+   "maker": "Argo Astronautics",
+   "scu": 224,
+   "role": "salvage",
+   "cigRole": "Medium Salvage"
+  },
+  {
+   "id": "argo-mpuv-cargo",
+   "name": "Argo MPUV Cargo",
+   "maker": "Argo Astronautics",
+   "scu": 2,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "argo-mpuv-personnel",
+   "name": "Argo MPUV Personnel",
+   "maker": "Argo Astronautics",
+   "scu": 0,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Passenger"
+  },
+  {
+   "id": "argo-mpuv-tractor",
+   "name": "Argo MPUV Tractor",
+   "maker": "Argo Astronautics",
+   "scu": 16,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "argo-raft",
+   "name": "Argo RAFT",
+   "maker": "Argo Astronautics",
+   "scu": 192,
+   "role": "cargo",
+   "crew": 2,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "argo-srv",
+   "name": "Argo SRV",
+   "maker": "Argo Astronautics",
+   "scu": 12,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Recovery"
+  },
+  {
+   "id": "banu-defender",
+   "name": "Banu Defender",
+   "maker": "Banu Souli",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "banu-merchantman",
+   "name": "Banu Merchantman",
+   "maker": "Banu Souli",
+   "scu": 2880,
+   "role": "cargo",
+   "crew": 8,
+   "concept": true,
+   "freight": true
+  },
+  {
+   "id": "c-o-hoverquad",
+   "name": "C.O. HoverQuad",
+   "maker": "Consolidated Outland",
+   "scu": 0,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Passenger"
+  },
+  {
+   "id": "c-o-mustang-alpha",
+   "name": "C.O. Mustang Alpha",
+   "maker": "Consolidated Outland",
+   "scu": 4,
+   "role": "starter",
+   "crew": 1,
+   "cigRole": "Starter / Light Freight",
+   "freight": true
+  },
+  {
+   "id": "c-o-mustang-alpha-vindicator",
+   "name": "C.O. Mustang Alpha Vindicator",
+   "maker": "Consolidated Outland",
+   "scu": 4,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Starter / Light Freight",
+   "freight": true
+  },
+  {
+   "id": "c-o-mustang-beta",
+   "name": "C.O. Mustang Beta",
+   "maker": "Consolidated Outland",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "c-o-mustang-delta",
+   "name": "C.O. Mustang Delta",
+   "maker": "Consolidated Outland",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "c-o-mustang-gamma",
+   "name": "C.O. Mustang Gamma",
+   "maker": "Consolidated Outland",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "c-o-mustang-omega",
+   "name": "C.O. Mustang Omega",
+   "maker": "Consolidated Outland",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "c-o-nomad",
+   "name": "C.O. Nomad",
+   "maker": "Consolidated Outland",
+   "scu": 24,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Starter / Light Freight",
+   "freight": true
+  },
+  {
+   "id": "c-o-pioneer",
+   "name": "C.O. Pioneer",
+   "maker": "Consolidated Outland",
+   "scu": 1000,
+   "role": "multi",
+   "crew": 8,
+   "concept": true
+  },
+  {
+   "id": "crusader-a1-spirit",
+   "name": "Crusader A1 Spirit",
+   "maker": "Crusader Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Bomber"
+  },
+  {
+   "id": "crusader-a2-hercules-starlifter",
+   "name": "Crusader A2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "scu": 234,
+   "role": "combat",
+   "crew": 8,
+   "cigRole": "Heavy Bomber"
+  },
+  {
+   "id": "crusader-ares-star-fighter-inferno",
+   "name": "Crusader Ares Star Fighter Inferno",
+   "maker": "Crusader Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "crusader-ares-star-fighter-ion",
+   "name": "Crusader Ares Star Fighter Ion",
+   "maker": "Crusader Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "crusader-c1-spirit",
+   "name": "Crusader C1 Spirit",
+   "maker": "Crusader Industries",
+   "scu": 64,
+   "role": "cargo",
+   "crew": 2,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "crusader-c2-hercules-starlifter",
+   "name": "Crusader C2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "scu": 696,
+   "role": "cargo",
+   "crew": 2,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "crusader-e1-spirit",
+   "name": "Crusader E1 Spirit",
+   "maker": "Crusader Industries",
+   "scu": 0,
+   "role": "multi",
+   "crew": 2,
+   "concept": true
+  },
+  {
+   "id": "crusader-genesis-starliner",
+   "name": "Crusader Genesis Starliner",
+   "maker": "Crusader Industries",
+   "scu": 300,
+   "role": "passenger",
+   "crew": 8,
+   "concept": true
+  },
+  {
+   "id": "crusader-intrepid",
+   "name": "Crusader Intrepid",
+   "maker": "Crusader Industries",
+   "scu": 8,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Starter / Light Freight",
+   "freight": true
+  },
+  {
+   "id": "crusader-m2-hercules-starlifter",
+   "name": "Crusader M2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "scu": 522,
+   "role": "cargo",
+   "crew": 3,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "crusader-mercury-star-runner",
+   "name": "Crusader Mercury Star Runner",
+   "maker": "Crusader Industries",
+   "scu": 114,
+   "role": "multi",
+   "crew": 3,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "drake-buccaneer",
+   "name": "Drake Buccaneer",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "drake-caterpillar",
+   "name": "Drake Caterpillar",
+   "maker": "Drake Interplanetary",
+   "scu": 576,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "drake-caterpillar-best-in-show-edition",
+   "name": "Drake Caterpillar Best In Show Edition",
+   "maker": "Drake Interplanetary",
+   "scu": 576,
+   "role": "cargo",
+   "crew": 4,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "drake-caterpillar-pirate-edition",
+   "name": "Drake Caterpillar Pirate Edition",
+   "maker": "Drake Interplanetary",
+   "scu": 576,
+   "role": "cargo",
+   "crew": 4,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "drake-clipper",
+   "name": "Drake Clipper",
+   "maker": "Drake Interplanetary",
+   "scu": 12,
+   "role": "exploration",
+   "cigRole": "Generalist"
+  },
+  {
+   "id": "drake-corsair",
+   "name": "Drake Corsair",
+   "maker": "Drake Interplanetary",
+   "scu": 72,
+   "role": "exploration",
+   "crew": 4,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "drake-cutlass-black",
+   "name": "Drake Cutlass Black",
+   "maker": "Drake Interplanetary",
+   "scu": 46,
+   "role": "combat",
+   "crew": 3,
+   "cigRole": "Light Freight / Medium Fighter",
+   "freight": true
+  },
+  {
+   "id": "drake-cutlass-black-best-in-show-edition",
+   "name": "Drake Cutlass Black Best In Show Edition",
+   "maker": "Drake Interplanetary",
+   "scu": 46,
+   "role": "cargo",
+   "crew": 2,
+   "cigRole": "Light Freight / Medium Fighter",
+   "freight": true
+  },
+  {
+   "id": "drake-cutlass-blue",
+   "name": "Drake Cutlass Blue",
+   "maker": "Drake Interplanetary",
+   "scu": 12,
+   "role": "combat",
+   "crew": 3,
+   "cigRole": "Interdiction"
+  },
+  {
+   "id": "drake-cutlass-red",
+   "name": "Drake Cutlass Red",
+   "maker": "Drake Interplanetary",
+   "scu": 12,
+   "role": "medical",
+   "crew": 2,
+   "cigRole": "Medical"
+  },
+  {
+   "id": "drake-cutlass-steel",
+   "name": "Drake Cutlass Steel",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "combat",
+   "crew": 3,
+   "cigRole": "Dropship"
+  },
+  {
+   "id": "drake-cutter",
+   "name": "Drake Cutter",
+   "maker": "Drake Interplanetary",
+   "scu": 4,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Starter / Pathfinder"
+  },
+  {
+   "id": "drake-cutter-rambler",
+   "name": "Drake Cutter Rambler",
+   "maker": "Drake Interplanetary",
+   "scu": 2,
+   "role": "exploration",
+   "crew": 1,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "drake-cutter-scout",
+   "name": "Drake Cutter Scout",
+   "maker": "Drake Interplanetary",
+   "scu": 2,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "drake-dragonfly-black",
+   "name": "Drake Dragonfly Black",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "racing",
+   "crew": 2,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "drake-dragonfly-yellowjacket",
+   "name": "Drake Dragonfly Yellowjacket",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "drake-golem",
+   "name": "Drake Golem",
+   "maker": "Drake Interplanetary",
+   "scu": 32,
+   "role": "mining",
+   "crew": 1,
+   "cigRole": "Starter / Light Mining"
+  },
+  {
+   "id": "drake-golem-ox",
+   "name": "Drake Golem Ox",
+   "maker": "Drake Interplanetary",
+   "scu": 64,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "drake-herald",
+   "name": "Drake Herald",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Medium Data"
+  },
+  {
+   "id": "drake-ironclad",
+   "name": "Drake Ironclad",
+   "maker": "Drake Interplanetary",
+   "scu": 2200,
+   "role": "cargo",
+   "crew": 7,
+   "cigRole": "Heavy Freight",
+   "freight": true
+  },
+  {
+   "id": "drake-ironclad-assault",
+   "name": "Drake Ironclad Assault",
+   "maker": "Drake Interplanetary",
+   "scu": 1440,
+   "role": "support",
+   "crew": 9,
+   "cigRole": "Heavy Dropship"
+  },
+  {
+   "id": "drake-kraken",
+   "name": "Drake Kraken",
+   "maker": "Drake Interplanetary",
+   "scu": 3792,
+   "role": "combat",
+   "crew": 10,
+   "concept": true
+  },
+  {
+   "id": "drake-kraken-privateer",
+   "name": "Drake Kraken Privateer",
+   "maker": "Drake Interplanetary",
+   "scu": 768,
+   "role": "combat",
+   "crew": 10,
+   "concept": true
+  },
+  {
+   "id": "drake-marauder",
+   "name": "Drake Marauder",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "combat",
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "drake-pitbull",
+   "name": "Drake Pitbull",
+   "maker": "Drake Interplanetary",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Snub Fighter"
+  },
+  {
+   "id": "drake-vulture",
+   "name": "Drake Vulture",
+   "maker": "Drake Interplanetary",
+   "scu": 12,
+   "role": "salvage",
+   "crew": 1,
+   "cigRole": "Light Salvage"
+  },
+  {
+   "id": "esperia-blade",
+   "name": "Esperia Blade",
+   "maker": "Esperia Incorporation",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "esperia-glaive",
+   "name": "Esperia Glaive",
+   "maker": "Esperia Incorporation",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "esperia-prowler",
+   "name": "Esperia Prowler",
+   "maker": "Esperia Incorporation",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Dropship"
+  },
+  {
+   "id": "esperia-prowler-utility",
+   "name": "Esperia Prowler Utility",
+   "maker": "Esperia Incorporation",
+   "scu": 32,
+   "role": "cargo",
+   "crew": 2,
+   "cigRole": "Dropship"
+  },
+  {
+   "id": "esperia-stinger",
+   "name": "Esperia Stinger",
+   "maker": "Esperia Incorporation",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "esperia-talon",
+   "name": "Esperia Talon",
+   "maker": "Esperia Incorporation",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "esperia-talon-shrike",
+   "name": "Esperia Talon Shrike",
+   "maker": "Esperia Incorporation",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "gatac-hy-n",
+   "name": "Gatac Hyūn",
+   "maker": "Gatac Manufacture",
+   "scu": 32,
+   "role": "mining",
+   "crew": 1,
+   "cigRole": "Generalist"
+  },
+  {
+   "id": "gatac-railen",
+   "name": "Gatac Railen",
+   "maker": "Gatac Manufacture",
+   "scu": 640,
+   "role": "cargo",
+   "crew": 4,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "gatac-syulen",
+   "name": "Gatac Syulen",
+   "maker": "Gatac Manufacture",
+   "scu": 6,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Starter / Pathfinder"
+  },
+  {
+   "id": "gatac-tyilui",
+   "name": "Gatac Tyilui",
+   "maker": "Gatac Manufacture",
+   "scu": 96,
+   "role": "combat",
+   "crew": 4,
+   "cigRole": "Snub Carrier"
+  },
+  {
+   "id": "grey-s-market-shiv",
+   "name": "Grey's Market Shiv",
+   "maker": "Grey&apos;s Market",
+   "scu": 32,
+   "role": "combat",
+   "crew": 2
+  },
+  {
+   "id": "kruger-l-21-wolf",
+   "name": "Kruger L-21 Wolf",
+   "maker": "Kruger Intergalactic",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "kruger-l-22-alpha-wolf",
+   "name": "Kruger L-22 Alpha Wolf",
+   "maker": "Kruger Intergalactic",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "kruger-p-52-merlin",
+   "name": "Kruger P-52 Merlin",
+   "maker": "Kruger Intergalactic",
+   "scu": 0,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Snub Fighter"
+  },
+  {
+   "id": "kruger-p-72-archimedes",
+   "name": "Kruger P-72 Archimedes",
+   "maker": "Kruger Intergalactic",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "kruger-p-72-archimedes-emerald",
+   "name": "Kruger P-72 Archimedes Emerald",
+   "maker": "Kruger Intergalactic",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "kruger-s-65-stingray",
+   "name": "Kruger S-65 Stingray",
+   "maker": "Kruger Intergalactic",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "mirai-fury",
+   "name": "Mirai Fury",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Snub Fighter"
+  },
+  {
+   "id": "mirai-fury-lx",
+   "name": "Mirai Fury LX",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "mirai-fury-mx",
+   "name": "Mirai Fury MX",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Snub Fighter"
+  },
+  {
+   "id": "mirai-guardian",
+   "name": "Mirai Guardian",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "mirai-guardian-mx",
+   "name": "Mirai Guardian MX",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interdiction"
+  },
+  {
+   "id": "mirai-guardian-qi",
+   "name": "Mirai Guardian QI",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interdiction"
+  },
+  {
+   "id": "mirai-razor",
+   "name": "Mirai Razor",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "mirai-razor-ex",
+   "name": "Mirai Razor EX",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Stealth Fighter"
+  },
+  {
+   "id": "mirai-razor-lx",
+   "name": "Mirai Razor LX",
+   "maker": "Mirai",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "misc-endeavor",
+   "name": "MISC Endeavor",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 500,
+   "role": "exploration",
+   "crew": 5,
+   "concept": true
+  },
+  {
+   "id": "misc-expanse",
+   "name": "MISC Expanse",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 128,
+   "role": "multi",
+   "crew": 1,
+   "concept": true
+  },
+  {
+   "id": "misc-fortune",
+   "name": "MISC Fortune",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 16,
+   "role": "salvage",
+   "crew": 1,
+   "cigRole": "Light Salvage"
+  },
+  {
+   "id": "misc-freelancer",
+   "name": "MISC Freelancer",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 66,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-freelancer-dur",
+   "name": "MISC Freelancer DUR",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 36,
+   "role": "exploration",
+   "crew": 1,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "misc-freelancer-max",
+   "name": "MISC Freelancer MAX",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 120,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-freelancer-mis",
+   "name": "MISC Freelancer MIS",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 36,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Gunship"
+  },
+  {
+   "id": "misc-hull-a",
+   "name": "MISC Hull A",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 64,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-hull-b",
+   "name": "MISC Hull B",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 512,
+   "role": "cargo",
+   "crew": 2,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-hull-c",
+   "name": "MISC Hull C",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 4608,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Heavy Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-hull-d",
+   "name": "MISC Hull D",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 6912,
+   "role": "cargo",
+   "crew": 5,
+   "concept": true,
+   "freight": true
+  },
+  {
+   "id": "misc-hull-e",
+   "name": "MISC Hull E",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 12288,
+   "role": "cargo",
+   "crew": 5,
+   "concept": true,
+   "freight": true
+  },
+  {
+   "id": "misc-odyssey",
+   "name": "MISC Odyssey",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 252,
+   "role": "exploration",
+   "crew": 6,
+   "concept": true
+  },
+  {
+   "id": "misc-prospector",
+   "name": "MISC Prospector",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 0,
+   "role": "mining",
+   "crew": 1,
+   "cigRole": "Light Mining"
+  },
+  {
+   "id": "misc-reliant-kore",
+   "name": "MISC Reliant Kore",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 6,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Starter / Light Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-reliant-mako",
+   "name": "MISC Reliant Mako",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 0,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Reporting"
+  },
+  {
+   "id": "misc-reliant-sen",
+   "name": "MISC Reliant Sen",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 0,
+   "role": "exploration",
+   "crew": 1,
+   "cigRole": "Light Science"
+  },
+  {
+   "id": "misc-reliant-tana",
+   "name": "MISC Reliant Tana",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 1,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "misc-starfarer",
+   "name": "MISC Starfarer",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 291,
+   "role": "support",
+   "crew": 1,
+   "cigRole": "Heavy Refueling"
+  },
+  {
+   "id": "misc-starfarer-gemini",
+   "name": "MISC Starfarer Gemini",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 291,
+   "role": "support",
+   "crew": 2,
+   "cigRole": "Heavy Refueling"
+  },
+  {
+   "id": "misc-starlancer-bld",
+   "name": "MISC Starlancer BLD",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 0,
+   "role": "multi",
+   "crew": 7,
+   "concept": true
+  },
+  {
+   "id": "misc-starlancer-max",
+   "name": "MISC Starlancer MAX",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 224,
+   "role": "exploration",
+   "crew": 1,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "misc-starlancer-tac",
+   "name": "MISC Starlancer TAC",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 96,
+   "role": "combat",
+   "crew": 6,
+   "cigRole": "Gunship"
+  },
+  {
+   "id": "misc-starlite",
+   "name": "MISC Starlite",
+   "maker": "Musashi Industrial and Starflight Concern",
+   "scu": 0,
+   "role": "support",
+   "crew": 1,
+   "cigRole": "Light Refueling"
+  },
+  {
+   "id": "origin-100i",
+   "name": "Origin 100i",
+   "maker": "Origin Jumpworks",
+   "scu": 2,
+   "role": "starter",
+   "crew": 1,
+   "cigRole": "Starter / Pathfinder"
+  },
+  {
+   "id": "origin-125a",
+   "name": "Origin 125a",
+   "maker": "Origin Jumpworks",
+   "scu": 2,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "origin-135c",
+   "name": "Origin 135c",
+   "maker": "Origin Jumpworks",
+   "scu": 6,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "origin-300i",
+   "name": "Origin 300i",
+   "maker": "Origin Jumpworks",
+   "scu": 8,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Luxury Touring"
+  },
+  {
+   "id": "origin-315p",
+   "name": "Origin 315p",
+   "maker": "Origin Jumpworks",
+   "scu": 12,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "origin-325a",
+   "name": "Origin 325a",
+   "maker": "Origin Jumpworks",
+   "scu": 4,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interceptor"
+  },
+  {
+   "id": "origin-350r",
+   "name": "Origin 350r",
+   "maker": "Origin Jumpworks",
+   "scu": 4,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "origin-400i",
+   "name": "Origin 400i",
+   "maker": "Origin Jumpworks",
+   "scu": 42,
+   "role": "multi",
+   "crew": 3,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "origin-600i-executive-edition",
+   "name": "Origin 600i Executive Edition",
+   "maker": "Origin Jumpworks",
+   "scu": 40,
+   "role": "multi",
+   "crew": 5,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "origin-600i-explorer",
+   "name": "Origin 600i Explorer",
+   "maker": "Origin Jumpworks",
+   "scu": 44,
+   "role": "exploration",
+   "crew": 5,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "origin-600i-touring",
+   "name": "Origin 600i Touring",
+   "maker": "Origin Jumpworks",
+   "scu": 20,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Luxury Touring"
+  },
+  {
+   "id": "origin-85x",
+   "name": "Origin 85X",
+   "maker": "Origin Jumpworks",
+   "scu": 0,
+   "role": "multi",
+   "crew": 1,
+   "cigRole": "Touring"
+  },
+  {
+   "id": "origin-890-jump",
+   "name": "Origin 890 Jump",
+   "maker": "Origin Jumpworks",
+   "scu": 388,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Luxury Touring"
+  },
+  {
+   "id": "origin-m50",
+   "name": "Origin M50",
+   "maker": "Origin Jumpworks",
+   "scu": 0,
+   "role": "racing",
+   "crew": 1,
+   "cigRole": "Racing"
+  },
+  {
+   "id": "origin-m80",
+   "name": "Origin M80",
+   "maker": "Origin Jumpworks",
+   "scu": 2,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "rsi-apollo-medivac",
+   "name": "RSI Apollo Medivac",
+   "maker": "Roberts Space Industries",
+   "scu": 32,
+   "role": "medical",
+   "crew": 2,
+   "cigRole": "Medical"
+  },
+  {
+   "id": "rsi-apollo-triage",
+   "name": "RSI Apollo Triage",
+   "maker": "Roberts Space Industries",
+   "scu": 32,
+   "role": "medical",
+   "crew": 2,
+   "cigRole": "Medical"
+  },
+  {
+   "id": "rsi-arrastra",
+   "name": "RSI Arrastra",
+   "maker": "Roberts Space Industries",
+   "scu": 576,
+   "role": "mining",
+   "crew": 5,
+   "concept": true
+  },
+  {
+   "id": "rsi-aurora-mk-i-cl",
+   "name": "RSI Aurora Mk I CL",
+   "maker": "Roberts Space Industries",
+   "scu": 6,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Light Freight",
+   "freight": true
+  },
+  {
+   "id": "rsi-aurora-mk-i-es",
+   "name": "RSI Aurora Mk I ES",
+   "maker": "Roberts Space Industries",
+   "scu": 3,
+   "role": "starter",
+   "crew": 1,
+   "cigRole": "Starter / Pathfinder"
+  },
+  {
+   "id": "rsi-aurora-mk-i-ln",
+   "name": "RSI Aurora Mk I LN",
+   "maker": "Roberts Space Industries",
+   "scu": 3,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "rsi-aurora-mk-i-lx",
+   "name": "RSI Aurora Mk I LX",
+   "maker": "Roberts Space Industries",
+   "scu": 3,
+   "role": "starter",
+   "crew": 1,
+   "cigRole": "Pathfinder"
+  },
+  {
+   "id": "rsi-aurora-mk-i-mr",
+   "name": "RSI Aurora Mk I MR",
+   "maker": "Roberts Space Industries",
+   "scu": 3,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "rsi-aurora-mk-i-se",
+   "name": "RSI Aurora Mk I SE",
+   "maker": "Roberts Space Industries",
+   "scu": 6,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Light Fighter"
+  },
+  {
+   "id": "rsi-aurora-mk-ii",
+   "name": "RSI Aurora Mk II",
+   "maker": "Roberts Space Industries",
+   "scu": 0,
+   "role": "starter",
+   "crew": 1,
+   "cigRole": "Starter / Light Fighter"
+  },
+  {
+   "id": "rsi-constellation-mk-iv-andromeda",
+   "name": "RSI Constellation Mk IV Andromeda",
+   "maker": "Roberts Space Industries",
+   "scu": 96,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Freight / Gun Ship",
+   "freight": true
+  },
+  {
+   "id": "rsi-constellation-mk-iv-aquila",
+   "name": "RSI Constellation Mk IV Aquila",
+   "maker": "Roberts Space Industries",
+   "scu": 96,
+   "role": "exploration",
+   "crew": 1,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "rsi-constellation-mk-iv-phoenix",
+   "name": "RSI Constellation Mk IV Phoenix",
+   "maker": "Roberts Space Industries",
+   "scu": 80,
+   "role": "passenger",
+   "crew": 1,
+   "cigRole": "Luxury Touring"
+  },
+  {
+   "id": "rsi-constellation-mk-iv-phoenix-emerald",
+   "name": "RSI Constellation Mk IV Phoenix Emerald",
+   "maker": "Roberts Space Industries",
+   "scu": 80,
+   "role": "passenger",
+   "crew": 1
+  },
+  {
+   "id": "rsi-constellation-mk-iv-taurus",
+   "name": "RSI Constellation Mk IV Taurus",
+   "maker": "Roberts Space Industries",
+   "scu": 174,
+   "role": "cargo",
+   "crew": 1,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "rsi-constellation-mk-v-centaurus",
+   "name": "RSI Constellation Mk V Centaurus",
+   "maker": "Roberts Space Industries",
+   "scu": 240,
+   "role": "combat",
+   "cigRole": "Medium Freight / Gun Ship",
+   "freight": true
+  },
+  {
+   "id": "rsi-galaxy",
+   "name": "RSI Galaxy",
+   "maker": "Roberts Space Industries",
+   "scu": 64,
+   "role": "multi",
+   "crew": 6,
+   "modules": [
+    {
+     "id": "base",
+     "name": "Hangar only (no module, Medical or Refinery)",
+     "scu": 64
+    },
+    {
+     "id": "cargo",
+     "name": "Cargo Module (656 SCU + 64 SCU hangar)",
+     "scu": 720
+    }
+   ],
+   "cigRole": "Modular",
+   "freight": true
+  },
+  {
+   "id": "rsi-hermes",
+   "name": "RSI Hermes",
+   "maker": "Roberts Space Industries",
+   "scu": 288,
+   "role": "cargo",
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "rsi-mantis",
+   "name": "RSI Mantis",
+   "maker": "Roberts Space Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Interdiction"
+  },
+  {
+   "id": "rsi-meteor",
+   "name": "RSI Meteor",
+   "maker": "Roberts Space Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  },
+  {
+   "id": "rsi-orion",
+   "name": "RSI Orion",
+   "maker": "Roberts Space Industries",
+   "scu": 384,
+   "role": "mining",
+   "crew": 7,
+   "concept": true
+  },
+  {
+   "id": "rsi-perseus",
+   "name": "RSI Perseus",
+   "maker": "Roberts Space Industries",
+   "scu": 96,
+   "role": "combat",
+   "crew": 7,
+   "cigRole": "Heavy Gunship"
+  },
+  {
+   "id": "rsi-polaris",
+   "name": "RSI Polaris",
+   "maker": "Roberts Space Industries",
+   "scu": 576,
+   "role": "combat",
+   "crew": 12,
+   "cigRole": "Corvette"
+  },
+  {
+   "id": "rsi-salvation",
+   "name": "RSI Salvation",
+   "maker": "Roberts Space Industries",
+   "scu": 6,
+   "role": "salvage",
+   "cigRole": "Starter / Light Salvage"
+  },
+  {
+   "id": "rsi-scorpius",
+   "name": "RSI Scorpius",
+   "maker": "Roberts Space Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "rsi-scorpius-antares",
+   "name": "RSI Scorpius Antares",
+   "maker": "Roberts Space Industries",
+   "scu": 0,
+   "role": "combat",
+   "crew": 2,
+   "cigRole": "Heavy Fighter"
+  },
+  {
+   "id": "rsi-zeus-mk-ii-cl",
+   "name": "RSI Zeus Mk II CL",
+   "maker": "Roberts Space Industries",
+   "scu": 128,
+   "role": "cargo",
+   "crew": 3,
+   "cigRole": "Medium Freight",
+   "freight": true
+  },
+  {
+   "id": "rsi-zeus-mk-ii-es",
+   "name": "RSI Zeus Mk II ES",
+   "maker": "Roberts Space Industries",
+   "scu": 32,
+   "role": "exploration",
+   "crew": 3,
+   "cigRole": "Expedition"
+  },
+  {
+   "id": "rsi-zeus-mk-ii-mr",
+   "name": "RSI Zeus Mk II MR",
+   "maker": "Roberts Space Industries",
+   "scu": 16,
+   "role": "combat",
+   "crew": 3,
+   "concept": true
+  },
+  {
+   "id": "vanduul-scythe",
+   "name": "Vanduul Scythe",
+   "maker": "Vanduul Clans",
+   "scu": 0,
+   "role": "combat",
+   "crew": 1,
+   "cigRole": "Medium Fighter"
+  }
+ ]
+}

@@ -1,0 +1,5023 @@
+{
+ "patch": "4.10.3-community",
+ "note": "Hardpoint sizes follow public vehicle pages (starcitizen.tools, Alpha 4.10.3). Ships marked 'wiki' were imported automatically: large-ship hardpoints of size 4+ for shields/coolers/power/quantum are not in the component catalog, so Reclaimer, Polaris, Perseus, Hull C/D and similar capital hulls are not listed. Edit this file when a patch moves a mount.",
+ "ships": [
+  {
+   "id": "100i",
+   "name": "100i",
+   "maker": "Origin Jumpworks",
+   "cargoScu": 2,
+   "quantumFuelScu": 1.0,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "300i",
+   "name": "300i",
+   "maker": "Origin Jumpworks",
+   "cargoScu": 8,
+   "quantumFuelScu": 0.7,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "400i",
+   "name": "400i",
+   "maker": "Origin Jumpworks",
+   "cargoScu": 42,
+   "quantumFuelScu": 1.0,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "600i-explorer",
+   "name": "600i Explorer",
+   "maker": "Origin Jumpworks",
+   "cargoScu": 44,
+   "quantumFuelScu": 9.9,
+   "crew": 5,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "a1-spirit",
+   "name": "A1 Spirit",
+   "maker": "Crusader Industries",
+   "cargoScu": 0,
+   "quantumFuelScu": 5.9,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hercules-a2",
+   "name": "A2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "cargoScu": 234,
+   "quantumFuelScu": 1.0,
+   "crew": 8,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w9",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w10",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w11",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w12",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w13",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w14",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "arrow",
+   "name": "Arrow",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 1,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 1,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "aurora-mr",
+   "name": "Aurora Mk I MR",
+   "maker": "RSI",
+   "cargoScu": 3,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "avenger-stalker",
+   "name": "Avenger Stalker",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "avenger-titan",
+   "name": "Avenger Titan",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 8,
+   "quantumFuelScu": 0.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "avenger-warlock",
+   "name": "Avenger Warlock",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "buccaneer",
+   "name": "Buccaneer",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.7,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "c1-spirit",
+   "name": "C1 Spirit",
+   "maker": "Crusader Industries",
+   "cargoScu": 64,
+   "quantumFuelScu": 5.9,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "name": "C2 Hercules",
+   "maker": "Crusader Industries",
+   "cargoScu": 696,
+   "quantumFuelScu": 20.9,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "pisces",
+   "name": "C8 Pisces",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 4,
+   "quantumFuelScu": 1.0,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "carrack",
+   "name": "Carrack",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 456,
+   "quantumFuelScu": 1.0,
+   "crew": 6,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "caterpillar",
+   "name": "Caterpillar",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 576,
+   "quantumFuelScu": 18.8,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "constellation-andromeda",
+   "name": "Constellation Mk IV Andromeda",
+   "maker": "RSI",
+   "cargoScu": 96,
+   "quantumFuelScu": 7,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "constellation-aquila",
+   "name": "Constellation Mk IV Aquila",
+   "maker": "RSI",
+   "cargoScu": 96,
+   "quantumFuelScu": 1.0,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "constellation-phoenix",
+   "name": "Constellation Mk IV Phoenix",
+   "maker": "RSI",
+   "cargoScu": 80,
+   "quantumFuelScu": 7,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "taurus",
+   "name": "Constellation Taurus",
+   "maker": "Roberts Space Industries",
+   "cargoScu": 174,
+   "quantumFuelScu": 8,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "corsair",
+   "name": "Corsair",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 72,
+   "quantumFuelScu": 5,
+   "crew": 4,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w9",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w10",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "cutlass-black",
+   "name": "Cutlass Black",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 46,
+   "quantumFuelScu": 2.5,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "cutlass-blue",
+   "name": "Cutlass Blue",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 12,
+   "quantumFuelScu": 4.6,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "cutlass-red",
+   "name": "Cutlass Red",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 12,
+   "quantumFuelScu": 4.6,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "cutlass-steel",
+   "name": "Cutlass Steel",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 0,
+   "quantumFuelScu": 1.0,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "eclipse",
+   "name": "Eclipse",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "f7a-mk2",
+   "name": "F7A Mk II",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hornet-f7c",
+   "name": "F7C Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hornet-f7c-m",
+   "name": "F7C-M Super Hornet Mk I",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 1,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 1,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "freelancer",
+   "name": "Freelancer",
+   "maker": "MISC",
+   "cargoScu": 66,
+   "quantumFuelScu": 5.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "freelancer-max",
+   "name": "Freelancer MAX",
+   "maker": "MISC",
+   "cargoScu": 120,
+   "quantumFuelScu": 6.4,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "galaxy",
+   "name": "Galaxy",
+   "maker": "Roberts Space Industries",
+   "cargoScu": 64,
+   "quantumFuelScu": 12,
+   "crew": 6,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ],
+   "modules": [
+    {
+     "id": "base",
+     "scu": 64
+    },
+    {
+     "id": "cargo",
+     "scu": 720
+    }
+   ]
+  },
+  {
+   "id": "gladiator",
+   "name": "Gladiator",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 1.1,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "gladius",
+   "name": "Gladius",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.7,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hammerhead",
+   "name": "Hammerhead",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 40,
+   "quantumFuelScu": 19,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w9",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w10",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w11",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w12",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w13",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w14",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w15",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w16",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w17",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w18",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w19",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w20",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w21",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w22",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w23",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w24",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hermes",
+   "name": "Hermes",
+   "maker": "RSI",
+   "cargoScu": 288,
+   "quantumFuelScu": 9.4,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s4",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hull-a",
+   "name": "Hull A",
+   "maker": "MISC",
+   "cargoScu": 64,
+   "quantumFuelScu": 1.2,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hull-b",
+   "name": "Hull B",
+   "maker": "MISC",
+   "cargoScu": 512,
+   "quantumFuelScu": 1.0,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s4",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "hurricane",
+   "name": "Hurricane",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "m2-hercules",
+   "name": "M2 Hercules Starlifter",
+   "maker": "Crusader Industries",
+   "cargoScu": 522,
+   "quantumFuelScu": 1.0,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "mantis",
+   "name": "Mantis",
+   "maker": "RSI",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "mercury",
+   "name": "Mercury Star Runner",
+   "maker": "Crusader Industries",
+   "cargoScu": 114,
+   "quantumFuelScu": 1.0,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "mole",
+   "name": "MOLE",
+   "maker": "Argo Astronautics",
+   "cargoScu": 32,
+   "oreScu": 96,
+   "quantumFuelScu": 6,
+   "crew": 4,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "mustang-alpha",
+   "name": "Mustang Alpha",
+   "maker": "Consolidated Outland",
+   "cargoScu": 4,
+   "quantumFuelScu": 0.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 2,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "nomad",
+   "name": "Nomad",
+   "maker": "Consolidated Outland",
+   "cargoScu": 24,
+   "quantumFuelScu": 1,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "paladin",
+   "name": "Paladin",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 4,
+   "quantumFuelScu": 4,
+   "crew": 4,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p3",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "prospector",
+   "name": "Prospector",
+   "maker": "MISC",
+   "cargoScu": 32,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "raft",
+   "name": "RAFT",
+   "maker": "Argo Astronautics",
+   "cargoScu": 192,
+   "quantumFuelScu": 1.0,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "redeemer",
+   "name": "Redeemer",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 2,
+   "quantumFuelScu": 6.3,
+   "crew": 4,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w9",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w10",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s4",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s5",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s6",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "retaliator",
+   "name": "Retaliator",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 74,
+   "quantumFuelScu": 7,
+   "crew": 7,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w9",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w10",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s4",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s5",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s6",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "sabre",
+   "name": "Sabre",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "scorpius",
+   "name": "Scorpius",
+   "maker": "RSI",
+   "cargoScu": 0,
+   "quantumFuelScu": 0.9,
+   "crew": 2,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "starlancer-max",
+   "name": "Starlancer MAX",
+   "maker": "MISC",
+   "cargoScu": 224,
+   "quantumFuelScu": 8.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 3,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "starlancer-tac",
+   "name": "Starlancer TAC",
+   "maker": "MISC",
+   "cargoScu": 96,
+   "quantumFuelScu": 8.6,
+   "crew": 6,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w9",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w10",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w11",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w12",
+     "type": "weapon",
+     "size": 5,
+     "crew": "turret"
+    },
+    {
+     "id": "w13",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w14",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w15",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w16",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "terrapin",
+   "name": "Terrapin",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 0,
+   "quantumFuelScu": 1.6,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "valkyrie",
+   "name": "Valkyrie",
+   "maker": "Anvil Aerospace",
+   "cargoScu": 90,
+   "quantumFuelScu": 7.7,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 3,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 4,
+     "crew": "turret"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w8",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "vanguard-sentinel",
+   "name": "Vanguard Sentinel",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 5.5,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "vanguard-warden",
+   "name": "Vanguard Warden",
+   "maker": "Aegis Dynamics",
+   "cargoScu": 0,
+   "quantumFuelScu": 5.5,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 5,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w5",
+     "type": "weapon",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "w6",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w7",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "vulture",
+   "name": "Vulture",
+   "maker": "Drake Interplanetary",
+   "cargoScu": 12,
+   "quantumFuelScu": 0.9,
+   "crew": 1,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 1,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 1,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "zeus-mk2-cl",
+   "name": "Zeus Mk II CL",
+   "maker": "RSI",
+   "cargoScu": 128,
+   "quantumFuelScu": 6.4,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  },
+  {
+   "id": "zeus-mk2-es",
+   "name": "Zeus Mk II ES",
+   "maker": "RSI",
+   "cargoScu": 32,
+   "quantumFuelScu": 6.7,
+   "crew": 3,
+   "hardpoints": [
+    {
+     "id": "w1",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w2",
+     "type": "weapon",
+     "size": 4,
+     "crew": "pilot"
+    },
+    {
+     "id": "w3",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "w4",
+     "type": "weapon",
+     "size": 3,
+     "crew": "turret"
+    },
+    {
+     "id": "s1",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s2",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s3",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "s4",
+     "type": "shield",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c1",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "c2",
+     "type": "cooler",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p1",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "p2",
+     "type": "power",
+     "size": 2,
+     "crew": "pilot"
+    },
+    {
+     "id": "q1",
+     "type": "quantum",
+     "size": 2,
+     "crew": "pilot"
+    }
+   ]
+  }
+ ]
+}

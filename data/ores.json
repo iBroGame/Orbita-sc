@@ -1,0 +1,682 @@
+{
+ "patch": "4.10.3-community",
+ "note": "Ship-mining signatures identify the dominant (primary) ore of a rock; a cluster scans as base RS x rocks. Ground deposits (ROC 4000, hand 3000) only reveal size; the mineral depends on location. Instability and resistance are community modifiers (resistance -1..1, instability 0..1000).",
+ "clusterSizes": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  8
+ ],
+ "ground": {
+  "hand": 3000,
+  "roc": 4000
+ },
+ "shipOres": [
+  {
+   "id": "quantainium",
+   "name": "Quantainium",
+   "rarity": "legendary",
+   "rs": 3170,
+   "instability": 1000,
+   "resistance": 0.95,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "beryl",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 2
+  },
+  {
+   "id": "stileron",
+   "name": "Stileron",
+   "rarity": "legendary",
+   "rs": 3185,
+   "instability": 870,
+   "resistance": 0.6,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "taranite",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 2
+  },
+  {
+   "id": "savrilium",
+   "name": "Savrilium",
+   "rarity": "legendary",
+   "rs": 3200,
+   "instability": 1000,
+   "resistance": 0.95,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "gold",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 2
+  },
+  {
+   "id": "ouratite",
+   "name": "Ouratite",
+   "rarity": "epic",
+   "rs": 3370,
+   "instability": 600,
+   "resistance": 0.6,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "agricium",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 3
+  },
+  {
+   "id": "riccite",
+   "name": "Riccite",
+   "rarity": "epic",
+   "rs": 3385,
+   "instability": 850,
+   "resistance": 0.95,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "laranite",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 3
+  },
+  {
+   "id": "lindinium",
+   "name": "Lindinium",
+   "rarity": "epic",
+   "rs": 3400,
+   "instability": 1000,
+   "resistance": 0.95,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "tungsten",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 3
+  },
+  {
+   "id": "beryl",
+   "name": "Beryl",
+   "rarity": "rare",
+   "rs": 3540,
+   "instability": 350,
+   "resistance": 0.65,
+   "primaryShare": [
+    50,
+    100
+   ],
+   "secondary": [],
+   "maxCluster": 4
+  },
+  {
+   "id": "taranite",
+   "name": "Taranite",
+   "rarity": "rare",
+   "rs": 3555,
+   "instability": 700,
+   "resistance": 0.5,
+   "primaryShare": [
+    50,
+    100
+   ],
+   "secondary": [],
+   "maxCluster": 4
+  },
+  {
+   "id": "borase",
+   "name": "Borase",
+   "rarity": "rare",
+   "rs": 3570,
+   "instability": 40,
+   "resistance": 0.3,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "gold",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "bexalite",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 4
+  },
+  {
+   "id": "gold",
+   "name": "Gold",
+   "rarity": "rare",
+   "rs": 3585,
+   "instability": 550,
+   "resistance": 0.5,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "borase",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "bexalite",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 4
+  },
+  {
+   "id": "bexalite",
+   "name": "Bexalite",
+   "rarity": "rare",
+   "rs": 3600,
+   "instability": 600,
+   "resistance": 0.6,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "gold",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "borase",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "laranite",
+   "name": "Laranite",
+   "rarity": "uncommon",
+   "rs": 3825,
+   "instability": 400,
+   "resistance": 0.5,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "tungsten",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 5
+  },
+  {
+   "id": "aslarite",
+   "name": "Aslarite",
+   "rarity": "uncommon",
+   "rs": 3840,
+   "instability": 700,
+   "resistance": 0.5,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "titanium",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "agricium",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 5
+  },
+  {
+   "id": "titanium",
+   "name": "Titanium",
+   "rarity": "uncommon",
+   "rs": 3855,
+   "instability": 0,
+   "resistance": 0.1,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "aslarite",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "agricium",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 5
+  },
+  {
+   "id": "tungsten",
+   "name": "Tungsten",
+   "rarity": "uncommon",
+   "rs": 3870,
+   "instability": 0,
+   "resistance": -0.4,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "laranite",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 5
+  },
+  {
+   "id": "agricium",
+   "name": "Agricium",
+   "rarity": "uncommon",
+   "rs": 3885,
+   "instability": 350,
+   "resistance": 0.5,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "titanium",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "aslarite",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 5
+  },
+  {
+   "id": "torite",
+   "name": "Torite",
+   "rarity": "uncommon",
+   "rs": 3900,
+   "instability": 550,
+   "resistance": 0.25,
+   "primaryShare": [
+    50,
+    100
+   ],
+   "secondary": [],
+   "maxCluster": 5
+  },
+  {
+   "id": "hephaestanite",
+   "name": "Hephaestanite",
+   "rarity": "common",
+   "rs": 4180,
+   "instability": 400,
+   "resistance": -0.3,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "quartz",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "silicon",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "tin",
+   "name": "Tin",
+   "rarity": "common",
+   "rs": 4195,
+   "instability": 0,
+   "resistance": -0.2,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "copper",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "quartz",
+   "name": "Quartz",
+   "rarity": "common",
+   "rs": 4210,
+   "instability": 50,
+   "resistance": -0.7,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "hephaestanite",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "silicon",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "corundum",
+   "name": "Corundum",
+   "rarity": "common",
+   "rs": 4225,
+   "instability": 50,
+   "resistance": 0.1,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "aluminum",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "rarity": "common",
+   "rs": 4240,
+   "instability": 50,
+   "resistance": -0.7,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "tin",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "silicon",
+   "name": "Silicon",
+   "rarity": "common",
+   "rs": 4255,
+   "instability": 50,
+   "resistance": -0.2,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "hephaestanite",
+     "share": [
+      5,
+      10
+     ]
+    },
+    {
+     "id": "quartz",
+     "share": [
+      5,
+      10
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "iron",
+   "name": "Iron",
+   "rarity": "common",
+   "rs": 4270,
+   "instability": 50,
+   "resistance": -0.4,
+   "primaryShare": [
+    50,
+    100
+   ],
+   "secondary": [],
+   "maxCluster": 6
+  },
+  {
+   "id": "aluminum",
+   "name": "Aluminum",
+   "rarity": "common",
+   "rs": 4285,
+   "instability": 0,
+   "resistance": -0.4,
+   "primaryShare": [
+    40,
+    80
+   ],
+   "secondary": [
+    {
+     "id": "corundum",
+     "share": [
+      10,
+      20
+     ]
+    }
+   ],
+   "maxCluster": 6
+  },
+  {
+   "id": "ice",
+   "name": "Ice",
+   "rarity": "common",
+   "rs": 4300,
+   "instability": 0,
+   "resistance": -0.5,
+   "primaryShare": [
+    50,
+    100
+   ],
+   "secondary": [],
+   "maxCluster": 6
+  }
+ ],
+ "groundOres": [
+  {
+   "id": "aphorite",
+   "name": "Aphorite",
+   "class": "hand",
+   "sellPrice": 102900
+  },
+  {
+   "id": "dolivine",
+   "name": "Dolivine",
+   "class": "hand",
+   "sellPrice": 147600
+  },
+  {
+   "id": "hadanite",
+   "name": "Hadanite",
+   "class": "hand",
+   "sellPrice": 564500
+  },
+  {
+   "id": "janalite",
+   "name": "Janalite",
+   "class": "hand",
+   "sellPrice": 1600000
+  },
+  {
+   "id": "jaclium",
+   "name": "Jaclium",
+   "class": "hand",
+   "sellPrice": 22700000
+  },
+  {
+   "id": "sadaryx",
+   "name": "Sadaryx",
+   "class": "hand",
+   "sellPrice": 500000
+  },
+  {
+   "id": "saldynium",
+   "name": "Saldynium",
+   "class": "hand",
+   "sellPrice": 34000000
+  },
+  {
+   "id": "beradom",
+   "name": "Beradom",
+   "class": "roc",
+   "sellPrice": 150600
+  },
+  {
+   "id": "carinite",
+   "name": "Carinite",
+   "class": "roc",
+   "sellPrice": null
+  },
+  {
+   "id": "feynmaline",
+   "name": "Feynmaline",
+   "class": "roc",
+   "sellPrice": 355700
+  },
+  {
+   "id": "glacosite",
+   "name": "Glacosite",
+   "class": "roc",
+   "sellPrice": 103000
+  }
+ ]
+}
