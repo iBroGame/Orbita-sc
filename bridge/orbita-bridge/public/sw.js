@@ -1,5 +1,5 @@
 const CACHE = "orbita-shell-v1";
-const PRECACHE = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = ["./", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (event) => {
         const cached = await caches.match(request);
         if (cached) return cached;
         if (request.mode === "navigate") {
-          const shell = await caches.match("/");
+          const shell = await caches.match("./");
           if (shell) return shell;
         }
         return new Response("Offline", { status: 503, headers: { "content-type": "text/plain" } });

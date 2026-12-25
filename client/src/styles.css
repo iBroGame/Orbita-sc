@@ -1819,3 +1819,57 @@ table.pen th { font-family: var(--display); font-size: 11px; text-transform: upp
   background: rgba(56, 214, 245, 0.04);
   line-height: 1.35;
 }
+
+/* ---- iOS / iPadOS PWA (standalone, black-translucent status bar): keep UI out of the
+   Dynamic Island / notch and the Home Indicator. env(safe-area-inset-*) is 0 on Android,
+   desktop and in a normal Safari tab, so nothing changes there. ---- */
+.topbar {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  padding-right: calc(16px + env(safe-area-inset-right, 0px));
+}
+.tabbar {
+  padding-left: calc(4px + env(safe-area-inset-left, 0px)) !important;
+  padding-right: calc(4px + env(safe-area-inset-right, 0px)) !important;
+}
+/* Pages that show the top bar: only side insets (the bar itself clears the status bar). */
+.shell.route-about > .content {
+  padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  padding-right: calc(16px + env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) {
+  .shell.route-about > .content {
+    padding-left: calc(28px + env(safe-area-inset-left, 0px));
+    padding-right: calc(28px + env(safe-area-inset-right, 0px));
+  }
+}
+/* Cockpit routes hide the top bar, so the content itself starts under the status bar. */
+.shell.route-flight > .content,
+.shell.route-mining > .content,
+.shell.route-salvage > .content {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: calc(8px + env(safe-area-inset-left, 0px));
+  padding-right: calc(8px + env(safe-area-inset-right, 0px));
+}
+@media (min-width: 900px) {
+  /* top bar and tab bar are hidden here: every page starts at the top edge */
+  .content {
+    padding-top: calc(26px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-left: calc(32px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(32px + env(safe-area-inset-right, 0px)) !important;
+  }
+}
+@media (min-width: 980px) {
+  .sidebar {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  /* keep the compact landscape cockpit padding, plus notch / Home Indicator insets */
+  .shell.route-flight > .content {
+    padding: calc(4px + env(safe-area-inset-top, 0px)) calc(6px + env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px));
+  }
+}

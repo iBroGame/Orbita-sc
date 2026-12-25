@@ -34,6 +34,16 @@
 
 Мост работает только в локальной сети и пропускает команды только из белого списка официальных action ID.
 
+## iPhone / iPad (iOS)
+
+Аккаунт App Store не нужен. «Орбита» ставится на экран «Домой» как полноэкранное приложение (PWA):
+
+1. Запустите ПК-мост `START_ORBITA_BRIDGE.bat` (или `START_ORBITA_DEMO.bat` для проверки без игры).
+2. Отсканируйте QR-код из консоли камерой iPhone или iPad — «Орбита» откроется в Safari и подключится к мосту.
+3. Нажмите «Поделиться» → «На экран „Домой“». Запускайте с иконки Orbita: интерфейс открывается на весь экран, без панелей Safari, с отступами под Dynamic Island / вырез и полосу Home Indicator. Можно также открыть https://office.aibrogame.com/orbita/ и добавить её на экран «Домой» так же.
+
+Экран не гаснет там, где Safari поддерживает Screen Wake Lock (iOS/iPadOS 16.4+ по HTTPS). Мост в локальной сети работает по обычному HTTP, поэтому на iPhone в этом режиме блокировку сна Safari может не дать — при необходимости отключите автоблокировку в настройках iOS.
+
 ## Поддержать
 
 Orbita полностью бесплатна: все функции открыты всем. Поддержать разработку можно добровольным донатом на Boosty: [boosty.to/ibrogame](https://boosty.to/ibrogame). Это благодарность сообщества, а не оплата доступа; платных ограничений нет.
@@ -78,6 +88,10 @@ npm run build        # dist/client + dist/server.cjs
 - Data honesty: the SC 5.0 API v1 does not expose power pips, IR/EM signatures, component temperatures or rock scan data, and Orbita does not fake them.
 
 Run locally: `npm install && npm test && npm run build && npm start`, then open http://127.0.0.1:8080.
+
+## iPhone / iPad (iOS)
+
+No App Store needed: start the PC bridge, scan the QR with the iPhone Camera, tap Share → Add to Home Screen for full-screen MFD mode. The layout respects the Dynamic Island / notch and the Home Indicator. The same works from https://office.aibrogame.com/orbita/.
 
 ## Support
 

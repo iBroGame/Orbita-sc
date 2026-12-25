@@ -48,37 +48,58 @@ export function App() {
     document.title = `Orbita — ${t.meta[route]}`;
   }, [route, t]);
 
-  // Keep screen awake on mobile browsers via Screen Wake Lock API (APK also enforces native FLAG_KEEP_SCREEN_ON)
+  // Keep screen awake on mobile browsers via Screen Wake Lock API (APK also enforces native FLAG_KEEP_SCREEN_ON).
+  // iOS Safari / Home Screen apps support it from iOS 16.4 and drop the lock whenever the page is hidden,
+  // so it is re-requested on visibilitychange, focus and pageshow. Every call is guarded: unsupported
+  // browsers, non-HTTPS LAN pages (plain http:// from the PC bridge) and low-power mode just skip it.
   useEffect(() => {
-    let sentinel: { release?: () => Promise<void> } | null = null;
+    type Sentinel = { released?: boolean; release?: () => Promise<void>; addEventListener?: (type: "release", cb: () => void) => void };
+    let sentinel: Sentinel | null = null;
+    let pending = false;
     let active = true;
 
     async function requestWakeLock() {
-      if (!active || typeof navigator === "undefined") return;
-      const wl = (navigator as Navigator & { wakeLock?: { request: (type: "screen") => Promise<{ release?: () => Promise<void> }> } }).wakeLock;
-      if (!wl || document.visibilityState !== "visible") return;
+      if (!active || pending || typeof navigator === "undefined" || typeof document === "undefined") return;
+      const wl = (navigator as Navigator & { wakeLock?: { request?: (type: "screen") => Promise<Sentinel> } }).wakeLock;
+      if (!wl || typeof wl.request !== "function" || document.visibilityState !== "visible") return;
+      if (sentinel && !sentinel.released) return;
+      pending = true;
       try {
-        sentinel = await wl.request("screen");
+        const lock = await wl.request("screen");
+        if (!active) {
+          await lock?.release?.();
+          return;
+        }
+        sentinel = lock ?? null;
+        lock?.addEventListener?.("release", () => {
+          if (sentinel === lock) sentinel = null;
+        });
       } catch {
-        // Wake Lock may be unavailable in non-HTTPS or low-battery mode; native APK still holds FLAG_KEEP_SCREEN_ON
+        // NotAllowedError (battery saver, permissions policy) or no secure context: ignore, never throw.
+        sentinel = null;
+      } finally {
+        pending = false;
       }
     }
 
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") void requestWakeLock();
-    };
-    const onFocus = () => {
+    const reacquire = () => {
       if (document.visibilityState === "visible") void requestWakeLock();
     };
 
     void requestWakeLock();
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", reacquire);
+    window.addEventListener("focus", reacquire);
+    window.addEventListener("pageshow", reacquire);
     return () => {
       active = false;
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("focus", onFocus);
-      void sentinel?.release?.().catch(() => undefined);
+      document.removeEventListener("visibilitychange", reacquire);
+      window.removeEventListener("focus", reacquire);
+      window.removeEventListener("pageshow", reacquire);
+      try {
+        void sentinel?.release?.()?.catch(() => undefined);
+      } catch {
+        /* ignore */
+      }
     };
   }, []);
 

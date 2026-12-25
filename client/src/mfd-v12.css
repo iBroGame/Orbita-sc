@@ -605,3 +605,23 @@
   border-color: color-mix(in srgb, var(--mfd-accent, #28d7ff) 55%, transparent);
   color: var(--mfd-accent, #28d7ff);
 }
+
+/* ---- iOS / iPadOS PWA safe areas (loaded after styles.css on cockpit routes) ---- */
+.shell.route-flight > .content,
+.shell.route-mining > .content,
+.shell.route-salvage > .content {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: calc(8px + env(safe-area-inset-left, 0px));
+  padding-right: calc(8px + env(safe-area-inset-right, 0px));
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  /* landscape shorthand above resets padding; keep the notch / Home Indicator clear */
+  .shell.route-flight .content {
+    padding: calc(4px + env(safe-area-inset-top, 0px)) calc(6px + env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px));
+  }
+}
+.ck-drawer {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-right: calc(14px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
