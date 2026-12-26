@@ -699,3 +699,36 @@
   .deck-mode-panel .deck-nav > .deck-tile { min-height: 62px; padding-top: 8px; }
   .deck-mode-panel .deck-nav > [data-testid="act-quantum-jump"] { min-height: 72px; }
 }
+
+/* ---- v1.2.6: compact SCM | NAV drag toggle in place of the first deck tab ---- */
+.deck-tabs > .mode-slider.is-compact {
+  height: 36px;
+  min-height: 36px;
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid #24303b;
+  background: #0a1016;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.65);
+}
+.deck-tabs > .mode-slider.is-compact.is-tab-active {
+  border-color: color-mix(in srgb, var(--mfd-accent) 70%, #24303b);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.65), 0 0 0 1px color-mix(in srgb, var(--mfd-accent) 45%, transparent);
+}
+.mode-slider.is-compact .mode-slider-end b {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.mode-slider.is-compact .mode-slider-thumb {
+  top: 3px;
+  width: 48%;
+  height: calc(100% - 6px);
+  border-radius: 4px;
+}
+.mode-slider.is-compact .mode-slider-thumb b {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.mode-slider.is-compact .mode-slider-thumb.is-nav {
+  color: #1a0e02;
+  background: linear-gradient(180deg, #ffd089, #f0a033);
+}

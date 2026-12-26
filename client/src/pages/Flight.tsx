@@ -1004,31 +1004,32 @@ export function FlightPage() {
 
         <section className="deck zone-b" data-testid="zone-deck" aria-label={L.deckTitle}>
           <div className="deck-tabs" role="tablist" data-testid="deck-tabs">
-            {DECK_GROUPS.map((g) => (
-              <button key={g} type="button" role="tab" aria-selected={deckGroup === g} className={deckGroup === g ? "is-active" : undefined} data-testid={"deck-tab-" + g} onClick={() => pickDeckGroup(g)}>
-                {g === "combat" ? (ship.masterMode === "NAV" ? L.deckCombatNav : L.deckCombatScm) : L.deck[g]}
-                {g === "luna" && hasUnreadCrit ? <i className="mfd-alert-dot" /> : null}
-              </button>
-            ))}
+            {DECK_GROUPS.map((g) =>
+              g === "combat" ? (
+                <ModeSlider
+                  key={g}
+                  compact
+                  active={deckGroup === "combat"}
+                  mode={ship.masterMode}
+                  labels={{ scm: L.sliderScm, scmSub: "", nav: L.sliderNav, navSub: "", hint: L.sliderHint }}
+                  onCommit={switchMasterBySlider}
+                  onTap={() => {
+                    // Tap only opens the mode tab; it never changes the master mode.
+                    if (deckGroup !== "combat") pickDeckGroup("combat");
+                  }}
+                />
+              ) : (
+                <button key={g} type="button" role="tab" aria-selected={deckGroup === g} className={deckGroup === g ? "is-active" : undefined} data-testid={"deck-tab-" + g} onClick={() => pickDeckGroup(g)}>
+                  {L.deck[g]}
+                  {g === "luna" && hasUnreadCrit ? <i className="mfd-alert-dot" /> : null}
+                </button>
+              ),
+            )}
           </div>
 
           <div className="deck-body" data-testid={"deck-group-" + deckGroup}>
             {deckGroup === "combat" ? (
               <div className="deck-mode-panel" data-testid={"mode-panel-" + ship.masterMode.toLowerCase()}>
-                <ModeSlider
-                  mode={ship.masterMode}
-                  labels={{
-                    scm: L.sliderScm,
-                    scmSub: L.sliderScmSub,
-                    nav: L.sliderNav,
-                    navSub: L.sliderNavSub,
-                    hint: L.sliderHint,
-                  }}
-                  onCommit={switchMasterBySlider}
-                />
-                <div className={ship.masterMode === "NAV" ? "deck-mode-banner is-nav mono" : "deck-mode-banner is-scm mono"} data-testid="mode-banner">
-                  {ship.masterMode === "NAV" ? L.bannerNav : L.bannerScm}
-                </div>
                 {ship.masterMode === "SCM" ? (
                   <div className="deck-grid deck-combat" data-testid="deck-scm-buttons">
                     <DeckTile label={L.shieldFwd} icon="shieldFwd" testId="shield-fwd" onClick={() => trigger("v_shield_focus_fwd")} />
@@ -1516,10 +1517,16 @@ function ModeSlider({
   mode,
   labels,
   onCommit,
+  onTap,
+  compact,
+  active,
 }: {
   mode: MasterMode;
   labels: { scm: string; scmSub: string; nav: string; navSub: string; hint: string };
   onCommit: (m: MasterMode) => void;
+  onTap?: () => void;
+  compact?: boolean;
+  active?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ id: number; startX: number; dragged: boolean; progress: number } | null>(null);
@@ -1532,8 +1539,8 @@ function ModeSlider({
     const el = trackRef.current;
     if (!el) return rest;
     const r = el.getBoundingClientRect();
-    const pad = 5;
-    const thumb = r.width * 0.46;
+    const pad = compact ? 3 : 5;
+    const thumb = r.width * (compact ? 0.48 : 0.46);
     const usable = Math.max(1, r.width - pad * 2 - thumb);
     return Math.max(0, Math.min(1, (clientX - r.left - pad - thumb / 2) / usable));
   }
@@ -1543,6 +1550,10 @@ function ModeSlider({
     dragRef.current = null;
     setDragProgress(null);
     if (!commit || !d) return;
+    if (!d.dragged) {
+      onTap?.();
+      return;
+    }
     const next = resolveModeSliderRelease(mode, d.progress, d.dragged);
     if (next !== mode) {
       try {
@@ -1557,8 +1568,9 @@ function ModeSlider({
   return (
     <div
       ref={trackRef}
-      className={dragProgress !== null ? "mode-slider is-dragging" : "mode-slider"}
+      className={[compact ? "mode-slider is-compact" : "mode-slider", dragProgress !== null ? "is-dragging" : "", compact && active ? "is-tab-active" : ""].filter(Boolean).join(" ")}
       data-testid="mode-slider"
+      data-tab-active={compact ? (active ? "1" : "0") : undefined}
       data-mode={mode}
       role="switch"
       aria-checked={mode === "NAV"}
@@ -1592,19 +1604,19 @@ function ModeSlider({
     >
       <span className={mode === "SCM" ? "mode-slider-end is-active" : "mode-slider-end"}>
         <b>{labels.scm}</b>
-        <small>{labels.scmSub}</small>
+        {labels.scmSub ? <small>{labels.scmSub}</small> : null}
       </span>
       <span className={mode === "NAV" ? "mode-slider-end is-active" : "mode-slider-end"}>
         <b>{labels.nav}</b>
-        <small>{labels.navSub}</small>
+        {labels.navSub ? <small>{labels.navSub}</small> : null}
       </span>
       <span
         className={mode === "NAV" ? "mode-slider-thumb is-nav" : "mode-slider-thumb"}
-        style={{ left: `calc(5px + ${progress} * (100% - 10px - 46%))` }}
+        style={{ left: compact ? `calc(3px + ${progress} * (100% - 6px - 48%))` : `calc(5px + ${progress} * (100% - 10px - 46%))` }}
         aria-hidden="true"
       >
         <b>{progress >= 0.5 ? labels.nav : labels.scm}</b>
-        <small>{labels.hint}</small>
+        {compact ? null : <small>{labels.hint}</small>}
       </span>
     </div>
   );
