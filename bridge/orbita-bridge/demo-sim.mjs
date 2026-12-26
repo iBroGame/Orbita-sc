@@ -65,6 +65,12 @@ export class Sc50DemoSimulator {
       case "v_toggle_landing_system":
         s.gearDown = !s.gearDown;
         break;
+      case "v_deploy_landing_system":
+        s.gearDown = true;
+        break;
+      case "v_retract_landing_system":
+        s.gearDown = false;
+        break;
       case "v_vtol_toggle":
         s.vtolOn = !s.vtolOn;
         break;
@@ -77,12 +83,31 @@ export class Sc50DemoSimulator {
       case "v_lights":
         s.lightsOn = !s.lightsOn;
         break;
+      case "v_lights_on":
+        s.lightsOn = true;
+        break;
+      case "v_lights_off":
+        s.lightsOn = false;
+        break;
       case "v_toggle_all_doors":
         s.doorsOpen = !s.doorsOpen;
         if (s.doorsOpen) s.doorsLocked = false;
         break;
       case "v_toggle_all_doorlocks":
         s.doorsLocked = !s.doorsLocked;
+        break;
+      case "v_open_all_doors":
+        s.doorsOpen = true;
+        s.doorsLocked = false;
+        break;
+      case "v_close_all_doors":
+        s.doorsOpen = false;
+        break;
+      case "v_lock_all_doors":
+        s.doorsLocked = true;
+        break;
+      case "v_unlock_all_doors":
+        s.doorsLocked = false;
         break;
       case "v_power_toggle":
         s.power.powerplants = !s.power.powerplants;

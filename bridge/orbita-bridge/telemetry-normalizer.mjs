@@ -24,6 +24,14 @@ export const SC50_ALLOWED_ACTION_IDS = new Set([
   "v_lights",
   "v_light_amplification_toggle",
   "v_toggle_all_doors",
+  "v_open_all_doors",
+  "v_close_all_doors",
+  "v_lock_all_doors",
+  "v_unlock_all_doors",
+  "v_lights_on",
+  "v_lights_off",
+  "v_deploy_landing_system",
+  "v_retract_landing_system",
   "v_toggle_all_doorlocks",
   "v_atc_request",
   "v_starmap",
@@ -93,8 +101,8 @@ export const SC50_ACTION_ALIASES = {
   v_toggle_landing_gear: { action: "v_toggle_landing_system" },
   v_toggle_vtol: { action: "v_vtol_toggle" },
   v_lights_toggle: { action: "v_lights" },
-  v_doors_open_all: { action: "v_toggle_all_doors" },
-  v_doors_close_all: { action: "v_toggle_all_doors" },
+  v_doors_open_all: { action: "v_open_all_doors" },
+  v_doors_close_all: { action: "v_close_all_doors" },
   v_doors_lock_toggle: { action: "v_toggle_all_doorlocks" },
   v_engines_toggle: { action: "v_power_toggle_thrusters" },
   v_quantum_engage: { action: "v_toggle_qdrive_engagement" },
@@ -377,6 +385,8 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
       ? Math.round(vitals.body_temperature.current * 10) / 10
       : undefined;
 
+    const contractInfo = trackContractFrame(st);
+
     packet.actor = {
       hp: gaugePct(vitals.health),
       o2: gaugePct(vitals.oxygen),
@@ -391,7 +401,8 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
       playerName: st.player_name ? String(st.player_name) : undefined,
       operatorMode: st.operator_mode ? String(st.operator_mode).replace(/^ACTOR_OPERATOR_MODE_/, "") : undefined,
       locomotion: st.locomotion ? String(st.locomotion).replace(/^ACTOR_LOCOMOTION_STATE_/, "") : undefined,
-      contract: st.tracked_contract?.details?.title ? String(st.tracked_contract.details.title) : undefined,
+      contract: contractInfo.title,
+      contractTracked: contractInfo.tracked,
     };
   }
 
@@ -412,4 +423,87 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
   }
 
   return packet;
+}
+
+// ---------------------------------------------------------------------------
+// Orbita v1.2.8: directional commands for toggle buttons.
+// The door button used to send the game's v_toggle_all_doors. We now send the
+// explicit v_open_all_doors / v_close_all_doors chosen from the latest live
+// door state, so one press always moves the doors the opposite way.
+// Same for locks, lights, landing gear and VTOL (explicit on/off commands).
+// When the state is unknown, fall back to the native toggle.
+// ---------------------------------------------------------------------------
+const DIRECTIONAL = {
+  v_toggle_all_doors: { field: "doorsOpen", whenTrue: "v_close_all_doors", whenFalse: "v_open_all_doors", toggle: "v_toggle_all_doors" },
+  v_open_all_doors: { field: "doorsOpen", whenTrue: "v_close_all_doors", whenFalse: "v_open_all_doors", toggle: "v_toggle_all_doors" },
+  v_close_all_doors: { field: "doorsOpen", whenTrue: "v_close_all_doors", whenFalse: "v_open_all_doors", toggle: "v_toggle_all_doors" },
+  v_toggle_all_doorlocks: { field: "exteriorLocked", whenTrue: "v_unlock_all_doors", whenFalse: "v_lock_all_doors", toggle: "v_toggle_all_doorlocks" },
+  v_lights: { field: "lightsOn", whenTrue: "v_lights_off", whenFalse: "v_lights_on", toggle: "v_lights" },
+  v_toggle_landing_system: { field: "gearDown", whenTrue: "v_retract_landing_system", whenFalse: "v_deploy_landing_system", toggle: "v_toggle_landing_system" },
+  v_vtol_toggle: { field: "vtolOn", whenTrue: "v_vtol_off", whenFalse: "v_vtol_on", toggle: "v_vtol_toggle" },
+};
+
+/**
+ * Picks the explicit command for a toggle-style action from the latest vehicle state.
+ * Explicit open/close requests from the UI are treated as "toggle the doors" too:
+ * the UI derives them from a displayed state that may be stale, the bridge uses
+ * the freshest telemetry it has.
+ */
+export function chooseDirectionalAction(actionName, vehicle, liveActions) {
+  const rule = DIRECTIONAL[actionName];
+  if (!rule) return { action: actionName, fallback: null };
+  const state = vehicle ? vehicle[rule.field] : undefined;
+  let action;
+  if (state === true) action = rule.whenTrue;
+  else if (state === false) action = rule.whenFalse;
+  else action = rule.toggle;
+  if (liveActions && liveActions.size > 0 && !liveActions.has(action)) {
+    action = liveActions.has(rule.toggle) || action === rule.toggle ? rule.toggle : action;
+  }
+  return { action, fallback: action === rule.toggle ? null : rule.toggle };
+}
+
+// ---------------------------------------------------------------------------
+// Orbita v1.2.8: tracked contract.
+// ActorContract.details is sent only once per revision ("keep the last details
+// received"), and tracked_contract is only set while the player tracks one.
+// ---------------------------------------------------------------------------
+export function createContractTracker() {
+  let revision = null;
+  let details = null;
+  return {
+    /** Returns { tracked: boolean, title: string } for an actor.state object. */
+    update(actorState) {
+      const tc = actorState?.tracked_contract;
+      if (!tc || typeof tc !== "object") {
+        revision = null;
+        details = null;
+        return { tracked: false, title: "" };
+      }
+      const rev = typeof tc.revision === "number" ? tc.revision : null;
+      if (tc.details && typeof tc.details === "object") {
+        details = tc.details;
+        revision = rev;
+      } else if (rev !== null && revision !== null && rev !== revision) {
+        // New revision whose details have not arrived yet: drop the old title.
+        details = null;
+        revision = rev;
+      }
+      const d = details;
+      if (!d) return { tracked: true, title: "" };
+      const total = Number(d.objectives_total ?? 0);
+      const done = Number(d.objectives_completed ?? 0);
+      const hasCurrent = Boolean(d.current_objective && (d.current_objective.text || d.current_objective.text === ""));
+      // Still tracked by the game, but every visible objective is complete and none is active.
+      const finished = total > 0 && done >= total && !d.current_objective;
+      void hasCurrent;
+      if (finished) return { tracked: false, title: "" };
+      return { tracked: true, title: d.title ? String(d.title) : "" };
+    },
+  };
+}
+
+const defaultContractTracker = createContractTracker();
+export function trackContractFrame(actorState) {
+  return defaultContractTracker.update(actorState);
 }

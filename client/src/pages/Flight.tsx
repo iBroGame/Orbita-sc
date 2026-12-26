@@ -317,6 +317,7 @@ export function FlightPage() {
         lagPips: typeof v.lagPips === "boolean" ? v.lagPips : prev.lagPips,
         staggeredFire: typeof v.staggeredFire === "boolean" ? v.staggeredFire : prev.staggeredFire,
         quantum: v.quantum ?? prev.quantum,
+        quantumDestination: v.quantumDestination,
         speedMs: v.speedMs ?? prev.speedMs,
         hydroFuelPct: v.hydroFuelPct ?? prev.hydroFuelPct,
         qtFuelPct: v.qtFuelPct ?? prev.qtFuelPct,
@@ -406,7 +407,12 @@ export function FlightPage() {
         balance: a.balance ?? prev.balance,
         crimeStat: a.crimeStat ?? prev.crimeStat,
         location: a.location ?? prev.location,
-        contract: a.contract ?? prev.contract,
+        contract:
+          a.contractTracked === false
+            ? ""
+            : a.contractTracked === true
+              ? (a.contract || prev.contract)
+              : (a.contract ?? prev.contract),
       }));
       if (typeof a.operatorMode === "string") setLiveOperatorMode(a.operatorMode);
     }
@@ -503,10 +509,13 @@ export function FlightPage() {
 
   function sendBridgeAction(rawAction: string, holdMs?: number): boolean {
     if (mode !== "bridge" || wsRef.current?.readyState !== WebSocket.OPEN) return false;
+    // Send the UI action id as-is: the bridge resolves aliases and picks the explicit
+    // open/close (deploy/retract, on/off, lock/unlock) command from live telemetry.
     const resolved = resolveSc50Action(rawAction, holdMs);
-    const actionToSend = resolved.ok ? resolved.actionName : rawAction;
+    const actionToSend = rawAction;
     const payload: Record<string, unknown> = { type: "TriggerGameAction", action: actionToSend };
-    if (resolved.ok && resolved.holdMs) payload.holdMs = resolved.holdMs;
+    if (holdMs) payload.holdMs = holdMs;
+    else if (resolved.ok && resolved.holdMs) payload.holdMs = resolved.holdMs;
     wsRef.current.send(JSON.stringify(payload));
     pushLog(`TX [SC5.0] ${actionToSend}${payload.holdMs ? ` (${payload.holdMs}ms)` : ""}`);
     return true;
@@ -1001,13 +1010,12 @@ export function FlightPage() {
                 </div>
                 <div className="mfd-loc mono">
                   <div><span className="mfd-lbl">{L.location}</span><b>{actor.location}</b></div>
-                  <div><span className="mfd-lbl">{L.contract}</span><b>{actor.contract}</b></div>
+                  <div><span className="mfd-lbl">{L.contract}</span><b data-testid="mfd-contract">{actor.contract || L.noContract}</b></div>
                 </div>
                 <div className="mfd-debug-line mono" data-testid="flight-debug">
                   <span>{t.flight.clientFps} <b>{dbg.clientFps}</b></span>
                   <span>{t.flight.serverFps} <b className={dbg.serverFps < 15 ? "crit-val" : "ok-val"}>{dbg.serverFps}</b></span>
                   <span>{dbg.pingMs}ms</span>
-                  <span className="ok-val">+{money(actor.sessionProfit, lang)} {t.common.auec}</span>
                 </div>
               </div>
             ) : null}
@@ -1109,6 +1117,7 @@ export function FlightPage() {
                     <DeckTile label={L.quantumJump} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum-jump" onClick={quantumJump} />
                     <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-nav" onClick={toggleCruise} />
                     <DeckTile label={L.qtMode} icon="mode" state="QT" on={ship.quantum !== "READY"} testId="act-qt-mode" onClick={() => { if (!sendBridgeAction("v_set_quantum_mode")) pushLog("TX [DEMO] v_set_quantum_mode"); }} />
+                    <DeckTile label={L.route} icon="route" state={ship.quantumDestination || L.starmap} on={Boolean(ship.quantumDestination)} testId="act-route-nav" onClick={() => { if (!sendBridgeAction("v_starmap")) pushLog("TX [DEMO] v_starmap"); }} />
                     <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping-nav" onClick={() => trigger("v_radar_ping_hold")} />
                     <DeckTile label={L.gear} icon="gear" state={ship.gearDown ? t.flight.deployed : t.flight.retracted} on={ship.gearDown} warn={ship.gearDown && ship.speedMs > 120} testId="act-gear-nav" onClick={() => trigger("v_toggle_landing_gear")} />
                     <DeckTile label={L.lights} icon="lights" state={ship.lightsOn ? t.flight.on : t.flight.off} on={ship.lightsOn} testId="act-lights-nav" onClick={() => trigger("v_lights_toggle")} />
@@ -1291,6 +1300,9 @@ const V12 = {
     turretIn: "В ТУРЕЛИ",
     turretOut: "ВХОД",
     quantumJump: "Квантовый прыжок",
+    route: "Звёздная карта / Маршрут",
+    starmap: "КАРТА",
+    noContract: "нет активного",
     qtMode: "Режим QT",
     gear: "Шасси",
     doors: "Двери / рампа",
@@ -1368,6 +1380,9 @@ const V12 = {
     turretIn: "IN TURRET",
     turretOut: "ENTER",
     quantumJump: "Quantum jump",
+    route: "Star map / Route",
+    starmap: "MAP",
+    noContract: "no active contract",
     qtMode: "QT mode",
     gear: "Landing gear",
     doors: "Doors / ramp",
@@ -1415,7 +1430,7 @@ function GearIcon() {
 
 type DeckIconName =
   | "shieldFwd" | "shieldBal" | "shieldAft" | "shieldLeft" | "shieldRight" | "decoy" | "noise" | "mode" | "gear" | "doors" | "lights" | "lock"
-  | "atc" | "vtol" | "quantum" | "ping" | "mobi" | "power" | "weapons" | "engines" | "cooler" | "radar" | "voice" | "hazard" | "autopilot" | "turret" | "turretNext";
+  | "route" | "atc" | "vtol" | "quantum" | "ping" | "mobi" | "power" | "weapons" | "engines" | "cooler" | "radar" | "voice" | "hazard" | "autopilot" | "turret" | "turretNext";
 
 function DeckIcon({ name }: { name: DeckIconName }) {
   const p = {
@@ -1461,6 +1476,8 @@ function DeckIcon({ name }: { name: DeckIconName }) {
       return (<svg {...p}><circle cx="12" cy="12" r="3" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" /><path d="M19 5l2-2" /></svg>);
     case "ping":
       return (<svg {...p}><circle cx="12" cy="12" r="1.5" fill="currentColor" /><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7" /><path d="M5.5 5.5a9 9 0 0 0 0 13M18.5 5.5a9 9 0 0 1 0 13" /></svg>);
+    case "route":
+      return (<svg {...p}><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /><path d="M7 17.5c2.5-1 4-3 5-5.5" strokeDasharray="1.6 1.6" /><circle cx="15.5" cy="7.5" r="1.6" fill="currentColor" /></svg>);
     case "mobi":
       return (<svg {...p}><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M10 6h4" /><circle cx="12" cy="17.5" r="1" fill="currentColor" /></svg>);
     case "power":

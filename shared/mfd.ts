@@ -21,6 +21,8 @@ export interface MfdShipState {
   /** true = staggered / sequential fire, false = salvo (weapons.settings.staggered_fire). */
   staggeredFire: boolean;
   quantum: "READY" | "SPOOLING" | "ENGAGED";
+  /** Quantum travel target, only present while aligning or travelling (SC 5.0 telemetry). */
+  quantumDestination?: string;
   speedMs: number;
   hydroFuelPct: number;
   qtFuelPct: number;

@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
 import { WebSocketServer } from "ws";
 import { discoverPassphrase } from "./passphrase.mjs";
-import { resolveSc50Action } from "./telemetry-normalizer.mjs";
+import { chooseDirectionalAction, resolveSc50Action } from "./telemetry-normalizer.mjs";
+
+const TRANSIENT_ACTION_ERRORS = new Set(["UNAVAILABLE", "DEADLINE_EXCEEDED", "INTERNAL", "UNKNOWN", "CANCELLED"]);
 import { Sc50GrpcClient } from "./grpc-client.mjs";
 import { Sc50DemoSimulator } from "./demo-sim.mjs";
 
@@ -374,16 +376,29 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
           return;
         }
 
+        const choice = chooseDirectionalAction(resolved.actionName, latestFrame?.vehicle, liveActionSet);
+        const actionName = choice.action;
+
         if (demoMode && demoSim) {
-          const result = demoSim.triggerAction(resolved.actionName, resolved.holdMs);
-          ws.send(JSON.stringify({ type: "actionResult", action: resolved.actionName, ok: true, status: "OK", message: result.message }));
+          const result = demoSim.triggerAction(actionName, resolved.holdMs);
+          ws.send(JSON.stringify({ type: "actionResult", action: actionName, ok: true, status: "OK", message: result.message }));
           handleIncomingFrame(demoSim.nextFrame(), true);
           return;
         }
 
         if (grpcClient) {
-          const result = await grpcClient.triggerAction(resolved.actionName, resolved.holdMs);
-          ws.send(JSON.stringify({ type: "actionResult", action: resolved.actionName, ...result }));
+          let result = await grpcClient.triggerAction(actionName, resolved.holdMs);
+          let sentAction = actionName;
+          // Explicit command unknown to this game build: fall back to the native toggle once.
+          if (!result.ok && choice.fallback && result.status === "UNKNOWN_ACTION") {
+            result = await grpcClient.triggerAction(choice.fallback, resolved.holdMs);
+            sentAction = choice.fallback;
+          } else if (!result.ok && TRANSIENT_ACTION_ERRORS.has(result.status)) {
+            // One retry for a transient transport error (first call after idle / reconnect).
+            await new Promise((r) => setTimeout(r, 150));
+            result = await grpcClient.triggerAction(actionName, resolved.holdMs);
+          }
+          ws.send(JSON.stringify({ type: "actionResult", action: sentAction, ...result }));
         }
       }
     });

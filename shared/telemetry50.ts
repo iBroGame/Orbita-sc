@@ -40,6 +40,14 @@ export const SC50_ACTION_CATALOG: readonly Sc50ActionDef[] = [
   { id: "v_lights", category: "exterior" },
   { id: "v_light_amplification_toggle", category: "exterior" },
   { id: "v_toggle_all_doors", category: "exterior" },
+  { id: "v_open_all_doors", category: "exterior" },
+  { id: "v_close_all_doors", category: "exterior" },
+  { id: "v_lock_all_doors", category: "exterior" },
+  { id: "v_unlock_all_doors", category: "exterior" },
+  { id: "v_lights_on", category: "exterior" },
+  { id: "v_lights_off", category: "exterior" },
+  { id: "v_deploy_landing_system", category: "flight" },
+  { id: "v_retract_landing_system", category: "flight" },
   { id: "v_toggle_all_doorlocks", category: "exterior" },
   { id: "v_atc_request", category: "exterior" },
   { id: "v_starmap", category: "misc" },
@@ -121,8 +129,8 @@ export const SC50_ACTION_ALIASES: Readonly<Record<string, { action: string; hold
   v_toggle_landing_gear: { action: "v_toggle_landing_system" },
   v_toggle_vtol: { action: "v_vtol_toggle" },
   v_lights_toggle: { action: "v_lights" },
-  v_doors_open_all: { action: "v_toggle_all_doors" },
-  v_doors_close_all: { action: "v_toggle_all_doors" },
+  v_doors_open_all: { action: "v_open_all_doors" },
+  v_doors_close_all: { action: "v_close_all_doors" },
   v_doors_lock_toggle: { action: "v_toggle_all_doorlocks" },
   v_engines_toggle: { action: "v_power_toggle_thrusters" },
   v_quantum_engage: { action: "v_toggle_qdrive_engagement" },
@@ -275,6 +283,8 @@ export interface NormalizedTelemetryPacket {
     operatorMode?: string;
     locomotion?: string;
     contract?: string;
+    /** v1.2.8: false when the player tracks no contract (or the tracked one is finished). */
+    contractTracked?: boolean;
   };
   debug?: {
     clientFps?: number;
