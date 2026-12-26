@@ -415,13 +415,17 @@ export function normalizeTelemetryFrame(
       }
     }
 
+    // v1.2.9: a ship can carry several pods of the same type; sum them (was: last pod wins).
     let decoy: number | undefined;
     let noise: number | undefined;
     const cms = raw.weapons?.countermeasures;
     if (Array.isArray(cms)) {
       for (const cm of cms) {
-        if (cm.type === 1 || cm.type === "COUNTERMEASURE_TYPE_DECOY") decoy = Number(cm.amount ?? 0);
-        if (cm.type === 2 || cm.type === "COUNTERMEASURE_TYPE_NOISE") noise = Number(cm.amount ?? 0);
+        if (!cm || typeof cm !== "object") continue;
+        const amt = Number(cm.amount ?? 0);
+        const n = Number.isFinite(amt) ? Math.max(0, Math.round(amt)) : 0;
+        if (cm.type === 1 || cm.type === "COUNTERMEASURE_TYPE_DECOY") decoy = (decoy ?? 0) + n;
+        if (cm.type === 2 || cm.type === "COUNTERMEASURE_TYPE_NOISE") noise = (noise ?? 0) + n;
       }
     }
 

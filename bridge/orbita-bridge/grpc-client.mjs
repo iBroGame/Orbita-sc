@@ -5,7 +5,7 @@ import protoLoader from "@grpc/proto-loader";
 import { normalizeTelemetryFrame } from "./telemetry-normalizer.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const PROTO_ROOT = path.join(__dirname, "proto");
+export const PROTO_ROOT = process.env.ORBITA_PROTO_ROOT || path.join(__dirname, "proto");
 export const API_PROTO_PATH = path.join(PROTO_ROOT, "sc", "game", "telemetry", "v1", "api.proto");
 
 let cachedServiceDef = null;

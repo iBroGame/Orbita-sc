@@ -14,6 +14,7 @@ import { Sc50GrpcClient } from "./grpc-client.mjs";
 import { Sc50DemoSimulator } from "./demo-sim.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const BRIDGE_VERSION = "1.2.9";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -74,8 +75,8 @@ export async function startBridge(options = {}) {
   const hz = Math.max(1, Math.min(20, Number(options.hz ?? 10)));
   const minIntervalMs = Math.floor(1000 / hz);
   const pin = String(options.pin || crypto.randomBytes(3).toString("hex").toUpperCase());
-  const publicDir = options.publicDir || path.join(__dirname, "public");
-  const configPath = options.configPath || path.join(__dirname, "bridge.config.json");
+  const publicDir = options.publicDir || process.env.ORBITA_PUBLIC_DIR || path.join(__dirname, "public");
+  const configPath = options.configPath || process.env.ORBITA_CONFIG_PATH || path.join(__dirname, "bridge.config.json");
   const quiet = Boolean(options.quiet);
   // Random per-run token that lets the tray launcher stop this bridge gracefully (never sent to LAN clients).
   const controlToken = options.controlToken
@@ -183,7 +184,7 @@ export async function startBridge(options = {}) {
         JSON.stringify({
           ok: true,
           service: "orbita-sc50-bridge",
-          version: "1.0.0",
+          version: BRIDGE_VERSION,
           mode: demoMode ? "demo" : "sc50",
           gameConnected: demoMode ? true : grpcState.status === "connected",
           gameStatus: grpcState.status,
@@ -225,7 +226,8 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
 <div class="qr">${qrSvg}</div>
 <p>Адрес: <code>${escapeHtml(primaryIp)}:${actualPort}</code></p>
 <p>PIN: <code>${escapeHtml(pin)}</code></p>
-<p>Режим: <b>${demoMode ? "DEMO" : "SC 5.0 LIVE"}</b> · Статус игры: <b>${escapeHtml(grpcState.status)}</b></p>
+<p>Режим: <b>${demoMode ? "DEMO" : "SC 5.0 LIVE"}</b> · Статус игры: <b>${escapeHtml(grpcState.status)}</b> · v${BRIDGE_VERSION}</p>
+${process.env.ORBITA_UPDATE_NOTICE ? `<p><b>${escapeHtml(process.env.ORBITA_UPDATE_NOTICE)}</b></p>` : ""}
 </div></body></html>`);
       return;
     }
@@ -338,6 +340,8 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
         gameStatus: grpcState.status,
         authError: grpcState.authError,
         hz,
+        version: BRIDGE_VERSION,
+        updateNotice: process.env.ORBITA_UPDATE_NOTICE || undefined,
       }),
     );
 
@@ -408,10 +412,26 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
     });
   });
 
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, host, () => resolve());
-  });
+  // Retry briefly on EADDRINUSE: after a self-update restart the previous exe may still be closing.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await new Promise((resolve, reject) => {
+        const onErr = (err) => reject(err);
+        server.once("error", onErr);
+        server.listen(port, host, () => {
+          server.off("error", onErr);
+          resolve();
+        });
+      });
+      break;
+    } catch (err) {
+      if (err && err.code === "EADDRINUSE" && attempt < 20) {
+        await new Promise((r) => setTimeout(r, 500));
+        continue;
+      }
+      throw err;
+    }
+  }
 
   const actualPort = server.address().port;
   const lanIps = getLanIps();
@@ -424,7 +444,8 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
     return {
       ok: true,
       service: "orbita-sc50-bridge",
-      version: "1.1.0",
+      version: BRIDGE_VERSION,
+      updateNotice: process.env.ORBITA_UPDATE_NOTICE || undefined,
       mode: demoMode ? "demo" : "sc50",
       modeLabel: demoMode ? "DEMO" : "LIVE",
       gameStatus: grpcState.status,
@@ -444,7 +465,7 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
 
   if (!quiet) {
     console.log("============================================================");
-    console.log("  ORBITA · Star Citizen 5.0 Telemetry Bridge v1.1.0");
+    console.log("  ORBITA · Star Citizen 5.0 Telemetry Bridge v" + BRIDGE_VERSION + "");
     console.log("============================================================");
     console.log(`  Mode       : ${demoMode ? "DEMO SIMULATOR" : `SC 5.0 LIVE gRPC (${grpcTarget})`}`);
     if (!demoMode) {
@@ -483,7 +504,7 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
 }
 
 // CLI execution
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = !globalThis.__ORBITA_SEA_ENTRY && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);
   const opts = {};

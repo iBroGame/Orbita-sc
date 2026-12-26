@@ -254,9 +254,19 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
       }
     }
 
+    // v1.2.9: a ship can carry several pods of the same type; sum them (was: last pod wins).
     let decoy;
     let noise;
     const cms = raw.weapons?.countermeasures;
+    if (Array.isArray(cms)) {
+      for (const cm of cms) {
+        if (!cm || typeof cm !== "object") continue;
+        const amt = Number(cm.amount ?? 0);
+        const n = Number.isFinite(amt) ? Math.max(0, Math.round(amt)) : 0;
+        if (cm.type === 1 || cm.type === "COUNTERMEASURE_TYPE_DECOY") decoy = (decoy ?? 0) + n;
+        if (cm.type === 2 || cm.type === "COUNTERMEASURE_TYPE_NOISE") noise = (noise ?? 0) + n;
+      }
+    }
     const rawWeapons = Array.isArray(raw.weapons?.weapons) ? raw.weapons.weapons : [];
     const weaponsSummary = rawWeapons.length > 0
       ? {
@@ -287,12 +297,6 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
           rails: rawPool.rails && typeof rawPool.rails === "object" ? rawPool.rails : undefined,
         }
       : undefined;
-    if (Array.isArray(cms)) {
-      for (const cm of cms) {
-        if (cm.type === 1 || cm.type === "COUNTERMEASURE_TYPE_DECOY") decoy = Number(cm.amount ?? 0);
-        if (cm.type === 2 || cm.type === "COUNTERMEASURE_TYPE_NOISE") noise = Number(cm.amount ?? 0);
-      }
-    }
 
     packet.vehicle = {
       shipName: String(vs.name || vs.class_name || "UNKNOWN SHIP").toUpperCase(),

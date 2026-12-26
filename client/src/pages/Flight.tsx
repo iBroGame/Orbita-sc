@@ -36,6 +36,22 @@ import {
   type NormalizedVehiclePower,
 } from "@shared/telemetry50";
 import { ShipSilhouette } from "../components/ShipSilhouette";
+import {
+  applyCmSample,
+  cmDisplay,
+  demoCmDisplay,
+  EMPTY_CM_PEAK,
+  type CmPeakState,
+} from "@shared/countermeasures";
+import {
+  LIVE_DASH,
+  liveKnown,
+  markSeen,
+  showBool,
+  showNum,
+  showText,
+  type LiveSeen,
+} from "@shared/liveView";
 import { money } from "../format";
 import { ActionMapsImport, loadStoredBindings } from "../components/ActionMapsImport";
 import { HaulingChecklist } from "../components/HaulingChecklist";
@@ -157,10 +173,12 @@ export function FlightPage() {
       id: "init-1",
       time: nowStamp(),
       level: "info",
-      text: lang === "ru" ? "Луна в сети. Телеметрия 20 Гц активна." : "Luna online. 20 Hz telemetry active.",
+      text: initialBridge.autoConnect
+        ? (lang === "ru" ? "Луна: жду телеметрию Star Citizen 5.0." : "Luna: waiting for Star Citizen 5.0 telemetry.")
+        : (lang === "ru" ? "Демо-режим. Луна в сети." : "Demo mode. Luna online."),
     },
   ]);
-  const [cmdLog, setCmdLog] = useState<string[]>([`[${nowStamp()}] LINK: DEMO_MFD @ 20Hz`]);
+  const [cmdLog, setCmdLog] = useState<string[]>([`[${nowStamp()}] ${initialBridge.autoConnect ? "LINK: BRIDGE_5.0" : "LINK: DEMO_MFD @ 20Hz"}`]);
   const wsRef = useRef<WebSocket | null>(null);
   const wantBridgeRef = useRef<boolean>(initialBridge.autoConnect);
   const reconnectTimerRef = useRef<number | null>(null);
@@ -174,6 +192,14 @@ export function FlightPage() {
   const [liveAnnunciators, setLiveAnnunciators] = useState<Record<string, string> | null>(null);
   const [liveSignatures, setLiveSignatures] = useState<{ ir?: number; em?: number; cs?: number } | null>(null);
   const [, setLiveHasPowerPips] = useState<boolean>(false);
+  // v1.2.9: ATC tile = takeoff / landing clearance (same key in SC).
+  const [liveLanded, setLiveLanded] = useState<boolean | null>(null);
+  const [atcSent, setAtcSent] = useState(false);
+  const atcTimerRef = useRef<number | null>(null);
+  // v1.2.9: which fields arrived from live SC 5.0 telemetry (live mode shows "—" until then).
+  const [liveSeen, setLiveSeen] = useState<LiveSeen>({});
+  // v1.2.9: observed countermeasure peak per ship (API has no capacity field).
+  const [cmPeak, setCmPeak] = useState<CmPeakState>(EMPTY_CM_PEAK);
   const [liveWeaponsSummary, setLiveWeaponsSummary] = useState<{ total: number; powered: number; ready: number } | null>(null);
 
   function speakLuna(text: string) {
@@ -280,6 +306,9 @@ export function FlightPage() {
 
   function switchMode(next: BridgeMode) {
     if (next === "demo") {
+      setShip(INITIAL_MFD_SHIP);
+      setActor(INITIAL_ACTOR);
+      setDbg(INITIAL_DEBUG);
       wantBridgeRef.current = false;
       clearReconnectTimer();
       try { localStorage.setItem(LS_BRIDGE_AUTO, "0"); } catch { /* ignore */ }
@@ -289,6 +318,8 @@ export function FlightPage() {
       setStatus("demo");
       pushLog("MODE: DEMO");
     } else {
+      setLiveSeen({});
+      setCmPeak(EMPTY_CM_PEAK);
       setMode("bridge");
       setStatus("disconnected");
       pushLog(`MODE: BRIDGE_5.0 (${wsUrl})`);
@@ -299,6 +330,8 @@ export function FlightPage() {
     setBridgeSource(pkt.source);
     if (pkt.source === "sc50") setBridgeGameStatus("connected");
     else setBridgeGameStatus("demo");
+    const livePacket = pkt.source === "sc50";
+    const seenNow: Array<string | false> = [];
 
     if (pkt.vehicle) {
       const v = pkt.vehicle;
@@ -307,6 +340,30 @@ export function FlightPage() {
         shipName: v.shipName ?? prev.shipName,
       }));
       setLiveManufacturer(v.manufacturer ?? null);
+      if (livePacket) {
+        seenNow.push(
+          Boolean(v.shipName) && "shipName",
+          typeof v.hullPct === "number" && "hullPct",
+          Boolean(v.shields) && "shields",
+          Boolean(v.masterMode) && "masterMode",
+          typeof v.cruiseOn === "boolean" && "cruiseOn",
+          Boolean(v.quantum) && "quantum",
+          typeof v.speedMs === "number" && "speedMs",
+          typeof v.hydroFuelPct === "number" && "hydroFuelPct",
+          typeof v.qtFuelPct === "number" && "qtFuelPct",
+          typeof v.doorsOpen === "boolean" && "doorsOpen",
+          typeof v.exteriorLocked === "boolean" && "exteriorLocked",
+          typeof v.lightsOn === "boolean" && "lightsOn",
+          typeof v.powerOn === "boolean" && "powerOn",
+          typeof v.gearDown === "boolean" && "gearDown",
+          typeof v.vtolOn === "boolean" && "vtolOn",
+        );
+        if (typeof v.isLanded === "boolean") setLiveLanded(v.isLanded);
+        if (typeof v.decoy === "number" || typeof v.noise === "number" || v.shipName || v.className) {
+          const shipKey = v.className || v.shipName || null;
+          setCmPeak((prev) => applyCmSample(prev, { shipKey, decoy: v.decoy, noise: v.noise }));
+        }
+      }
       setShip((prev) => ({ ...prev,
         hullPct: v.hullPct ?? prev.hullPct,
         shields: v.shields
@@ -415,7 +472,27 @@ export function FlightPage() {
               : (a.contract ?? prev.contract),
       }));
       if (typeof a.operatorMode === "string") setLiveOperatorMode(a.operatorMode);
+      if (livePacket) {
+        seenNow.push(
+          typeof a.hp === "number" && "hp",
+          typeof a.water === "number" && "water",
+          typeof a.food === "number" && "food",
+          typeof a.balance === "number" && "balance",
+          typeof a.crimeStat === "number" && "crimeStat",
+          typeof a.location === "string" && a.location.length > 0 && "location",
+          (typeof a.contractTracked === "boolean" || typeof a.contract === "string") && "contract",
+        );
+      }
     }
+    if (livePacket && pkt.debug) {
+      const d = pkt.debug;
+      seenNow.push(
+        typeof d.clientFps === "number" && "clientFps",
+        typeof d.serverFps === "number" && "serverFps",
+        typeof d.pingMs === "number" && "pingMs",
+      );
+    }
+    if (livePacket && seenNow.length) setLiveSeen((prev) => markSeen(prev, seenNow));
 
     if (pkt.debug) {
       const d = pkt.debug;
@@ -469,6 +546,7 @@ export function FlightPage() {
             if (msg.mode === "demo" || msg.mode === "sc50") setBridgeSource(msg.mode);
             if (typeof msg.gameStatus === "string") setBridgeGameStatus(msg.gameStatus as BridgeGameStatus);
             if (msg.authError) pushAlert("warn", String(msg.authError));
+            if (typeof msg.updateNotice === "string" && msg.updateNotice) pushAlert("ok", msg.updateNotice);
             return;
           }
           if (msg.type === "actionResult") {
@@ -626,7 +704,7 @@ export function FlightPage() {
       }));
       pushAlert("crit", t.flight.msgShieldBreach);
     } else if (kind === "cm") {
-      setShip((s) => ({ ...s, decoy: 0, noise: 1 }));
+      setShip((s) => ({ ...s, decoy: 0, noise: Math.min(1, s.noiseMax) }));
       pushAlert("crit", t.flight.msgLowCm);
     } else if (kind === "o2") {
       setActor((a) => ({ ...a, o2: 24, water: 28, bpm: 118 }));
@@ -729,6 +807,11 @@ export function FlightPage() {
   }
 
   function launchCountermeasure(kind: "decoy" | "noise") {
+    if (mode !== "demo") {
+      // Live bridge (connected or not): never change counters locally; the game owns them.
+      if (isLiveShip) pushLog("CM " + kind.toUpperCase() + ": launch not exposed by SC 5.0 API v1");
+      return;
+    }
     if (isLiveShip) {
       pushLog("CM " + kind.toUpperCase() + ": launch not exposed by SC 5.0 API v1");
       return;
@@ -738,6 +821,21 @@ export function FlightPage() {
   }
 
   const isLiveSc50 = mode === "bridge" && bridgeSource === "sc50" && status === "connected";
+  // v1.2.9: live (non-demo) view — bridge mode unless the bridge itself runs the demo simulator.
+  const liveView = mode === "bridge" && !(status === "connected" && bridgeSource === "demo");
+  const known = (key: string) => liveKnown(liveView, liveSeen, key);
+  const cmDecoy = liveView ? cmDisplay(cmPeak.decoy, cmPeak.decoyPeak) : demoCmDisplay(ship.decoy, ship.decoyMax);
+  const cmNoise = liveView ? cmDisplay(cmPeak.noise, cmPeak.noisePeak) : demoCmDisplay(ship.noise, ship.noiseMax);
+  const atcLanded: boolean | null = liveView
+    ? liveLanded ?? (known("gearDown") && known("speedMs") ? ship.gearDown && Math.abs(ship.speedMs) < 1 : null)
+    : ship.gearDown && Math.abs(ship.speedMs) < 1;
+  function requestAtc() {
+    trigger("v_atc_request");
+    setAtcSent(true);
+    if (atcTimerRef.current !== null) window.clearTimeout(atcTimerRef.current);
+    atcTimerRef.current = window.setTimeout(() => setAtcSent(false), 2500);
+  }
+
   const liveDot: "live" | "demo" | "off" =
     status === "connected" && bridgeSource === "sc50" && bridgeGameStatus === "connected" ? "live" : mode === "demo" || bridgeSource === "demo" ? "demo" : "off";
   const liveDotText = liveDot === "live" ? L.live : liveDot === "demo" ? L.demo : statusText;
@@ -777,11 +875,11 @@ export function FlightPage() {
       <header className="ck-head" data-testid="cockpit-header">
         <div className="ck-head-row">
           <div className="ck-ship">
-            <span className="ck-brand-badge mono" data-testid="brand-badge">{BRAND_LABELS[brand]}</span>
-            <span className="ck-ship-name mono" data-testid="ship-name">{displayShipName}</span>
+            <span className="ck-brand-badge mono" data-testid="brand-badge">{liveView && !known("shipName") ? BRAND_LABELS.generic : BRAND_LABELS[brand]}</span>
+            <span className="ck-ship-name mono" data-testid="ship-name">{liveView && !known("shipName") ? LIVE_DASH : displayShipName}</span>
           </div>
           <span className={ship.masterMode === "NAV" ? "ck-mode-pill is-nav mono" : "ck-mode-pill mono"} data-testid="mfd-mode">
-            {ship.masterMode} <small>{ship.speedMs} m/s</small>
+            {known("masterMode") ? ship.masterMode : LIVE_DASH} <small>{showNum(liveView, liveSeen, "speedMs", ship.speedMs, " m/s")}</small>
           </span>
           <span className={"ck-live is-" + liveDot + " mono"} data-testid="bridge-status" title={statusText}>
             <i /> {liveDotText}
@@ -800,21 +898,21 @@ export function FlightPage() {
         </div>
         <div className="ck-vitals mono" data-testid="mfd-pilot-strip">
           <span className="ck-vital is-credits" data-testid="ps-credits">
-            <b>{money(actor.balance, lang)}</b> <small>{t.common.auec}</small>
+            <b>{known("balance") ? money(actor.balance, lang) : LIVE_DASH}</b> <small>{t.common.auec}</small>
           </span>
           <span className={actor.hp < 30 ? "ck-vital is-crit" : actor.hp < 60 ? "ck-vital is-warn" : "ck-vital"} data-testid="ps-hp">
-            <small>{t.flight.hp}</small> <b>{actor.hp}%</b>
+            <small>{t.flight.hp}</small> <b>{showNum(liveView, liveSeen, "hp", actor.hp, "%")}</b>
           </span>
           <span className={actor.water < 30 ? "ck-vital is-crit" : actor.water < 50 ? "ck-vital is-warn" : "ck-vital"} data-testid="ps-water">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2C8 2.2 3.5 7.3 3.5 10.2a4.5 4.5 0 0 0 9 0C12.5 7.3 8 2.2 8 2.2z" fill="none" stroke="currentColor" strokeWidth="1.4"/></svg>
-            <b>{actor.water}%</b>
+            <b>{showNum(liveView, liveSeen, "water", actor.water, "%")}</b>
           </span>
           <span className={actor.food < 30 ? "ck-vital is-crit" : actor.food < 50 ? "ck-vital is-warn" : "ck-vital"} data-testid="ps-food">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v5a2 2 0 0 0 2 2v4M6.5 2.5v3.5M11.5 2.5v11M11.5 2.5c1.5 0 2 1.8 2 4h-2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/></svg>
-            <b>{actor.food}%</b>
+            <b>{showNum(liveView, liveSeen, "food", actor.food, "%")}</b>
           </span>
           <span className={actor.crimeStat >= 3 ? "ck-vital is-crit" : actor.crimeStat > 0 ? "ck-vital is-warn" : "ck-vital"} data-testid="ps-crimestat">
-            <small>{t.flight.csShort}</small> <b>{actor.crimeStat}</b>
+            <small>{t.flight.csShort}</small> <b>{showNum(liveView, liveSeen, "crimeStat", actor.crimeStat)}</b>
           </span>
         </div>
       </header>
@@ -922,24 +1020,24 @@ export function FlightPage() {
 
             {mfdScreen === "self" ? (
               <div className="mfd-scr mfd-scr-self" data-testid="mfd-page-self">
-                <ShieldReticle ship={ship} t={t} />
+                <ShieldReticle ship={ship} t={t} unknown={!known("shields")} />
                 <div className="mfd-readouts">
                   <div className="mfd-ro">
                     <span className="mfd-lbl">{t.flight.shields}</span>
-                    <b className={shieldAvg < 40 ? "mono crit-val" : "mono"}>{shieldAvg}%</b>
+                    <b className={shieldAvg < 40 && known("shields") ? "mono crit-val" : "mono"}>{showNum(liveView, liveSeen, "shields", shieldAvg, "%")}</b>
                   </div>
                   <div className="mfd-ro">
                     <span className="mfd-lbl">{t.flight.hull}</span>
-                    <b className={ship.hullPct < 60 ? "mono crit-val" : "mono"} data-testid="ro-hull">{ship.hullPct}%</b>
-                    <div className="mfd-bar"><i className="hull" style={{ width: ship.hullPct + "%" }} /></div>
+                    <b className={ship.hullPct < 60 ? "mono crit-val" : "mono"} data-testid="ro-hull">{showNum(liveView, liveSeen, "hullPct", ship.hullPct, "%")}</b>
+                    <div className="mfd-bar"><i className="hull" style={{ width: (known("hullPct") ? ship.hullPct : 0) + "%" }} /></div>
                   </div>
                   <div className="mfd-ro">
                     <span className="mfd-lbl">{t.flight.quantum}</span>
-                    <b className={ship.quantum === "ENGAGED" ? "mono ok-val" : "mono"}>{qtText}</b>
+                    <b className={ship.quantum === "ENGAGED" ? "mono ok-val" : "mono"}>{known("quantum") ? qtText : LIVE_DASH}</b>
                   </div>
                   <div className="mfd-ro">
                     <span className="mfd-lbl">{L.gearState}</span>
-                    <b className="mono">{ship.gearDown ? t.flight.deployed : t.flight.retracted}</b>
+                    <b className="mono">{showBool(liveView, liveSeen, "gearDown", ship.gearDown, t.flight.deployed, t.flight.retracted)}</b>
                   </div>
                 </div>
               </div>
@@ -959,10 +1057,10 @@ export function FlightPage() {
                       </div>
                     );
                   })}
-                  <div className={ship.powerOn ? "mfd-pwr-cell is-on" : "mfd-pwr-cell"} data-testid="pwr-main">
+                  <div className={ship.powerOn && known("powerOn") ? "mfd-pwr-cell is-on" : "mfd-pwr-cell"} data-testid="pwr-main">
                     <i className="mfd-pwr-led" />
                     <span className="mfd-pwr-name">{L.power}</span>
-                    <b className={ship.powerOn ? "mono mfd-sub-st ok" : "mono mfd-sub-st off"}>{ship.powerOn ? t.flight.on : t.flight.railOff}</b>
+                    <b className={ship.powerOn && known("powerOn") ? "mono mfd-sub-st ok" : "mono mfd-sub-st off"}>{showBool(liveView, liveSeen, "powerOn", ship.powerOn, t.flight.on, t.flight.railOff)}</b>
                   </div>
                 </div>
                 {liveWeaponsSummary ? (
@@ -996,26 +1094,26 @@ export function FlightPage() {
             {mfdScreen === "fuel" ? (
               <div className="mfd-scr mfd-scr-fuel" data-testid="mfd-page-fuel">
                 <div className="mfd-fuel-group">
-                  <FuelBar label={t.flight.hydroFuel} pct={ship.hydroFuelPct} tone="cyan" />
-                  <FuelBar label={t.flight.qtFuel} pct={ship.qtFuelPct} tone="amber" />
+                  <FuelBar label={t.flight.hydroFuel} pct={known("hydroFuelPct") ? ship.hydroFuelPct : null} tone="cyan" />
+                  <FuelBar label={t.flight.qtFuel} pct={known("qtFuelPct") ? ship.qtFuelPct : null} tone="amber" />
                 </div>
                 <div className="mfd-readouts cols-3">
-                  <div className="mfd-ro"><span className="mfd-lbl">{t.flight.quantum}</span><b className="mono">{qtText}</b></div>
-                  <div className="mfd-ro"><span className="mfd-lbl">{ship.masterMode}</span><b className="mono">{ship.speedMs} m/s</b></div>
-                  <div className="mfd-ro"><span className="mfd-lbl">{L.gearState}</span><b className="mono">{ship.gearDown ? t.flight.deployed : t.flight.retracted}</b></div>
+                  <div className="mfd-ro"><span className="mfd-lbl">{t.flight.quantum}</span><b className="mono">{known("quantum") ? qtText : LIVE_DASH}</b></div>
+                  <div className="mfd-ro"><span className="mfd-lbl">{known("masterMode") ? ship.masterMode : LIVE_DASH}</span><b className="mono">{showNum(liveView, liveSeen, "speedMs", ship.speedMs, " m/s")}</b></div>
+                  <div className="mfd-ro"><span className="mfd-lbl">{L.gearState}</span><b className="mono">{showBool(liveView, liveSeen, "gearDown", ship.gearDown, t.flight.deployed, t.flight.retracted)}</b></div>
                 </div>
-                <div className={ship.decoy <= 4 ? "mfd-cm-strip is-crit" : "mfd-cm-strip"} data-testid="mfd-cm">
-                  <div><span className="mfd-lbl">{t.flight.decoy}</span><b className="mono">{ship.decoy}<small>/{ship.decoyMax}</small></b></div>
-                  <div><span className="mfd-lbl">{t.flight.noise}</span><b className="mono">{ship.noise}<small>/{ship.noiseMax}</small></b></div>
+                <div className={cmDecoy.warn || cmNoise.warn ? "mfd-cm-strip is-crit" : "mfd-cm-strip"} data-testid="mfd-cm">
+                  <div><span className="mfd-lbl">{t.flight.decoy}</span><b className="mono">{cmDecoy.text}</b></div>
+                  <div><span className="mfd-lbl">{t.flight.noise}</span><b className="mono">{cmNoise.text}</b></div>
                 </div>
                 <div className="mfd-loc mono">
-                  <div><span className="mfd-lbl">{L.location}</span><b>{actor.location}</b></div>
-                  <div><span className="mfd-lbl">{L.contract}</span><b data-testid="mfd-contract">{actor.contract || L.noContract}</b></div>
+                  <div><span className="mfd-lbl">{L.location}</span><b>{showText(liveView, liveSeen, "location", actor.location)}</b></div>
+                  <div><span className="mfd-lbl">{L.contract}</span><b data-testid="mfd-contract">{known("contract") ? (actor.contract || L.noContract) : LIVE_DASH}</b></div>
                 </div>
                 <div className="mfd-debug-line mono" data-testid="flight-debug">
-                  <span>{t.flight.clientFps} <b>{dbg.clientFps}</b></span>
-                  <span>{t.flight.serverFps} <b className={dbg.serverFps < 15 ? "crit-val" : "ok-val"}>{dbg.serverFps}</b></span>
-                  <span>{dbg.pingMs}ms</span>
+                  <span>{t.flight.clientFps} <b>{showNum(liveView, liveSeen, "clientFps", dbg.clientFps)}</b></span>
+                  <span>{t.flight.serverFps} <b className={dbg.serverFps < 15 && known("serverFps") ? "crit-val" : "ok-val"}>{showNum(liveView, liveSeen, "serverFps", dbg.serverFps)}</b></span>
+                  <span>{known("pingMs") ? dbg.pingMs + "ms" : LIVE_DASH}</span>
                 </div>
               </div>
             ) : null}
@@ -1108,19 +1206,19 @@ export function FlightPage() {
                     <DeckTile label={L.turret} icon="turret" state={inRemoteTurret ? L.turretIn : L.turretOut} on={inRemoteTurret} testId="act-turret" onClick={turretEnterExit} />
                     <DeckTile label={L.shieldAft} icon="shieldAft" testId="shield-aft" onClick={() => trigger("v_shield_focus_aft")} />
                     <DeckTile label={L.turretNext} icon="turretNext" state={turretIndex > 0 ? String(turretIndex) : "1-2-3"} on={inRemoteTurret} testId="act-turret-next" onClick={turretNext} />
-                    <DeckTile label={L.decoy} icon="decoy" state={ship.decoy + "/" + ship.decoyMax} warn={ship.decoy <= 4} testId="cm-decoy" onClick={() => launchCountermeasure("decoy")} />
-                    <DeckTile label={L.noise} icon="noise" state={ship.noise + "/" + ship.noiseMax} warn={ship.noise <= 1} testId="cm-noise" onClick={() => launchCountermeasure("noise")} />
-                    <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-scm" onClick={toggleCruise} />
+                    <DeckTile label={L.decoy} icon="decoy" state={cmDecoy.text} warn={cmDecoy.warn} testId="cm-decoy" onClick={() => launchCountermeasure("decoy")} />
+                    <DeckTile label={L.noise} icon="noise" state={cmNoise.text} warn={cmNoise.warn} testId="cm-noise" onClick={() => launchCountermeasure("noise")} />
+                    <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-scm" onClick={toggleCruise} />
                   </div>
                 ) : (
                   <div className="deck-grid deck-nav" data-testid="deck-nav-buttons">
-                    <DeckTile label={L.quantumJump} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum-jump" onClick={quantumJump} />
-                    <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-nav" onClick={toggleCruise} />
+                    <DeckTile label={L.quantumJump} icon="quantum" state={known("quantum") ? qtText : LIVE_DASH} on={ship.quantum !== "READY" && known("quantum")} testId="act-quantum-jump" onClick={quantumJump} />
+                    <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-nav" onClick={toggleCruise} />
                     <DeckTile label={L.qtMode} icon="mode" state="QT" on={ship.quantum !== "READY"} testId="act-qt-mode" onClick={() => { if (!sendBridgeAction("v_set_quantum_mode")) pushLog("TX [DEMO] v_set_quantum_mode"); }} />
                     <DeckTile label={L.route} icon="route" state={ship.quantumDestination || L.starmap} on={Boolean(ship.quantumDestination)} testId="act-route-nav" onClick={() => { if (!sendBridgeAction("v_starmap")) pushLog("TX [DEMO] v_starmap"); }} />
                     <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping-nav" onClick={() => trigger("v_radar_ping_hold")} />
-                    <DeckTile label={L.gear} icon="gear" state={ship.gearDown ? t.flight.deployed : t.flight.retracted} on={ship.gearDown} warn={ship.gearDown && ship.speedMs > 120} testId="act-gear-nav" onClick={() => trigger("v_toggle_landing_gear")} />
-                    <DeckTile label={L.lights} icon="lights" state={ship.lightsOn ? t.flight.on : t.flight.off} on={ship.lightsOn} testId="act-lights-nav" onClick={() => trigger("v_lights_toggle")} />
+                    <DeckTile label={L.gear} icon="gear" state={showBool(liveView, liveSeen, "gearDown", ship.gearDown, t.flight.deployed, t.flight.retracted)} on={ship.gearDown && known("gearDown")} warn={ship.gearDown && known("gearDown") && ship.speedMs > 120} testId="act-gear-nav" onClick={() => trigger("v_toggle_landing_gear")} />
+                    <DeckTile label={L.lights} icon="lights" state={showBool(liveView, liveSeen, "lightsOn", ship.lightsOn, t.flight.on, t.flight.off)} on={ship.lightsOn && known("lightsOn")} testId="act-lights-nav" onClick={() => trigger("v_lights_toggle")} />
                   </div>
                 )}
               </div>
@@ -1128,16 +1226,16 @@ export function FlightPage() {
 
             {deckGroup === "ship" ? (
               <div className="deck-grid">
-                <DeckTile label={L.gear} icon="gear" state={ship.gearDown ? t.flight.deployed : t.flight.retracted} on={ship.gearDown} warn={ship.gearDown && ship.speedMs > 120} testId="act-gear" onClick={() => trigger("v_toggle_landing_gear")} />
-                <DeckTile label={L.doors} icon="doors" state={ship.doorsOpen ? t.flight.open : t.flight.closed} on={ship.doorsOpen} testId="act-doors" onClick={() => trigger(ship.doorsOpen ? "v_doors_close_all" : "v_doors_open_all")} />
-                <DeckTile label={L.lights} icon="lights" state={ship.lightsOn ? t.flight.on : t.flight.off} on={ship.lightsOn} testId="act-lights" onClick={() => trigger("v_lights_toggle")} />
-                <DeckTile label={L.locks} icon="lock" state={ship.exteriorLocked ? t.flight.locked : t.flight.unlocked} on={ship.exteriorLocked} warn={!ship.exteriorLocked} testId="act-exterior-lock" onClick={() => trigger("v_doors_lock_toggle")} />
-                <DeckTile label={L.atc} icon="atc" state={ship.atcRequested ? t.flight.sent : "ATC"} on={ship.atcRequested} testId="act-atc" onClick={() => trigger("v_atc_request")} />
-                <DeckTile label={L.vtol} icon="vtol" state={ship.vtolOn ? t.flight.on : t.flight.off} on={ship.vtolOn} testId="act-vtol" onClick={() => trigger("v_toggle_vtol")} />
-                <DeckTile label={L.quantum} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum" onClick={() => trigger("v_quantum_engage")} />
+                <DeckTile label={L.gear} icon="gear" state={showBool(liveView, liveSeen, "gearDown", ship.gearDown, t.flight.deployed, t.flight.retracted)} on={ship.gearDown && known("gearDown")} warn={ship.gearDown && known("gearDown") && ship.speedMs > 120} testId="act-gear" onClick={() => trigger("v_toggle_landing_gear")} />
+                <DeckTile label={L.doors} icon="doors" state={showBool(liveView, liveSeen, "doorsOpen", ship.doorsOpen, t.flight.open, t.flight.closed)} on={ship.doorsOpen && known("doorsOpen")} testId="act-doors" onClick={() => trigger(ship.doorsOpen ? "v_doors_close_all" : "v_doors_open_all")} />
+                <DeckTile label={L.lights} icon="lights" state={showBool(liveView, liveSeen, "lightsOn", ship.lightsOn, t.flight.on, t.flight.off)} on={ship.lightsOn && known("lightsOn")} testId="act-lights" onClick={() => trigger("v_lights_toggle")} />
+                <DeckTile label={L.locks} icon="lock" state={showBool(liveView, liveSeen, "exteriorLocked", ship.exteriorLocked, t.flight.locked, t.flight.unlocked)} on={ship.exteriorLocked && known("exteriorLocked")} warn={!ship.exteriorLocked && known("exteriorLocked")} testId="act-exterior-lock" onClick={() => trigger("v_doors_lock_toggle")} />
+                <DeckTile label={L.atc} icon="atc" state={atcSent ? L.atcSent : atcLanded === null ? LIVE_DASH : atcLanded ? L.atcTakeoff : L.atcLanding} on={atcSent} testId="act-atc" onClick={requestAtc} />
+                <DeckTile label={L.vtol} icon="vtol" state={showBool(liveView, liveSeen, "vtolOn", ship.vtolOn, t.flight.on, t.flight.off)} on={ship.vtolOn && known("vtolOn")} testId="act-vtol" onClick={() => trigger("v_toggle_vtol")} />
+                <DeckTile label={L.quantum} icon="quantum" state={known("quantum") ? qtText : LIVE_DASH} on={ship.quantum !== "READY" && known("quantum")} testId="act-quantum" onClick={() => trigger("v_quantum_engage")} />
                 <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping" onClick={() => trigger("v_radar_ping_hold")} />
                 <DeckTile label={L.mobi} icon="mobi" state="F1" testId="act-mobiglas" onClick={() => trigger("pc_mobiglas")} />
-                <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-ship" onClick={toggleCruise} />
+                <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-ship" onClick={toggleCruise} />
               </div>
             ) : null}
 
@@ -1150,9 +1248,9 @@ export function FlightPage() {
                   <DeckTile label={L.sysCooler} icon="cooler" state={railStatus("coolers").label} on={railStatus("coolers").on} testId="rail-toggle-coolers" onClick={() => railToggle("coolers")} />
                   <DeckTile label={L.sysRadar} icon="radar" state={railStatus("radar").label} on={railStatus("radar").on} testId="rail-toggle-radar" onClick={() => railToggle("radar")} />
                   <DeckTile label={L.sysQuantum} icon="quantum" state={railStatus("quantum").label} on={railStatus("quantum").on} testId="rail-toggle-quantum" onClick={() => railToggle("quantum")} />
-                  <DeckTile label={L.power} icon="power" state={ship.powerOn ? t.flight.on : t.flight.off} on={ship.powerOn} warn={!ship.powerOn} testId="act-power" onClick={() => trigger("v_power_toggle")} />
-                  <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-systems" onClick={toggleCruise} />
-                  <DeckTile label={L.quantumJump} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum-jump-systems" onClick={quantumJump} />
+                  <DeckTile label={L.power} icon="power" state={showBool(liveView, liveSeen, "powerOn", ship.powerOn, t.flight.on, t.flight.off)} on={ship.powerOn && known("powerOn")} warn={!ship.powerOn && known("powerOn")} testId="act-power" onClick={() => trigger("v_power_toggle")} />
+                  <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-systems" onClick={toggleCruise} />
+                  <DeckTile label={L.quantumJump} icon="quantum" state={known("quantum") ? qtText : LIVE_DASH} on={ship.quantum !== "READY" && known("quantum")} testId="act-quantum-jump-systems" onClick={quantumJump} />
                 </div>
                 <div className="deck-hazard" data-testid="hazard-zone">
                   <span className="deck-hazard-lbl mono">{t.hazard.title}</span>
@@ -1200,46 +1298,47 @@ export function FlightPage() {
   );
 }
 
-function ShieldReticle({ ship, t, compact = false }: { ship: MfdShipState; t: ReturnType<typeof useI18n>["t"]; compact?: boolean }) {
+function ShieldReticle({ ship, t, compact = false, unknown = false }: { ship: MfdShipState; t: ReturnType<typeof useI18n>["t"]; compact?: boolean; unknown?: boolean }) {
+  const face = (v: number) => (unknown ? "—" : v + "%");
   return (
     <div className={compact ? "mfd-reticle is-compact" : "mfd-reticle"} aria-label={t.flight.shields}>
       <svg viewBox="-34 0 308 240" className="mfd-shield-svg">
         <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(56,214,245,0.12)" strokeWidth="1" />
         <circle cx="120" cy="120" r="68" fill="none" stroke="rgba(56,214,245,0.18)" strokeDasharray="3 4" />
         {/* 4 Shield Arcs */}
-        <path d="M 60 52 A 90 90 0 0 1 180 52" fill="none" stroke={shieldColor(ship.shields.front)} strokeWidth="12" opacity={Math.max(0.28, ship.shields.front / 100)} />
-        <path d="M 180 188 A 90 90 0 0 1 60 188" fill="none" stroke={shieldColor(ship.shields.rear)} strokeWidth="12" opacity={Math.max(0.28, ship.shields.rear / 100)} />
-        <path d="M 52 180 A 90 90 0 0 1 52 60" fill="none" stroke={shieldColor(ship.shields.left)} strokeWidth="12" opacity={Math.max(0.28, ship.shields.left / 100)} />
-        <path d="M 188 60 A 90 90 0 0 1 188 180" fill="none" stroke={shieldColor(ship.shields.right)} strokeWidth="12" opacity={Math.max(0.28, ship.shields.right / 100)} />
+        <path d="M 60 52 A 90 90 0 0 1 180 52" fill="none" stroke={shieldColor(ship.shields.front)} strokeWidth="12" opacity={unknown ? 0.15 : Math.max(0.28, ship.shields.front / 100)} />
+        <path d="M 180 188 A 90 90 0 0 1 60 188" fill="none" stroke={shieldColor(ship.shields.rear)} strokeWidth="12" opacity={unknown ? 0.15 : Math.max(0.28, ship.shields.rear / 100)} />
+        <path d="M 52 180 A 90 90 0 0 1 52 60" fill="none" stroke={shieldColor(ship.shields.left)} strokeWidth="12" opacity={unknown ? 0.15 : Math.max(0.28, ship.shields.left / 100)} />
+        <path d="M 188 60 A 90 90 0 0 1 188 180" fill="none" stroke={shieldColor(ship.shields.right)} strokeWidth="12" opacity={unknown ? 0.15 : Math.max(0.28, ship.shields.right / 100)} />
         {/* Dynamic Ship Silhouette */}
         <ShipSilhouette shipName={ship.shipName} />
         {/* Labels */}
         <text x="120" y="23" textAnchor="middle" fill={shieldColor(ship.shields.front)} fontSize="13" fontFamily="JetBrains Mono, monospace" fontWeight="700">
-          {t.flight.faceFront} {ship.shields.front}%
+          {t.flight.faceFront} {face(ship.shields.front)}
         </text>
         <text x="120" y="228" textAnchor="middle" fill={shieldColor(ship.shields.rear)} fontSize="13" fontFamily="JetBrains Mono, monospace" fontWeight="700">
-          {t.flight.faceRear} {ship.shields.rear}%
+          {t.flight.faceRear} {face(ship.shields.rear)}
         </text>
         <text x="19" y="124" textAnchor="end" fill={shieldColor(ship.shields.left)} fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">
-          {ship.shields.left}%
+          {face(ship.shields.left)}
         </text>
         <text x="221" y="124" textAnchor="start" fill={shieldColor(ship.shields.right)} fontSize="12" fontFamily="JetBrains Mono, monospace" fontWeight="700">
-          {ship.shields.right}%
+          {face(ship.shields.right)}
         </text>
       </svg>
     </div>
   );
 }
 
-function FuelBar({ label, pct, tone }: { label: string; pct: number; tone: "cyan" | "amber" }) {
+function FuelBar({ label, pct, tone }: { label: string; pct: number | null; tone: "cyan" | "amber" }) {
   return (
     <div className="mfd-fuel-row">
       <div className="mfd-fuel-head">
         <span className="mfd-lbl">{label}</span>
-        <b className="mono">{pct}%</b>
+        <b className="mono">{pct === null ? "—" : pct + "%"}</b>
       </div>
       <div className="mfd-bar">
-        <i className={tone} style={{ width: `${pct}%` }} />
+        <i className={tone} style={{ width: `${pct ?? 0}%` }} />
       </div>
     </div>
   );
@@ -1308,7 +1407,10 @@ const V12 = {
     doors: "Двери / рампа",
     lights: "Свет",
     locks: "Замки",
-    atc: "Запрос посадки",
+    atc: "Взлёт / посадка",
+    atcTakeoff: "ВЗЛЁТ",
+    atcLanding: "ПОСАДКА",
+    atcSent: "ЗАПРОС",
     vtol: "VTOL",
     quantum: "Квант",
     ping: "Пинг",
@@ -1388,7 +1490,10 @@ const V12 = {
     doors: "Doors / ramp",
     lights: "Lights",
     locks: "Locks",
-    atc: "Landing request",
+    atc: "Takeoff / landing",
+    atcTakeoff: "TAKEOFF",
+    atcLanding: "LANDING",
+    atcSent: "REQUEST",
     vtol: "VTOL",
     quantum: "Quantum",
     ping: "Ping",
@@ -1469,7 +1574,8 @@ function DeckIcon({ name }: { name: DeckIconName }) {
     case "lock":
       return (<svg {...p}><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /><circle cx="12" cy="15.5" r="1.2" fill="currentColor" /></svg>);
     case "atc":
-      return (<svg {...p}><path d="M12 21V9" /><path d="M5 21h14" /><path d="M8 9l4-6 4 6z" /><path d="M8 15h8" /></svg>);
+      // Up / down arrows: takeoff and landing clearance use the same ATC key.
+      return (<svg {...p}><path d="M8 20V5" /><path d="M4.5 8.5L8 5l3.5 3.5" /><path d="M16 4v15" /><path d="M12.5 15.5L16 19l3.5-3.5" /></svg>);
     case "vtol":
       return (<svg {...p}><path d="M12 3v12" /><path d="M8 11l4 4 4-4" /><path d="M4 20h16" /><path d="M6 7h3M15 7h3" /></svg>);
     case "quantum":
