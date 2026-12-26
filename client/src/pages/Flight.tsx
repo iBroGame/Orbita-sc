@@ -143,6 +143,8 @@ export function FlightPage() {
   const lastAnnRef = useRef<string>("");
   const [ship, setShip] = useState<MfdShipState>(INITIAL_MFD_SHIP);
   const [actor, setActor] = useState<ActorTelemetry>(INITIAL_ACTOR);
+  const [liveOperatorMode, setLiveOperatorMode] = useState<string | null>(null);
+  const [turretIndex, setTurretIndex] = useState(0);
   const [dbg, setDbg] = useState<DebugTelemetry>(INITIAL_DEBUG);
   const [voiceOn, setVoiceOn] = useState(false);
   const [power, setPower] = useState<PowerState>(() => masterModePower("SCM"));
@@ -312,6 +314,8 @@ export function FlightPage() {
           : prev.shields,
         masterMode: v.masterMode ?? prev.masterMode,
         cruiseOn: typeof v.cruiseOn === "boolean" ? v.cruiseOn : prev.cruiseOn,
+        lagPips: typeof v.lagPips === "boolean" ? v.lagPips : prev.lagPips,
+        staggeredFire: typeof v.staggeredFire === "boolean" ? v.staggeredFire : prev.staggeredFire,
         quantum: v.quantum ?? prev.quantum,
         speedMs: v.speedMs ?? prev.speedMs,
         hydroFuelPct: v.hydroFuelPct ?? prev.hydroFuelPct,
@@ -404,6 +408,7 @@ export function FlightPage() {
         location: a.location ?? prev.location,
         contract: a.contract ?? prev.contract,
       }));
+      if (typeof a.operatorMode === "string") setLiveOperatorMode(a.operatorMode);
     }
 
     if (pkt.debug) {
@@ -544,6 +549,46 @@ export function FlightPage() {
     deckManualRef.current = false;
     setDeckGroup("combat");
     pushAlert("info", m === "NAV" ? L.modeNavOn : L.modeScmOn);
+  }
+
+
+  const inRemoteTurret = liveOperatorMode === "TURRET" || (liveOperatorMode == null && turretIndex > 0);
+
+  function turretEnterExit() {
+    if (inRemoteTurret) {
+      setTurretIndex(0);
+      setLiveOperatorMode((m) => (m === "TURRET" ? "FLIGHT" : m));
+      if (sendBridgeAction("turret_remote_exit")) return;
+      pushLog("TX [DEMO] turret_remote_exit");
+      return;
+    }
+    setTurretIndex(1);
+    setLiveOperatorMode("TURRET");
+    if (sendBridgeAction("v_enter_remote_turret_1")) return;
+    pushLog("TX [DEMO] v_enter_remote_turret_1");
+  }
+
+  function turretNext() {
+    const next = turretIndex >= 3 || turretIndex < 1 ? 1 : turretIndex + 1;
+    setTurretIndex(next);
+    setLiveOperatorMode("TURRET");
+    const action = "v_enter_remote_turret_" + next;
+    if (sendBridgeAction(action)) return;
+    pushLog("TX [DEMO] " + action);
+  }
+
+  function togglePip() {
+    const next = !ship.lagPips;
+    setShip((prev) => ({ ...prev, lagPips: next }));
+    if (sendBridgeAction("v_weapon_pip_toggle_lead_lag")) return;
+    pushLog(`TX [DEMO] v_weapon_pip_toggle_lead_lag -> ${next ? "LAG" : "LEAD"}`);
+  }
+
+  function toggleStaggered() {
+    const next = !ship.staggeredFire;
+    setShip((prev) => ({ ...prev, staggeredFire: next }));
+    if (sendBridgeAction("v_weapon_staggered_fire_toggle")) return;
+    pushLog(`TX [DEMO] v_weapon_staggered_fire_toggle -> ${next ? "STAGGERED" : "SALVO"}`);
   }
 
   function toggleCruise() {
@@ -1032,11 +1077,29 @@ export function FlightPage() {
               <div className="deck-mode-panel" data-testid={"mode-panel-" + ship.masterMode.toLowerCase()}>
                 {ship.masterMode === "SCM" ? (
                   <div className="deck-grid deck-combat" data-testid="deck-scm-buttons">
+                    <SlotToggle
+                      caption="PIP"
+                      left="LEAD"
+                      right="LAG"
+                      rightActive={ship.lagPips}
+                      testId="pip-lead-lag"
+                      onToggle={togglePip}
+                    />
                     <DeckTile label={L.shieldFwd} icon="shieldFwd" testId="shield-fwd" onClick={() => trigger("v_shield_focus_fwd")} />
+                    <SlotToggle
+                      caption={L.fireMode}
+                      left={L.fireSalvo}
+                      right={L.fireStagger}
+                      rightActive={ship.staggeredFire}
+                      testId="fire-stagger"
+                      onToggle={toggleStaggered}
+                    />
                     <DeckTile label={L.shieldLeft} icon="shieldLeft" testId="shield-left" onClick={() => trigger("v_shield_focus_left")} />
                     <DeckTile label={L.shieldBal} icon="shieldBal" testId="shield-bal" onClick={() => trigger("v_shield_reset")} />
                     <DeckTile label={L.shieldRight} icon="shieldRight" testId="shield-right" onClick={() => trigger("v_shield_focus_right")} />
+                    <DeckTile label={L.turret} icon="turret" state={inRemoteTurret ? L.turretIn : L.turretOut} on={inRemoteTurret} testId="act-turret" onClick={turretEnterExit} />
                     <DeckTile label={L.shieldAft} icon="shieldAft" testId="shield-aft" onClick={() => trigger("v_shield_focus_aft")} />
+                    <DeckTile label={L.turretNext} icon="turretNext" state={turretIndex > 0 ? String(turretIndex) : "1-2-3"} on={inRemoteTurret} testId="act-turret-next" onClick={turretNext} />
                     <DeckTile label={L.decoy} icon="decoy" state={ship.decoy + "/" + ship.decoyMax} warn={ship.decoy <= 4} testId="cm-decoy" onClick={() => launchCountermeasure("decoy")} />
                     <DeckTile label={L.noise} icon="noise" state={ship.noise + "/" + ship.noiseMax} warn={ship.noise <= 1} testId="cm-noise" onClick={() => launchCountermeasure("noise")} />
                     <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-scm" onClick={toggleCruise} />
@@ -1220,6 +1283,13 @@ const V12 = {
     modeNavOn: "Режим NAV · лётный",
     modeScmOn: "Режим SCM · боевой",
     autopilot: "Автопилот",
+    fireMode: "ОГОНЬ",
+    fireSalvo: "ЗАЛП",
+    fireStagger: "ПООЧ.",
+    turret: "Турель",
+    turretNext: "След. турель",
+    turretIn: "В ТУРЕЛИ",
+    turretOut: "ВХОД",
     quantumJump: "Квантовый прыжок",
     qtMode: "Режим QT",
     gear: "Шасси",
@@ -1290,6 +1360,13 @@ const V12 = {
     modeNavOn: "NAV mode · flight",
     modeScmOn: "SCM mode · combat",
     autopilot: "Autopilot",
+    fireMode: "FIRE",
+    fireSalvo: "SALVO",
+    fireStagger: "STAG",
+    turret: "Turret",
+    turretNext: "Next turret",
+    turretIn: "IN TURRET",
+    turretOut: "ENTER",
     quantumJump: "Quantum jump",
     qtMode: "QT mode",
     gear: "Landing gear",
@@ -1338,7 +1415,7 @@ function GearIcon() {
 
 type DeckIconName =
   | "shieldFwd" | "shieldBal" | "shieldAft" | "shieldLeft" | "shieldRight" | "decoy" | "noise" | "mode" | "gear" | "doors" | "lights" | "lock"
-  | "atc" | "vtol" | "quantum" | "ping" | "mobi" | "power" | "weapons" | "engines" | "cooler" | "radar" | "voice" | "hazard" | "autopilot";
+  | "atc" | "vtol" | "quantum" | "ping" | "mobi" | "power" | "weapons" | "engines" | "cooler" | "radar" | "voice" | "hazard" | "autopilot" | "turret" | "turretNext";
 
 function DeckIcon({ name }: { name: DeckIconName }) {
   const p = {
@@ -1398,6 +1475,10 @@ function DeckIcon({ name }: { name: DeckIconName }) {
       return (<svg {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><path d="M12 12l6-6" /><circle cx="15" cy="14" r="1" fill="currentColor" /></svg>);
     case "voice":
       return (<svg {...p}><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>);
+    case "turret":
+      return (<svg {...p}><path d="M5 14h14v4H5z" /><path d="M8 14V9h8v5" /><path d="M12 9V5" /><path d="M10 5h6" /><circle cx="12" cy="16" r="1" fill="currentColor" /></svg>);
+    case "turretNext":
+      return (<svg {...p}><path d="M4 14h10v4H4z" /><path d="M6 14V9h6v5" /><path d="M9 9V6" /><path d="M16 8l4 4-4 4" /></svg>);
     case "autopilot":
       return (<svg {...p}><circle cx="12" cy="13" r="8" /><path d="M12 13l4-4" /><path d="M9 3h6" /><path d="M12 3v2" /><path d="M18.5 7.5l1.2-1.2" /></svg>);
     case "hazard":
@@ -1512,6 +1593,43 @@ function DeckHoldTile({
   );
 }
 
+
+
+function SlotToggle({
+  caption,
+  left,
+  right,
+  rightActive,
+  testId,
+  onToggle,
+}: {
+  caption: string;
+  left: string;
+  right: string;
+  rightActive: boolean;
+  testId: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="deck-tile slot-toggle"
+      data-testid={testId}
+      data-side={rightActive ? "right" : "left"}
+      aria-pressed={rightActive}
+      aria-label={caption + ": " + (rightActive ? right : left)}
+      onClick={onToggle}
+    >
+      <i className="deck-led" aria-hidden="true" />
+      <span className="slot-toggle-cap mono">{caption}</span>
+      <span className="slot-toggle-track" aria-hidden="true">
+        <span className={rightActive ? "slot-toggle-opt" : "slot-toggle-opt is-on"}>{left}</span>
+        <span className={rightActive ? "slot-toggle-opt is-on" : "slot-toggle-opt"}>{right}</span>
+        <i className={rightActive ? "slot-toggle-thumb is-right" : "slot-toggle-thumb"} />
+      </span>
+    </button>
+  );
+}
 
 function ModeSlider({
   mode,

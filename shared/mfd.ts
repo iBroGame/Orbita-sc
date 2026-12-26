@@ -16,6 +16,10 @@ export interface MfdShipState {
   pips: { wep: number; eng: number; shd: number; maxTotal: number; maxRail: number };
   masterMode: "SCM" | "NAV";
   cruiseOn: boolean;
+  /** true = Lag PIP, false = Lead PIP (weapons.settings.use_lag_pips). */
+  lagPips: boolean;
+  /** true = staggered / sequential fire, false = salvo (weapons.settings.staggered_fire). */
+  staggeredFire: boolean;
   quantum: "READY" | "SPOOLING" | "ENGAGED";
   speedMs: number;
   hydroFuelPct: number;
@@ -44,6 +48,8 @@ export const INITIAL_MFD_SHIP: MfdShipState = {
   pips: { wep: 8, eng: 6, shd: 8, maxTotal: 24, maxRail: 10 },
   masterMode: "SCM",
   cruiseOn: false,
+  lagPips: false,
+  staggeredFire: false,
   quantum: "READY",
   speedMs: 186,
   hydroFuelPct: 84,

@@ -73,3 +73,53 @@ describe("autopilot and quantum jump commands", () => {
     expect(pkt.vehicle?.cruiseAvailable).toBe(true);
   });
 });
+
+describe("lead/lag PIP and staggered fire", () => {
+  it("keeps the SC 5.0 weapon actions whitelisted", () => {
+    for (const resolve of [resolveSc50Action, resolveBridgeAction]) {
+      expect(resolve("v_weapon_pip_toggle_lead_lag")).toMatchObject({ ok: true, actionName: "v_weapon_pip_toggle_lead_lag" });
+      expect(resolve("v_weapon_staggered_fire_toggle")).toMatchObject({ ok: true, actionName: "v_weapon_staggered_fire_toggle" });
+    }
+  });
+
+  it("reads lead/lag and staggered fire from weapons settings", () => {
+    const pkt = normalizeTelemetryFrame({
+      vehicle: { state: { name: "Test" } },
+      weapons: { settings: { use_lag_pips: true, staggered_fire: true } },
+    });
+    expect(pkt.vehicle?.lagPips).toBe(true);
+    expect(pkt.vehicle?.staggeredFire).toBe(true);
+  });
+
+  it("demo bridge toggles PIP and staggered fire", () => {
+    const sim = new Sc50DemoSimulator();
+    expect(sim.nextFrame().vehicle.lagPips).toBe(false);
+    expect(sim.nextFrame().vehicle.staggeredFire).toBe(false);
+    sim.triggerAction("v_weapon_pip_toggle_lead_lag");
+    sim.triggerAction("v_weapon_staggered_fire_toggle");
+    const after = sim.nextFrame();
+    expect(after.vehicle.lagPips).toBe(true);
+    expect(after.vehicle.staggeredFire).toBe(true);
+  });
+});
+
+describe("remote turret", () => {
+  it("whitelists enter 1-3 and remote exit", () => {
+    for (const resolve of [resolveSc50Action, resolveBridgeAction]) {
+      for (const action of ["v_enter_remote_turret_1", "v_enter_remote_turret_2", "v_enter_remote_turret_3", "turret_remote_exit"]) {
+        expect(resolve(action)).toMatchObject({ ok: true, actionName: action });
+      }
+    }
+  });
+
+  it("demo bridge enters, cycles and exits remote turrets", () => {
+    const sim = new Sc50DemoSimulator();
+    expect(sim.nextFrame().actor.operatorMode).not.toBe("TURRET");
+    sim.triggerAction("v_enter_remote_turret_1");
+    expect(sim.nextFrame().actor.operatorMode).toBe("TURRET");
+    sim.triggerAction("v_enter_remote_turret_2");
+    expect(sim.nextFrame().actor.operatorMode).toBe("TURRET");
+    sim.triggerAction("turret_remote_exit");
+    expect(sim.nextFrame().actor.operatorMode).not.toBe("TURRET");
+  });
+});

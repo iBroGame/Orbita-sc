@@ -69,6 +69,11 @@ export const SC50_ACTION_CATALOG: readonly Sc50ActionDef[] = [
   // Weapons UI / non-combat toggles
   { id: "v_weapon_gimbals_state_toggle", category: "misc" },
   { id: "v_weapon_staggered_fire_toggle", category: "misc" },
+  { id: "v_enter_remote_turret_1", category: "misc" },
+  { id: "v_enter_remote_turret_2", category: "misc" },
+  { id: "v_enter_remote_turret_3", category: "misc" },
+  // Exit Remote Turret (default Y) — turret_main action; forwarded if the game accepts it.
+  { id: "turret_remote_exit", category: "misc" },
   { id: "v_weapon_pip_prec_line_toggle", category: "misc" },
   { id: "v_weapon_pip_combination_type_toggle", category: "misc" },
   { id: "v_weapon_pip_toggle_lead_lag", category: "misc" },
@@ -211,6 +216,10 @@ export interface NormalizedTelemetryPacket {
     /** IFCS cruise control (ifcs_cruise_mode.active). undefined when the game sends no flight settings. */
     cruiseOn?: boolean;
     cruiseAvailable?: boolean;
+    /** weapons.settings.use_lag_pips: true = Lag PIP, false = Lead PIP. */
+    lagPips?: boolean;
+    /** weapons.settings.staggered_fire. */
+    staggeredFire?: boolean;
     quantum?: "READY" | "SPOOLING" | "ENGAGED";
     quantumState?: string;
     quantumSpoolPct?: number;
@@ -467,6 +476,14 @@ export function normalizeTelemetryFrame(
         : undefined,
       decoy,
       noise,
+      lagPips:
+        raw.weapons?.settings && typeof raw.weapons.settings.use_lag_pips === "boolean"
+          ? raw.weapons.settings.use_lag_pips
+          : undefined,
+      staggeredFire:
+        raw.weapons?.settings && typeof raw.weapons.settings.staggered_fire === "boolean"
+          ? raw.weapons.settings.staggered_fire
+          : undefined,
       annunciators: Object.keys(ann).length > 0 ? ann : undefined,
     };
   }

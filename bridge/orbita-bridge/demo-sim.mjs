@@ -15,6 +15,9 @@ export class Sc50DemoSimulator {
       shields: [0.92, 0.98, 0.86, 0.90],
       masterMode: "VEHICLE_MASTER_MODE_SCM",
       cruiseOn: false,
+      lagPips: false,
+      staggeredFire: false,
+      remoteTurret: 0,
       quantumState: "QUANTUM_TRAVEL_STATE_IDLE",
       qtSpool: 0.0,
       speed: 184,
@@ -105,6 +108,36 @@ export class Sc50DemoSimulator {
         s.power.shield_generators = !s.power.shield_generators;
         s.power.shield_emitters = s.power.shield_generators;
         break;
+      case "v_enter_remote_turret_1":
+        s.remoteTurret = 1;
+        break;
+      case "v_enter_remote_turret_2":
+        s.remoteTurret = 2;
+        break;
+      case "v_enter_remote_turret_3":
+        s.remoteTurret = 3;
+        break;
+      case "turret_remote_exit":
+        s.remoteTurret = 0;
+        break;
+      case "v_weapon_pip_toggle_lead_lag":
+        s.lagPips = !s.lagPips;
+        break;
+      case "v_weapon_pip_set_lag":
+        s.lagPips = true;
+        break;
+      case "v_weapon_pip_set_lead":
+        s.lagPips = false;
+        break;
+      case "v_weapon_staggered_fire_toggle":
+        s.staggeredFire = !s.staggeredFire;
+        break;
+      case "v_weapon_staggered_fire_on":
+        s.staggeredFire = true;
+        break;
+      case "v_weapon_staggered_fire_off":
+        s.staggeredFire = false;
+        break;
       case "v_ifcs_throttle_swap_mode":
         s.cruiseOn = !s.cruiseOn;
         break;
@@ -194,9 +227,11 @@ export class Sc50DemoSimulator {
           crew_role: "ACTOR_CREW_ROLE_PILOT",
           seat_name: "Pilot",
           uec_balance: s.uec,
-          operator_mode: s.masterMode === "VEHICLE_MASTER_MODE_NAVIGATION"
-            ? "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION"
-            : "ACTOR_OPERATOR_MODE_FLIGHT",
+          operator_mode: s.remoteTurret
+            ? "ACTOR_OPERATOR_MODE_TURRET"
+            : s.masterMode === "VEHICLE_MASTER_MODE_NAVIGATION"
+              ? "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION"
+              : "ACTOR_OPERATOR_MODE_FLIGHT",
           location: {
             hierarchy: [
               { id: "stanton", display_name: "Stanton" },
@@ -263,6 +298,10 @@ export class Sc50DemoSimulator {
         },
       },
       weapons: {
+        settings: {
+          staggered_fire: Boolean(s.staggeredFire),
+          use_lag_pips: Boolean(s.lagPips),
+        },
         countermeasures: [
           { type: "COUNTERMEASURE_TYPE_DECOY", amount: s.decoy },
           { type: "COUNTERMEASURE_TYPE_NOISE", amount: s.noise },

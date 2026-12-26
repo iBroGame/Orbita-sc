@@ -49,6 +49,10 @@ export const SC50_ALLOWED_ACTION_IDS = new Set([
   // Weapons UI toggles
   "v_weapon_gimbals_state_toggle",
   "v_weapon_staggered_fire_toggle",
+  "v_enter_remote_turret_1",
+  "v_enter_remote_turret_2",
+  "v_enter_remote_turret_3",
+  "turret_remote_exit",
   "v_weapon_pip_prec_line_toggle",
   "v_weapon_pip_combination_type_toggle",
   "v_weapon_pip_toggle_lead_lag",
@@ -342,6 +346,14 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
         : undefined,
       decoy,
       noise,
+      lagPips:
+        raw.weapons?.settings && typeof raw.weapons.settings.use_lag_pips === "boolean"
+          ? raw.weapons.settings.use_lag_pips
+          : undefined,
+      staggeredFire:
+        raw.weapons?.settings && typeof raw.weapons.settings.staggered_fire === "boolean"
+          ? raw.weapons.settings.staggered_fire
+          : undefined,
       weaponsSummary,
       signatures,
       powerPool,

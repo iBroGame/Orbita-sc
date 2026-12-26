@@ -732,3 +732,51 @@
   color: #1a0e02;
   background: linear-gradient(180deg, #ffd089, #f0a033);
 }
+
+/* ---- v1.2.7: LEAD|LAG and SALVO|STAGGER mini toggles beside Shields FWD ---- */
+.deck-combat > [data-testid="pip-lead-lag"] { grid-area: 1 / 1; }
+.deck-combat > [data-testid="fire-stagger"] { grid-area: 1 / 3; }
+.slot-toggle { gap: 6px; padding-top: 10px; }
+.slot-toggle-cap { font-size: 9px; letter-spacing: 0.14em; color: var(--muted); }
+.slot-toggle-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: calc(100% - 10px);
+  height: 28px;
+  border-radius: 14px;
+  border: 1px solid #2a3642;
+  background: #070c11;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.65);
+  overflow: hidden;
+}
+.slot-toggle-opt {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mfd-font);
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #7d8c99;
+  white-space: nowrap;
+}
+.slot-toggle-opt.is-on { color: #05080c; }
+.slot-toggle-thumb {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  height: calc(100% - 4px);
+  border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mfd-accent) 85%, #fff), var(--mfd-accent));
+  box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  transition: transform 0.16s ease;
+}
+.slot-toggle-thumb.is-right { transform: translateX(100%); }
+
+.deck-combat > [data-testid="act-turret"] { grid-area: 3 / 1; }
+.deck-combat > [data-testid="act-turret-next"] { grid-area: 3 / 3; }
