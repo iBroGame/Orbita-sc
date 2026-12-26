@@ -11,14 +11,15 @@ import { RefineryTimers } from "../components/RefineryTimers";
 import { WhereToSellPanel } from "../components/WhereToSellPanel";
 import { useRefineryTimers } from "../state/timersStore";
 import { MiningControlDeck } from "../components/MiningControlDeck";
+import { MiningGroupCalculator } from "../components/MiningGroupCalculator";
 
 const miningFallback = miningJson as MiningCatalog;
 const refineryFallback = refineryJson as RefineryCatalog;
-type LeanMiningTab = "timers" | "signatures";
+type LeanMiningTab = "crack" | "timers" | "signatures";
 
 export function MiningPage() {
   const { t } = useI18n();
-  const [tab, setTab] = useState<LeanMiningTab>("timers");
+  const [tab, setTab] = useState<LeanMiningTab>("crack");
   const [catalog, setCatalog] = useState(miningFallback);
   const ores = useOres();
   const [refinery, setRefinery] = useState(refineryFallback);
@@ -36,7 +37,16 @@ export function MiningPage() {
           <span className="mfd-ship-name mono">{t.mining.title}</span>
         </div>
       </div>
-      <div className="mfd-nav mining-two-tabs" role="tablist">
+      <div className="mfd-nav mining-three-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-pressed={tab === "crack"}
+          data-testid="mining-tab-crack"
+          onClick={() => setTab("crack")}
+        >
+          <span>{t.mining.tabs.crack}</span>
+        </button>
         <button
           type="button"
           role="tab"
@@ -60,8 +70,16 @@ export function MiningPage() {
         </button>
       </div>
       <MiningControlDeck />
-      <WhereToSellPanel category="mining" />
-      {tab === "timers" ? <RefineryTimers refinery={refinery} /> : <Signatures catalog={catalog} ores={ores} />}
+      {tab === "crack" ? (
+        <MiningGroupCalculator catalog={catalog} ores={ores} />
+      ) : tab === "timers" ? (
+        <>
+          <WhereToSellPanel category="mining" />
+          <RefineryTimers refinery={refinery} />
+        </>
+      ) : (
+        <Signatures catalog={catalog} ores={ores} />
+      )}
     </section>
   );
 }

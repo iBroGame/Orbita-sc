@@ -4,7 +4,7 @@ import { lookupUexSell, UEX_COMMODITIES, type UexCommodityKey, type UexSellSnaps
 import express, { type Express, type Request, type Response } from "express";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import { adviseMining, crackRock } from "../shared/mining.ts";
+import { adviseMining, adviseWingForRock, analyzeFleetCapability, crackRock, crackRockWing } from "../shared/mining.ts";
 import { compareMethods, refineOre } from "../shared/refinery.ts";
 import { queryRoutes, type TradeQuery } from "../shared/trade.ts";
 import { adviseFit, type FitRole } from "../shared/fit.ts";
@@ -101,6 +101,48 @@ export function createApp(options: AppOptions = {}): Express {
       shipId: body.shipId ? String(body.shipId) : null,
     });
     res.json({ ok: true, ...advice });
+  });
+
+  app.post("/api/mining/wing-crack", (req, res) => {
+    const body = req.body ?? {};
+    const result = crackRockWing(mining, {
+      units: Array.isArray(body.units) ? body.units : [],
+      gadgetId: body.gadgetId ? String(body.gadgetId) : null,
+      mass: Number(body.mass),
+      resistance: Number(body.resistance),
+      instability: Number(body.instability),
+      kind: body.kind === "deposit" ? "deposit" : "asteroid",
+    });
+    res.status(result.ok ? 200 : 400).json(result);
+  });
+
+  app.post("/api/mining/wing-advise", (req, res) => {
+    const body = req.body ?? {};
+    const mass = Number(body.mass);
+    const resistance = Number(body.resistance);
+    const instability = Number(body.instability);
+    if (![mass, resistance, instability].every((n) => Number.isFinite(n))) {
+      res.status(400).json({ ok: false, error: "bad-rock" });
+      return;
+    }
+    const result = adviseWingForRock(mining, {
+      mass,
+      resistance,
+      instability,
+      kind: body.kind === "deposit" ? "deposit" : "asteroid",
+      fleet: Array.isArray(body.fleet) ? body.fleet : null,
+    });
+    res.json({ ok: true, ...result });
+  });
+
+  app.post("/api/mining/fleet-capability", (req, res) => {
+    const body = req.body ?? {};
+    const result = analyzeFleetCapability(mining, {
+      fleet: Array.isArray(body.fleet) ? body.fleet : [],
+      allowGadget: body.allowGadget !== false,
+      gadgetId: body.gadgetId ? String(body.gadgetId) : undefined,
+    });
+    res.status(result.ok ? 200 : 400).json(result);
   });
 
   app.get("/api/mining/ores", (_req, res) => {

@@ -10,7 +10,8 @@
    "minMass": 0.2,
    "maxMass": 25,
    "role": "deposit",
-   "holdScu": 1
+   "holdScu": 1,
+   "laserCount": 1
   },
   {
    "id": "roc-ds",
@@ -20,7 +21,8 @@
    "minMass": 0.2,
    "maxMass": 25,
    "role": "deposit",
-   "holdScu": 1
+   "holdScu": 1,
+   "laserCount": 1
   },
   {
    "id": "prospector",
@@ -47,7 +49,8 @@
       "podScu": 15
      }
     ]
-   }
+   },
+   "laserCount": 1
   },
   {
    "id": "mole",
@@ -70,7 +73,8 @@
       "podScu": 15
      }
     ]
-   }
+   },
+   "laserCount": 3
   },
   {
    "id": "golem",
@@ -93,7 +97,9 @@
       "podScu": 20
      }
     ]
-   }
+   },
+   "fixedLaserId": "pitman-s1",
+   "laserCount": 1
   }
  ],
  "lasers": [
@@ -173,6 +179,22 @@
    "extraction": 1.35,
    "moduleSlots": 2,
    "price": 48000
+  },
+  {
+   "id": "pitman-s1",
+   "name": "Pitman S1",
+   "size": 1,
+   "power": 76,
+   "rawPowerMin": 780,
+   "rawPowerMax": 3900,
+   "window": 22,
+   "instability": 14,
+   "resistanceAdd": 8,
+   "inertReduction": 40,
+   "extraction": 1.15,
+   "moduleSlots": 2,
+   "price": 0,
+   "bespokeShipId": "golem"
   },
   {
    "id": "arbor-mh2",
@@ -674,6 +696,49 @@
    "instMax": 85,
    "massMin": 2,
    "massMax": 16
+  }
+ ],
+ "gadgets": [
+  {
+   "id": "sabir",
+   "name": "Sabir",
+   "resistanceAdd": -50,
+   "windowAdd": 6,
+   "instabilityAdd": 6,
+   "price": 10800
+  },
+  {
+   "id": "boremax",
+   "name": "BoreMax",
+   "resistanceAdd": 5,
+   "windowAdd": 4,
+   "instabilityAdd": -70,
+   "price": 10200
+  },
+  {
+   "id": "optimax",
+   "name": "Optimax",
+   "resistanceAdd": -30,
+   "windowAdd": 18,
+   "instabilityAdd": 0,
+   "price": 11500
+  },
+  {
+   "id": "waveshift",
+   "name": "Waveshift",
+   "resistanceAdd": 7,
+   "windowAdd": 24,
+   "instabilityAdd": -35,
+   "price": 11200
+  },
+  {
+   "id": "stalwart",
+   "name": "Stalwart",
+   "resistanceAdd": 0,
+   "windowAdd": -8,
+   "instabilityAdd": -35,
+   "timeMul": 0.72,
+   "price": 9600
   }
  ]
 }
