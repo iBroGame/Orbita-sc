@@ -75,6 +75,13 @@ export async function startBridge(options = {}) {
   const publicDir = options.publicDir || path.join(__dirname, "public");
   const configPath = options.configPath || path.join(__dirname, "bridge.config.json");
   const quiet = Boolean(options.quiet);
+  // Random per-run token that lets the tray launcher stop this bridge gracefully (never sent to LAN clients).
+  const controlToken = options.controlToken
+    ? String(options.controlToken)
+    : process.env.ORBITA_CONTROL_TOKEN
+      ? String(process.env.ORBITA_CONTROL_TOKEN)
+      : null;
+  let bridgeHandle = null;
 
   let lastPassDiscovery = discoverPassphrase({
     explicit: options.passphrase,
@@ -221,6 +228,54 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
       return;
     }
 
+    // Tray launcher status (QR window + tray tooltip) — strictly localhost-only, like /connect,
+    // because it carries the session PIN. Never includes the Star Citizen passphrase.
+    if (pathname === "/api/tray/status") {
+      if (!isLoopback(req.socket.remoteAddress)) {
+        res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ error: "localhost_only" }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify(trayStatus()));
+      return;
+    }
+
+    if (pathname === "/api/tray/qr.png") {
+      if (!isLoopback(req.socket.remoteAddress)) {
+        res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("localhost only");
+        return;
+      }
+      const png = await QRCode.toBuffer(trayStatus().pairUrl, {
+        type: "png",
+        errorCorrectionLevel: "M",
+        margin: 4,
+        scale: 10,
+        color: { dark: "#000000", light: "#ffffff" },
+      });
+      res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store", "Content-Length": png.length });
+      res.end(req.method === "HEAD" ? undefined : png);
+      return;
+    }
+
+    // Graceful shutdown requested by the tray launcher's "Выход" (localhost + per-run control token).
+    if (pathname === "/api/tray/shutdown") {
+      const headerToken = req.headers["x-orbita-control"];
+      const token = typeof headerToken === "string" ? headerToken : "";
+      if (!isLoopback(req.socket.remoteAddress) || !controlToken || !safeEqual(token, controlToken)) {
+        res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ error: "forbidden" }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ ok: true }));
+      setTimeout(() => {
+        Promise.resolve(bridgeHandle?.close()).finally(() => process.exit(0));
+      }, 50);
+      return;
+    }
+
     // Serve built Orbita web UI from public/
     if (fs.existsSync(publicDir)) {
       const safeRel = path.normalize(pathname === "/" ? "/index.html" : pathname).replace(/^(\.\.[/\\])+/, "");
@@ -347,9 +402,34 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
   const lanIps = getLanIps();
   const primaryPairUrl = `http://${lanIps[0]}:${actualPort}/?token=${encodeURIComponent(pin)}`;
 
+  function trayStatus() {
+    const actualPort = server.address()?.port || port;
+    const lanIps = getLanIps();
+    const lanIp = lanIps[0];
+    return {
+      ok: true,
+      service: "orbita-sc50-bridge",
+      version: "1.1.0",
+      mode: demoMode ? "demo" : "sc50",
+      modeLabel: demoMode ? "DEMO" : "LIVE",
+      gameStatus: grpcState.status,
+      gameConnected: demoMode ? true : grpcState.status === "connected",
+      passphraseLoaded: demoMode ? true : Boolean(lastPassDiscovery.passphrase),
+      hz,
+      port: actualPort,
+      lanIp,
+      lanIps,
+      address: `${lanIp}:${actualPort}`,
+      pin,
+      pairUrl: `http://${lanIp}:${actualPort}/?token=${encodeURIComponent(pin)}`,
+      clients: clients.size,
+      pid: process.pid,
+    };
+  }
+
   if (!quiet) {
     console.log("============================================================");
-    console.log("  ORBITA · Star Citizen 5.0 Telemetry Bridge v1.0.0");
+    console.log("  ORBITA · Star Citizen 5.0 Telemetry Bridge v1.1.0");
     console.log("============================================================");
     console.log(`  Mode       : ${demoMode ? "DEMO SIMULATOR" : `SC 5.0 LIVE gRPC (${grpcTarget})`}`);
     if (!demoMode) {
@@ -368,11 +448,12 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
     }
   }
 
-  return {
+  bridgeHandle = {
     port: actualPort,
     pin,
     lanIps,
     pairUrl: primaryPairUrl,
+    trayStatus,
     async close() {
       if (demoTimer) clearInterval(demoTimer);
       if (grpcClient) grpcClient.stop();
@@ -383,6 +464,7 @@ p{color:#9db2cc;font-size:14px;line-height:1.45}</style></head>
       await new Promise((resolve) => server.close(() => resolve()));
     },
   };
+  return bridgeHandle;
 }
 
 // CLI execution
@@ -399,9 +481,27 @@ if (isMain) {
     else if (a === "--grpc-target" && args[i + 1]) opts.grpcTarget = args[++i];
     else if (a === "--passphrase" && args[i + 1]) opts.passphrase = args[++i];
     else if (a === "--sc-dir" && args[i + 1]) opts.scRoots = [args[++i]];
+    else if (a === "--quiet" || a === "--tray") opts.quiet = true;
+    else if (a === "--console") opts.quiet = false;
+    else if (a === "--control-token" && args[i + 1]) opts.controlToken = args[++i];
   }
-  startBridge(opts).catch((err) => {
-    console.error("Failed to start Orbita Bridge:", err.message);
-    process.exit(1);
-  });
+  startBridge(opts)
+    .then((bridge) => {
+      const stop = () => {
+        Promise.resolve(bridge.close()).finally(() => process.exit(0));
+      };
+      process.on("SIGINT", stop);
+      process.on("SIGTERM", stop);
+      // When launched hidden by the tray app, exit if the launcher disappears (stdin pipe closes).
+      if (process.env.ORBITA_TRAY_PARENT === "1") {
+        process.stdin.on("end", stop);
+        process.stdin.on("close", stop);
+        process.stdin.on("error", stop);
+        process.stdin.resume();
+      }
+    })
+    .catch((err) => {
+      console.error("Failed to start Orbita Bridge:", err.message);
+      process.exit(1);
+    });
 }

@@ -1,0 +1,5 @@
+module github.com/iBroGame/Orbita-sc/bridge/tray
+
+go 1.27.3
+
+require golang.org/x/sys v0.51.0 // indirect

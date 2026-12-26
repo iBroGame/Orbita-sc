@@ -1,6 +1,6 @@
 {
   "name": "orbita-sc50-bridge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Orbita PC Bridge for Star Citizen Alpha 5.0 Telemetry API (gRPC 127.0.0.1:2942 <-> LAN WebSocket + MFD Web UI)",

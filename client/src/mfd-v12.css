@@ -198,7 +198,7 @@
   height: 100%;
   overflow-y: auto;
   background: #0a1017;
-  border-left: 2px solid var(--mfd-accent);
+  /* No border-left: on phones the drawer is full-width, so it showed as a bright cyan stripe along the left screen edge. */
   padding: 14px 14px 40px;
   display: flex; flex-direction: column; gap: 14px;
   box-shadow: -20px 0 60px rgba(0,0,0,0.6);

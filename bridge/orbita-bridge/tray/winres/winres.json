@@ -1,0 +1,41 @@
+{
+  "RT_GROUP_ICON": {
+    "APP": {
+      "0000": "icon.ico"
+    }
+  },
+  "RT_MANIFEST": {
+    "#1": {
+      "0409": {
+        "identity": {"name": "iBroGame.Orbita.Bridge", "version": "1.1.0.0"},
+        "description": "ORBITA Bridge - Star Citizen 5.0",
+        "minimum-os": "win7",
+        "execution-level": "as invoker",
+        "dpi-awareness": "system",
+        "use-common-controls-v6": true,
+        "long-path-aware": true
+      }
+    }
+  },
+  "RT_VERSION": {
+    "#1": {
+      "0000": {
+        "fixed": {
+          "file_version": "1.1.0.0",
+          "product_version": "1.1.0.0"
+        },
+        "info": {
+          "0409": {
+            "ProductName": "ORBITA Bridge",
+            "FileDescription": "ORBITA Bridge - Star Citizen 5.0 (tray)",
+            "FileVersion": "1.1.0",
+            "ProductVersion": "1.1.0",
+            "CompanyName": "iBroGame",
+            "OriginalFilename": "OrbitaBridge.exe",
+            "LegalCopyright": "iBroGame"
+          }
+        }
+      }
+    }
+  }
+}
