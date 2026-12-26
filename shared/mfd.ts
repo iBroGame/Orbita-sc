@@ -15,6 +15,7 @@ export interface MfdShipState {
   shields: { front: number; rear: number; left: number; right: number };
   pips: { wep: number; eng: number; shd: number; maxTotal: number; maxRail: number };
   masterMode: "SCM" | "NAV";
+  cruiseOn: boolean;
   quantum: "READY" | "SPOOLING" | "ENGAGED";
   speedMs: number;
   hydroFuelPct: number;
@@ -42,6 +43,7 @@ export const INITIAL_MFD_SHIP: MfdShipState = {
   shields: { front: 94, rear: 100, left: 88, right: 92 },
   pips: { wep: 8, eng: 6, shd: 8, maxTotal: 24, maxRail: 10 },
   masterMode: "SCM",
+  cruiseOn: false,
   quantum: "READY",
   speedMs: 186,
   hydroFuelPct: 84,
@@ -337,4 +339,27 @@ export const HAZARD_ACTIONS: readonly HazardAction[] = ["QT_ABORT", "SHIP_EJECT"
 
 export function shouldTriggerHold(elapsedMs: number, thresholdMs = HAZARD_HOLD_MS): boolean {
   return Number.isFinite(elapsedMs) && elapsedMs >= thresholdMs;
+}
+
+// ===== v1.2.5: SCM (БОЙ) <-> NAV (ПОЛЁТ) drag toggle =====
+/** Fraction of the slider travel the thumb must cross before release switches the mode. */
+export const MODE_SLIDER_THRESHOLD = 0.6;
+/** Minimum pointer travel (px) that counts as a drag rather than a tap. */
+export const MODE_SLIDER_MIN_DRAG_PX = 10;
+
+/**
+ * Decide the master mode after the pilot releases the slider thumb.
+ * `progress` is the thumb position: 0 = SCM end (left), 1 = NAV end (right).
+ * A plain tap (dragged = false) never changes the mode, so combat taps cannot flip it by accident.
+ */
+export function resolveModeSliderRelease(current: MasterMode, progress: number, dragged: boolean): MasterMode {
+  if (!dragged || !Number.isFinite(progress)) return current;
+  const p = Math.max(0, Math.min(1, progress));
+  if (current === "SCM") return p >= MODE_SLIDER_THRESHOLD ? "NAV" : "SCM";
+  return p <= 1 - MODE_SLIDER_THRESHOLD ? "SCM" : "NAV";
+}
+
+/** Bridge command that sets the master mode directly (SC 5.0 v_master_mode_set_nav / v_master_mode_set_scm). */
+export function masterModeCommand(mode: MasterMode): "MASTER_MODE_NAV" | "MASTER_MODE_SCM" {
+  return mode === "NAV" ? "MASTER_MODE_NAV" : "MASTER_MODE_SCM";
 }

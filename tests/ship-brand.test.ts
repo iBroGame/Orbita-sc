@@ -70,9 +70,9 @@ describe("detectShipBrand", () => {
 });
 
 describe("control deck context switching", () => {
-  it("maps SCM to combat and NAV / gear down to ship", () => {
+  it("keeps SCM and NAV on the mode panel and sends gear down to ship", () => {
     expect(deckContextKey("SCM", false)).toBe("combat");
-    expect(deckContextKey("NAV", false)).toBe("ship");
+    expect(deckContextKey("NAV", false)).toBe("combat");
     expect(deckContextKey("SCM", true)).toBe("ship");
     expect(DECK_GROUPS).toEqual(["combat", "ship", "systems", "luna"]);
   });

@@ -125,6 +125,11 @@ export const SC50_ACTION_ALIASES: Readonly<Record<string, { action: string; hold
   pc_mobiglas: { action: "v_starmap" },
   MASTER_MODE_NAV: { action: "v_master_mode_set_nav" },
   MASTER_MODE_SCM: { action: "v_master_mode_set_scm" },
+  // Cruise control (IFCS sticky throttle) toggle — StarDeck field ifcs_cruise -> v_ifcs_throttle_swap_mode
+  CRUISE_TOGGLE: { action: "v_ifcs_throttle_swap_mode" },
+  v_cruise_toggle: { action: "v_ifcs_throttle_swap_mode" },
+  // Quantum jump: engage the quantum drive (default bind: hold LMB in NAV + QT operator mode)
+  QUANTUM_JUMP: { action: "v_toggle_qdrive_engagement" },
   POWER_ENGINES_TOGGLE: { action: "v_power_toggle_thrusters" },
   POWER_WEAPONS_TOGGLE: { action: "v_power_toggle_weapons" },
   POWER_SHIELDS_TOGGLE: { action: "v_power_toggle_shields" },
@@ -203,6 +208,9 @@ export interface NormalizedTelemetryPacket {
     shields?: { front: number; rear: number; left: number; right: number; overall: number };
     masterMode?: "SCM" | "NAV";
     masterModeSpooled?: boolean;
+    /** IFCS cruise control (ifcs_cruise_mode.active). undefined when the game sends no flight settings. */
+    cruiseOn?: boolean;
+    cruiseAvailable?: boolean;
     quantum?: "READY" | "SPOOLING" | "ENGAGED";
     quantumState?: string;
     quantumSpoolPct?: number;
@@ -308,6 +316,16 @@ function mapQuantumState(val: unknown): { ui: "READY" | "SPOOLING" | "ENGAGED"; 
   return { ui: "READY", raw: "IDLE" };
 }
 
+function mapCruise(settings: unknown): boolean | undefined {
+  const c = settings && typeof settings === "object" ? (settings as { ifcs_cruise_mode?: unknown }).ifcs_cruise_mode : undefined;
+  if (c === undefined || c === null) return undefined;
+  if (typeof c === "boolean") return c;
+  if (typeof c === "object" && typeof (c as { active?: unknown }).active === "boolean") {
+    return (c as { active: boolean }).active;
+  }
+  return undefined;
+}
+
 function mapMasterMode(val: unknown): "SCM" | "NAV" | undefined {
   if (val === 1 || val === "VEHICLE_MASTER_MODE_NAVIGATION") return "NAV";
   if (val === 2 || val === 3 || val === "VEHICLE_MASTER_MODE_SCM" || val === "VEHICLE_MASTER_MODE_STEALTH") return "SCM";
@@ -396,6 +414,11 @@ export function normalizeTelemetryFrame(
       shields,
       masterMode: mm ? mapMasterMode(mm.mode) : undefined,
       masterModeSpooled: mm ? Boolean(mm.spooled) : undefined,
+      cruiseOn: mapCruise(fl.settings),
+      cruiseAvailable:
+        fl.settings?.ifcs_cruise_mode && typeof fl.settings.ifcs_cruise_mode === "object"
+          ? Boolean(fl.settings.ifcs_cruise_mode.enabled)
+          : undefined,
       quantum: qtMapped?.ui,
       quantumState: qtMapped?.raw,
       quantumSpoolPct: qt ? pct01(qt.spool_ratio) : undefined,

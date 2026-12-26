@@ -24,6 +24,8 @@ import {
   type PowerRail,
   HAZARD_HOLD_MS,
   shouldTriggerHold,
+  MODE_SLIDER_MIN_DRAG_PX,
+  resolveModeSliderRelease,
   type HazardAction,
   type PowerState,
 } from "@shared/mfd";
@@ -309,6 +311,7 @@ export function FlightPage() {
           ? { front: v.shields.front, rear: v.shields.rear, left: v.shields.left, right: v.shields.right }
           : prev.shields,
         masterMode: v.masterMode ?? prev.masterMode,
+        cruiseOn: typeof v.cruiseOn === "boolean" ? v.cruiseOn : prev.cruiseOn,
         quantum: v.quantum ?? prev.quantum,
         speedMs: v.speedMs ?? prev.speedMs,
         hydroFuelPct: v.hydroFuelPct ?? prev.hydroFuelPct,
@@ -531,6 +534,33 @@ export function FlightPage() {
     setShip(r.ship);
     setPower(r.power);
     sendPower(r.command);
+  }
+
+  /** Drag toggle SCM <-> NAV: optimistic local switch + direct set command to SC 5.0. */
+  function switchMasterBySlider(m: MasterMode) {
+    if (m === ship.masterMode) return;
+    setMaster(m);
+    // Bring the mode panel forward so the pilot immediately sees the buttons of the new mode.
+    deckManualRef.current = false;
+    setDeckGroup("combat");
+    pushAlert("info", m === "NAV" ? L.modeNavOn : L.modeScmOn);
+  }
+
+  function toggleCruise() {
+    const next = !ship.cruiseOn;
+    setShip((prev) => ({ ...prev, cruiseOn: next }));
+    if (sendBridgeAction("CRUISE_TOGGLE")) return;
+    pushLog(`TX [DEMO] CRUISE_TOGGLE -> ${next ? "ON" : "OFF"}`);
+  }
+
+  /** Quantum jump: select the QT operator mode, then engage the quantum drive. */
+  function quantumJump() {
+    if (sendBridgeAction("v_set_quantum_mode")) {
+      window.setTimeout(() => sendBridgeAction("QUANTUM_JUMP"), 240);
+      return;
+    }
+    pushLog("TX [DEMO] QUANTUM_JUMP");
+    setShip((prev) => applyMfdAction(prev, "v_quantum_engage").next);
   }
 
   function runDemoEvent(kind: "shield" | "cm" | "o2" | "contract" | "reset") {
@@ -976,7 +1006,7 @@ export function FlightPage() {
           <div className="deck-tabs" role="tablist" data-testid="deck-tabs">
             {DECK_GROUPS.map((g) => (
               <button key={g} type="button" role="tab" aria-selected={deckGroup === g} className={deckGroup === g ? "is-active" : undefined} data-testid={"deck-tab-" + g} onClick={() => pickDeckGroup(g)}>
-                {L.deck[g]}
+                {g === "combat" ? (ship.masterMode === "NAV" ? L.deckCombatNav : L.deckCombatScm) : L.deck[g]}
                 {g === "luna" && hasUnreadCrit ? <i className="mfd-alert-dot" /> : null}
               </button>
             ))}
@@ -984,22 +1014,42 @@ export function FlightPage() {
 
           <div className="deck-body" data-testid={"deck-group-" + deckGroup}>
             {deckGroup === "combat" ? (
-              <div className="deck-grid deck-combat">
-                <DeckTile label={L.shieldFwd} icon="shieldFwd" testId="shield-fwd" onClick={() => trigger("v_shield_focus_fwd")} />
-                <DeckTile label={L.shieldLeft} icon="shieldLeft" testId="shield-left" onClick={() => trigger("v_shield_focus_left")} />
-                <DeckTile label={L.shieldBal} icon="shieldBal" testId="shield-bal" onClick={() => trigger("v_shield_reset")} />
-                <DeckTile label={L.shieldRight} icon="shieldRight" testId="shield-right" onClick={() => trigger("v_shield_focus_right")} />
-                <DeckTile label={L.shieldAft} icon="shieldAft" testId="shield-aft" onClick={() => trigger("v_shield_focus_aft")} />
-                <DeckTile label={L.decoy} icon="decoy" state={ship.decoy + "/" + ship.decoyMax} warn={ship.decoy <= 4} testId="cm-decoy" onClick={() => launchCountermeasure("decoy")} />
-                <DeckTile label={L.noise} icon="noise" state={ship.noise + "/" + ship.noiseMax} warn={ship.noise <= 1} testId="cm-noise" onClick={() => launchCountermeasure("noise")} />
-                <DeckTile
-                  label={L.masterMode}
-                  icon="mode"
-                  state={ship.masterMode}
-                  on={ship.masterMode === "SCM"}
-                  testId="deck-master-toggle"
-                  onClick={() => setMaster(ship.masterMode === "SCM" ? "NAV" : "SCM")}
+              <div className="deck-mode-panel" data-testid={"mode-panel-" + ship.masterMode.toLowerCase()}>
+                <ModeSlider
+                  mode={ship.masterMode}
+                  labels={{
+                    scm: L.sliderScm,
+                    scmSub: L.sliderScmSub,
+                    nav: L.sliderNav,
+                    navSub: L.sliderNavSub,
+                    hint: L.sliderHint,
+                  }}
+                  onCommit={switchMasterBySlider}
                 />
+                <div className={ship.masterMode === "NAV" ? "deck-mode-banner is-nav mono" : "deck-mode-banner is-scm mono"} data-testid="mode-banner">
+                  {ship.masterMode === "NAV" ? L.bannerNav : L.bannerScm}
+                </div>
+                {ship.masterMode === "SCM" ? (
+                  <div className="deck-grid deck-combat" data-testid="deck-scm-buttons">
+                    <DeckTile label={L.shieldFwd} icon="shieldFwd" testId="shield-fwd" onClick={() => trigger("v_shield_focus_fwd")} />
+                    <DeckTile label={L.shieldLeft} icon="shieldLeft" testId="shield-left" onClick={() => trigger("v_shield_focus_left")} />
+                    <DeckTile label={L.shieldBal} icon="shieldBal" testId="shield-bal" onClick={() => trigger("v_shield_reset")} />
+                    <DeckTile label={L.shieldRight} icon="shieldRight" testId="shield-right" onClick={() => trigger("v_shield_focus_right")} />
+                    <DeckTile label={L.shieldAft} icon="shieldAft" testId="shield-aft" onClick={() => trigger("v_shield_focus_aft")} />
+                    <DeckTile label={L.decoy} icon="decoy" state={ship.decoy + "/" + ship.decoyMax} warn={ship.decoy <= 4} testId="cm-decoy" onClick={() => launchCountermeasure("decoy")} />
+                    <DeckTile label={L.noise} icon="noise" state={ship.noise + "/" + ship.noiseMax} warn={ship.noise <= 1} testId="cm-noise" onClick={() => launchCountermeasure("noise")} />
+                    <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-scm" onClick={toggleCruise} />
+                  </div>
+                ) : (
+                  <div className="deck-grid deck-nav" data-testid="deck-nav-buttons">
+                    <DeckTile label={L.quantumJump} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum-jump" onClick={quantumJump} />
+                    <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-nav" onClick={toggleCruise} />
+                    <DeckTile label={L.qtMode} icon="mode" state="QT" on={ship.quantum !== "READY"} testId="act-qt-mode" onClick={() => { if (!sendBridgeAction("v_set_quantum_mode")) pushLog("TX [DEMO] v_set_quantum_mode"); }} />
+                    <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping-nav" onClick={() => trigger("v_radar_ping_hold")} />
+                    <DeckTile label={L.gear} icon="gear" state={ship.gearDown ? t.flight.deployed : t.flight.retracted} on={ship.gearDown} warn={ship.gearDown && ship.speedMs > 120} testId="act-gear-nav" onClick={() => trigger("v_toggle_landing_gear")} />
+                    <DeckTile label={L.lights} icon="lights" state={ship.lightsOn ? t.flight.on : t.flight.off} on={ship.lightsOn} testId="act-lights-nav" onClick={() => trigger("v_lights_toggle")} />
+                  </div>
+                )}
               </div>
             ) : null}
 
@@ -1014,6 +1064,7 @@ export function FlightPage() {
                 <DeckTile label={L.quantum} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum" onClick={() => trigger("v_quantum_engage")} />
                 <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping" onClick={() => trigger("v_radar_ping_hold")} />
                 <DeckTile label={L.mobi} icon="mobi" state="F1" testId="act-mobiglas" onClick={() => trigger("pc_mobiglas")} />
+                <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-ship" onClick={toggleCruise} />
               </div>
             ) : null}
 
@@ -1027,6 +1078,8 @@ export function FlightPage() {
                   <DeckTile label={L.sysRadar} icon="radar" state={railStatus("radar").label} on={railStatus("radar").on} testId="rail-toggle-radar" onClick={() => railToggle("radar")} />
                   <DeckTile label={L.sysQuantum} icon="quantum" state={railStatus("quantum").label} on={railStatus("quantum").on} testId="rail-toggle-quantum" onClick={() => railToggle("quantum")} />
                   <DeckTile label={L.power} icon="power" state={ship.powerOn ? t.flight.on : t.flight.off} on={ship.powerOn} warn={!ship.powerOn} testId="act-power" onClick={() => trigger("v_power_toggle")} />
+                  <DeckTile label={L.autopilot} icon="autopilot" state={ship.cruiseOn ? t.flight.on : t.flight.off} on={ship.cruiseOn} testId="act-autopilot-systems" onClick={toggleCruise} />
+                  <DeckTile label={L.quantumJump} icon="quantum" state={qtText} on={ship.quantum !== "READY"} testId="act-quantum-jump-systems" onClick={quantumJump} />
                 </div>
                 <div className="deck-hazard" data-testid="hazard-zone">
                   <span className="deck-hazard-lbl mono">{t.hazard.title}</span>
@@ -1154,6 +1207,20 @@ const V12 = {
     decoy: "Ловушки",
     noise: "Шум",
     masterMode: "Режим",
+    deckCombatScm: "БОЙ · SCM",
+    deckCombatNav: "НАВ · NAV",
+    sliderScm: "SCM",
+    sliderScmSub: "БОЙ",
+    sliderNav: "NAV",
+    sliderNavSub: "ПОЛЁТ",
+    sliderHint: "Сдвиньте ползунок",
+    bannerScm: "РЕЖИМ SCM · БОЕВОЙ",
+    bannerNav: "РЕЖИМ NAV · ЛЁТНЫЙ",
+    modeNavOn: "Режим NAV · лётный",
+    modeScmOn: "Режим SCM · боевой",
+    autopilot: "Автопилот",
+    quantumJump: "Квантовый прыжок",
+    qtMode: "Режим QT",
     gear: "Шасси",
     doors: "Двери / рампа",
     lights: "Свет",
@@ -1210,6 +1277,20 @@ const V12 = {
     decoy: "Decoy",
     noise: "Noise",
     masterMode: "Master mode",
+    deckCombatScm: "COMBAT · SCM",
+    deckCombatNav: "NAV · FLIGHT",
+    sliderScm: "SCM",
+    sliderScmSub: "COMBAT",
+    sliderNav: "NAV",
+    sliderNavSub: "FLIGHT",
+    sliderHint: "Drag the slider",
+    bannerScm: "MODE SCM · COMBAT",
+    bannerNav: "MODE NAV · FLIGHT",
+    modeNavOn: "NAV mode · flight",
+    modeScmOn: "SCM mode · combat",
+    autopilot: "Autopilot",
+    quantumJump: "Quantum jump",
+    qtMode: "QT mode",
     gear: "Landing gear",
     doors: "Doors / ramp",
     lights: "Lights",
@@ -1256,7 +1337,7 @@ function GearIcon() {
 
 type DeckIconName =
   | "shieldFwd" | "shieldBal" | "shieldAft" | "shieldLeft" | "shieldRight" | "decoy" | "noise" | "mode" | "gear" | "doors" | "lights" | "lock"
-  | "atc" | "vtol" | "quantum" | "ping" | "mobi" | "power" | "weapons" | "engines" | "cooler" | "radar" | "voice" | "hazard";
+  | "atc" | "vtol" | "quantum" | "ping" | "mobi" | "power" | "weapons" | "engines" | "cooler" | "radar" | "voice" | "hazard" | "autopilot";
 
 function DeckIcon({ name }: { name: DeckIconName }) {
   const p = {
@@ -1316,6 +1397,8 @@ function DeckIcon({ name }: { name: DeckIconName }) {
       return (<svg {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><path d="M12 12l6-6" /><circle cx="15" cy="14" r="1" fill="currentColor" /></svg>);
     case "voice":
       return (<svg {...p}><path d="M4 9v6h4l5 4V5L8 9z" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></svg>);
+    case "autopilot":
+      return (<svg {...p}><circle cx="12" cy="13" r="8" /><path d="M12 13l4-4" /><path d="M9 3h6" /><path d="M12 3v2" /><path d="M18.5 7.5l1.2-1.2" /></svg>);
     case "hazard":
       return (<svg {...p}><path d="M12 3l10 18H2z" /><path d="M12 10v5" /><circle cx="12" cy="18" r=".8" fill="currentColor" /></svg>);
   }
@@ -1425,6 +1508,105 @@ function DeckHoldTile({
       <span className="deck-label">{label}</span>
       <span className="deck-state mono">{msg || hintText}</span>
     </button>
+  );
+}
+
+
+function ModeSlider({
+  mode,
+  labels,
+  onCommit,
+}: {
+  mode: MasterMode;
+  labels: { scm: string; scmSub: string; nav: string; navSub: string; hint: string };
+  onCommit: (m: MasterMode) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ id: number; startX: number; dragged: boolean; progress: number } | null>(null);
+  const [dragProgress, setDragProgress] = useState<number | null>(null);
+
+  const rest = mode === "NAV" ? 1 : 0;
+  const progress = dragProgress ?? rest;
+
+  function progressFromX(clientX: number): number {
+    const el = trackRef.current;
+    if (!el) return rest;
+    const r = el.getBoundingClientRect();
+    const pad = 5;
+    const thumb = r.width * 0.46;
+    const usable = Math.max(1, r.width - pad * 2 - thumb);
+    return Math.max(0, Math.min(1, (clientX - r.left - pad - thumb / 2) / usable));
+  }
+
+  function finish(commit: boolean) {
+    const d = dragRef.current;
+    dragRef.current = null;
+    setDragProgress(null);
+    if (!commit || !d) return;
+    const next = resolveModeSliderRelease(mode, d.progress, d.dragged);
+    if (next !== mode) {
+      try {
+        navigator.vibrate?.(18);
+      } catch {
+        // ignore
+      }
+      onCommit(next);
+    }
+  }
+
+  return (
+    <div
+      ref={trackRef}
+      className={dragProgress !== null ? "mode-slider is-dragging" : "mode-slider"}
+      data-testid="mode-slider"
+      data-mode={mode}
+      role="switch"
+      aria-checked={mode === "NAV"}
+      aria-label={labels.scm + " / " + labels.nav}
+      onPointerDown={(e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+        dragRef.current = { id: e.pointerId, startX: e.clientX, dragged: false, progress: rest };
+        setDragProgress(rest);
+      }}
+      onPointerMove={(e) => {
+        const d = dragRef.current;
+        if (!d || d.id !== e.pointerId) return;
+        if (Math.abs(e.clientX - d.startX) >= MODE_SLIDER_MIN_DRAG_PX) d.dragged = true;
+        if (!d.dragged) return;
+        d.progress = progressFromX(e.clientX);
+        setDragProgress(d.progress);
+      }}
+      onPointerUp={(e) => {
+        const d = dragRef.current;
+        if (!d || d.id !== e.pointerId) return;
+        finish(true);
+      }}
+      onPointerCancel={() => finish(false)}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <span className={mode === "SCM" ? "mode-slider-end is-active" : "mode-slider-end"}>
+        <b>{labels.scm}</b>
+        <small>{labels.scmSub}</small>
+      </span>
+      <span className={mode === "NAV" ? "mode-slider-end is-active" : "mode-slider-end"}>
+        <b>{labels.nav}</b>
+        <small>{labels.navSub}</small>
+      </span>
+      <span
+        className={mode === "NAV" ? "mode-slider-thumb is-nav" : "mode-slider-thumb"}
+        style={{ left: `calc(5px + ${progress} * (100% - 10px - 46%))` }}
+        aria-hidden="true"
+      >
+        <b>{progress >= 0.5 ? labels.nav : labels.scm}</b>
+        <small>{labels.hint}</small>
+      </span>
+    </div>
   );
 }
 

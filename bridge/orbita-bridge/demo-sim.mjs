@@ -14,6 +14,7 @@ export class Sc50DemoSimulator {
       health: 0.96,
       shields: [0.92, 0.98, 0.86, 0.90],
       masterMode: "VEHICLE_MASTER_MODE_SCM",
+      cruiseOn: false,
       quantumState: "QUANTUM_TRAVEL_STATE_IDLE",
       qtSpool: 0.0,
       speed: 184,
@@ -103,6 +104,18 @@ export class Sc50DemoSimulator {
       case "v_power_toggle_shields":
         s.power.shield_generators = !s.power.shield_generators;
         s.power.shield_emitters = s.power.shield_generators;
+        break;
+      case "v_ifcs_throttle_swap_mode":
+        s.cruiseOn = !s.cruiseOn;
+        break;
+      case "v_ifcs_throttle_set_sticky":
+        s.cruiseOn = true;
+        break;
+      case "v_ifcs_throttle_set_normal":
+        s.cruiseOn = false;
+        break;
+      case "v_set_quantum_mode":
+        s.operatorMode = "QUANTUM";
         break;
       case "v_master_mode_set_nav":
         s.masterMode = "VEHICLE_MASTER_MODE_NAVIGATION";
@@ -229,6 +242,9 @@ export class Sc50DemoSimulator {
             eta_seconds: s.quantumState === "QUANTUM_TRAVEL_STATE_TRAVELING" ? 18 : 0,
           },
           flight: {
+            settings: {
+              ifcs_cruise_mode: { enabled: true, active: Boolean(s.cruiseOn) },
+            },
             state: {
               is_landed: false,
               gear: s.gearDown ? "VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED" : "VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED",

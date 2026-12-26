@@ -141,9 +141,14 @@ export const DEMO_SHIPS: readonly DemoShipOption[] = [
 export type DeckGroup = "combat" | "ship" | "systems" | "luna";
 export const DECK_GROUPS: readonly DeckGroup[] = ["combat", "ship", "systems", "luna"] as const;
 
-/** Context key derived from telemetry: SCM -> combat, NAV or gear down -> ship. */
+/**
+ * Context key derived from telemetry.
+ * v1.2.5: the first deck tab is the mode panel (SCM combat buttons / NAV flight buttons under the
+ * SCM<->NAV drag toggle), so switching to NAV keeps the pilot on that tab. Gear down -> ship.
+ */
 export function deckContextKey(masterMode: "SCM" | "NAV", gearDown: boolean): "combat" | "ship" {
-  if (gearDown || masterMode === "NAV") return "ship";
+  void masterMode;
+  if (gearDown) return "ship";
   return "combat";
 }
 
