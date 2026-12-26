@@ -7,6 +7,7 @@ import { normalizeTelemetryFrame, SC50_ALLOWED_ACTION_IDS, SC50_HOLDABLE_ACTION_
 export class Sc50DemoSimulator {
   constructor() {
     this.seq = 0;
+    this.demoEndsAt = Date.now() + 25 * 60 * 1000;
     this.state = {
       shipName: "Anvil F7A Hornet Mk II",
       className: "ANVL_Hornet_F7A_Mk2",
@@ -20,6 +21,8 @@ export class Sc50DemoSimulator {
       remoteTurret: 0,
       quantumState: "QUANTUM_TRAVEL_STATE_IDLE",
       qtSpool: 0.0,
+      qtRemaining: 0,
+      missileWarn: false,
       speed: 184,
       hydroFuel: 0.84,
       qtFuel: 0.76,
@@ -209,10 +212,37 @@ export class Sc50DemoSimulator {
     return { status: "TRIGGER_GAME_ACTION_STATUS_OK", message: `demo:${actionName}${holdMs ? `(${holdMs}ms)` : ""}` };
   }
 
+  /** v1.2.10 demo only: periodic quantum trip (align -> travel -> idle) and short missile warnings. */
+  demoSequence(s) {
+    const cycle = this.seq % 600; // 60 s at 10 Hz
+    if (cycle === 200) {
+      s.quantumState = "QUANTUM_TRAVEL_STATE_ALIGNING";
+      s.qtSpool = 0.2;
+      s.qtCal = 0;
+    } else if (cycle > 200 && cycle < 260 && s.quantumState === "QUANTUM_TRAVEL_STATE_ALIGNING") {
+      s.qtSpool = Math.min(1, 0.2 + (cycle - 200) / 75);
+      s.qtCal = Math.min(1, (cycle - 200) / 60);
+    } else if (cycle === 260) {
+      s.quantumState = "QUANTUM_TRAVEL_STATE_TRAVELING";
+      s.qtSpool = 1;
+      s.qtCal = 1;
+      s.qtRemaining = 32.4e9;
+    } else if (cycle > 260 && cycle < 380 && s.quantumState === "QUANTUM_TRAVEL_STATE_TRAVELING") {
+      s.qtRemaining = Math.max(0, 32.4e9 * (1 - (cycle - 260) / 120));
+    } else if (cycle === 380) {
+      s.quantumState = "QUANTUM_TRAVEL_STATE_IDLE";
+      s.qtSpool = 0;
+      s.qtCal = 0;
+      s.qtRemaining = 0;
+    }
+    s.missileWarn = (cycle >= 60 && cycle < 100) || (cycle >= 450 && cycle < 490);
+  }
+
   nextFrame() {
     this.seq += 1;
     const s = this.state;
     const t = this.seq * 0.15;
+    this.demoSequence(s);
 
     // Gentle realistic shield recharge & speed drift
     if (s.power.powerplants && s.power.shield_generators) {
@@ -267,7 +297,13 @@ export class Sc50DemoSimulator {
           },
           tracked_contract: {
             revision: 1,
-            details: { title: "VHRT Group Bounty — Yela Belt" },
+            details: {
+              title: "VHRT Group Bounty — Yela Belt",
+              current_objective: { text: "Destroy hostile targets" },
+              objectives_completed: 1,
+              objectives_total: 3,
+              ends_at_unix_ms: this.demoEndsAt,
+            },
           },
           crime_stat: s.crimeStat,
           player_name: "OrbitaPilot",
@@ -297,10 +333,12 @@ export class Sc50DemoSimulator {
           quantum_travel: {
             state: s.quantumState,
             spool_ratio: s.qtSpool,
-            calibration_ratio: s.qtSpool,
+            calibration_ratio: typeof s.qtCal === "number" ? s.qtCal : s.qtSpool,
             destination: { id: "seraphim", display_name: "Seraphim Station" },
-            eta_seconds: s.quantumState === "QUANTUM_TRAVEL_STATE_TRAVELING" ? 18 : 0,
+            eta_seconds: s.quantumState === "QUANTUM_TRAVEL_STATE_TRAVELING" ? Math.max(0, Math.round(s.qtRemaining / 2.0e8)) : undefined,
+            remaining_distance_m: s.quantumState === "QUANTUM_TRAVEL_STATE_TRAVELING" ? Math.round(s.qtRemaining) : undefined,
           },
+          annunciators: s.missileWarn ? { misl: "ANNUNCIATOR_STATE_MAJOR_FLASHING" } : undefined,
           flight: {
             settings: {
               ifcs_cruise_mode: { enabled: true, active: Boolean(s.cruiseOn) },

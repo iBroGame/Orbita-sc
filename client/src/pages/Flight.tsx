@@ -52,6 +52,13 @@ import {
   showText,
   type LiveSeen,
 } from "@shared/liveView";
+import {
+  contractTimeLeftSec,
+  formatDistance,
+  formatEta,
+  pickCockpitAlert,
+  quantumProgressVisible,
+} from "@shared/flightAlerts";
 import { money } from "../format";
 import { ActionMapsImport, loadStoredBindings } from "../components/ActionMapsImport";
 import { HaulingChecklist } from "../components/HaulingChecklist";
@@ -196,6 +203,11 @@ export function FlightPage() {
   const [liveLanded, setLiveLanded] = useState<boolean | null>(null);
   const [atcSent, setAtcSent] = useState(false);
   const atcTimerRef = useRef<number | null>(null);
+  // v1.2.10: contract objectives, quantum progress, game clock (all from telemetry only).
+  const [contractX, setContractX] = useState<{ objective?: string; done?: number; total?: number; endsAtMs?: number }>({});
+  const [qtX, setQtX] = useState<{ state?: string; dest?: string; spool?: number; cal?: number; eta?: number; remainingM?: number }>({});
+  const [gameTimeMs, setGameTimeMs] = useState<number | null>(null);
+  const missileVibeRef = useRef<number | null>(null);
   // v1.2.9: which fields arrived from live SC 5.0 telemetry (live mode shows "—" until then).
   const [liveSeen, setLiveSeen] = useState<LiveSeen>({});
   // v1.2.9: observed countermeasure peak per ship (API has no capacity field).
@@ -331,6 +343,7 @@ export function FlightPage() {
     if (pkt.source === "sc50") setBridgeGameStatus("connected");
     else setBridgeGameStatus("demo");
     const livePacket = pkt.source === "sc50";
+    if (typeof pkt.gameTimeMs === "number" && pkt.gameTimeMs > 0) setGameTimeMs(pkt.gameTimeMs);
     const seenNow: Array<string | false> = [];
 
     if (pkt.vehicle) {
@@ -439,6 +452,14 @@ export function FlightPage() {
       }
 
       setLiveAnnunciators(v.annunciators ?? null);
+      setQtX({
+        state: v.quantumState,
+        dest: v.quantumDestination,
+        spool: v.quantumSpoolPct,
+        cal: v.quantumCalibrationPct,
+        eta: v.quantumEtaSec,
+        remainingM: v.quantumRemainingM,
+      });
       setLiveWeaponsSummary(v.weaponsSummary ?? null);
 
       if (v.annunciators) {
@@ -472,6 +493,16 @@ export function FlightPage() {
               : (a.contract ?? prev.contract),
       }));
       if (typeof a.operatorMode === "string") setLiveOperatorMode(a.operatorMode);
+      if (a.contractTracked === false) {
+        setContractX({});
+      } else {
+        setContractX((prev) => ({
+          objective: a.contractObjective ?? (a.contractTracked === true ? prev.objective : a.contractObjective),
+          done: a.contractObjectivesDone ?? prev.done,
+          total: a.contractObjectivesTotal ?? prev.total,
+          endsAtMs: a.contractEndsAtMs ?? prev.endsAtMs,
+        }));
+      }
       if (livePacket) {
         seenNow.push(
           typeof a.hp === "number" && "hp",
@@ -826,6 +857,43 @@ export function FlightPage() {
   const known = (key: string) => liveKnown(liveView, liveSeen, key);
   const cmDecoy = liveView ? cmDisplay(cmPeak.decoy, cmPeak.decoyPeak) : demoCmDisplay(ship.decoy, ship.decoyMax);
   const cmNoise = liveView ? cmDisplay(cmPeak.noise, cmPeak.noisePeak) : demoCmDisplay(ship.noise, ship.noiseMax);
+
+  // v1.2.10: one cockpit alert at a time (missile > low fuel > door open while moving).
+  const cockpitAlert = pickCockpitAlert({
+    missile: liveAnnunciators?.misl,
+    hydroFuelPct: known("hydroFuelPct") ? ship.hydroFuelPct : null,
+    qtFuelPct: known("qtFuelPct") ? ship.qtFuelPct : null,
+    doorsOpen: known("doorsOpen") ? ship.doorsOpen : null,
+    speedMs: known("speedMs") ? ship.speedMs : null,
+  });
+  const missileOn = cockpitAlert === "missile";
+  useEffect(() => {
+    if (!missileOn) {
+      if (missileVibeRef.current !== null) {
+        window.clearInterval(missileVibeRef.current);
+        missileVibeRef.current = null;
+        try { navigator.vibrate?.(0); } catch { /* ignore */ }
+      }
+      return;
+    }
+    const buzz = () => {
+      try { navigator.vibrate?.([220, 90, 220, 90, 420]); } catch { /* ignore */ }
+    };
+    buzz();
+    missileVibeRef.current = window.setInterval(buzz, 1800);
+    return () => {
+      if (missileVibeRef.current !== null) {
+        window.clearInterval(missileVibeRef.current);
+        missileVibeRef.current = null;
+      }
+    };
+  }, [missileOn]);
+  const qtVisible = quantumProgressVisible(qtX.state);
+  const contractLeft = contractTimeLeftSec(contractX.endsAtMs, gameTimeMs);
+  const hasObjectives =
+    Boolean(actor.contract) &&
+    known("contract") &&
+    (Boolean(contractX.objective) || typeof contractX.total === "number");
   const atcLanded: boolean | null = liveView
     ? liveLanded ?? (known("gearDown") && known("speedMs") ? ship.gearDown && Math.abs(ship.speedMs) < 1 : null)
     : ship.gearDown && Math.abs(ship.speedMs) < 1;
@@ -870,7 +938,12 @@ export function FlightPage() {
   const shieldAvg = Math.round((ship.shields.front + ship.shields.rear + ship.shields.left + ship.shields.right) / 4);
 
   return (
-    <section className="mfd-cockpit v12" data-testid="flight-page" data-brand={brand}>
+    <section className={"mfd-cockpit v12" + (cockpitAlert ? " alert-" + cockpitAlert : "")} data-testid="flight-page" data-brand={brand} data-alert={cockpitAlert ?? undefined}>
+      {cockpitAlert ? (
+        <div className={"ck-alert-banner is-" + cockpitAlert + " mono"} role="status" data-testid={"alert-" + cockpitAlert}>
+          {cockpitAlert === "missile" ? L.alertMissile : cockpitAlert === "fuel" ? L.alertFuel : L.alertDoor}
+        </div>
+      ) : null}
       {/* ===== Compact cockpit header (max 2 slim rows) ===== */}
       <header className="ck-head" data-testid="cockpit-header">
         <div className="ck-head-row">
@@ -1013,6 +1086,20 @@ export function FlightPage() {
         <section className="mfd-bezel zone-a" data-testid="zone-instruments" aria-label={L.mfdTitle}>
           <div className="mfd-bezel-screws" aria-hidden="true"><i /><i /><i /><i /></div>
           <div className="mfd-glass" data-testid={"mfd-screen-" + mfdScreen}>
+            {qtVisible ? (
+              <div className="mfd-qt-overlay mono" data-testid="quantum-progress">
+                <div className="mfd-qt-head">
+                  <span className="mfd-lbl">{L.qtBlock}</span>
+                  <b>{qtX.dest || LIVE_DASH}</b>
+                </div>
+                <div className="mfd-qt-nums">
+                  {typeof qtX.remainingM === "number" ? <span>{L.qtLeft} <b>{formatDistance(qtX.remainingM)}</b></span> : null}
+                  {typeof qtX.eta === "number" && qtX.state === "TRAVELING" ? <span>ETA <b>{formatEta(qtX.eta)}</b></span> : null}
+                </div>
+                <div className="mfd-qt-bar"><span>{L.qtSpool}</span><i><i style={{ width: (qtX.spool ?? 0) + "%" }} /></i><b>{typeof qtX.spool === "number" ? qtX.spool + "%" : LIVE_DASH}</b></div>
+                <div className="mfd-qt-bar"><span>{L.qtCal}</span><i><i style={{ width: (qtX.cal ?? 0) + "%" }} /></i><b>{typeof qtX.cal === "number" ? qtX.cal + "%" : LIVE_DASH}</b></div>
+              </div>
+            ) : null}
             <div className="mfd-glass-title mono">
               <span>{L.screens[mfdScreen]}</span>
               <small>{L.screensSub[mfdScreen]}</small>
@@ -1108,7 +1195,20 @@ export function FlightPage() {
                 </div>
                 <div className="mfd-loc mono">
                   <div><span className="mfd-lbl">{L.location}</span><b>{showText(liveView, liveSeen, "location", actor.location)}</b></div>
-                  <div><span className="mfd-lbl">{L.contract}</span><b data-testid="mfd-contract">{known("contract") ? (actor.contract || L.noContract) : LIVE_DASH}</b></div>
+                  <div><span className="mfd-lbl">{L.contract}</span><b data-testid="mfd-contract">{known("contract") ? (actor.contract || L.noContract) : LIVE_DASH}</b>
+                    {hasObjectives ? (
+                      <span className="mfd-obj" data-testid="contract-objectives">
+                        {contractX.objective ? <span className="mfd-obj-text">{contractX.objective}</span> : null}
+                        {typeof contractX.total === "number" ? (
+                          <span className="mfd-obj-count">{L.objectives} {contractX.done ?? 0}/{contractX.total}</span>
+                        ) : null}
+                        {typeof contractX.total === "number" && contractX.total > 0 ? (
+                          <i className="mfd-obj-bar" aria-hidden="true"><i style={{ width: Math.round(((contractX.done ?? 0) / contractX.total) * 100) + "%" }} /></i>
+                        ) : null}
+                        {contractLeft !== null ? <span className="mfd-obj-time">{formatEta(contractLeft)}</span> : null}
+                      </span>
+                    ) : null}
+                  </div>
                 </div>
                 <div className="mfd-debug-line mono" data-testid="flight-debug">
                   <span>{t.flight.clientFps} <b>{showNum(liveView, liveSeen, "clientFps", dbg.clientFps)}</b></span>
@@ -1411,6 +1511,14 @@ const V12 = {
     atcTakeoff: "ВЗЛЁТ",
     atcLanding: "ПОСАДКА",
     atcSent: "ЗАПРОС",
+    alertMissile: "РАКЕТА!",
+    alertFuel: "МАЛО ТОПЛИВА",
+    alertDoor: "ДВЕРЬ ОТКРЫТА",
+    objectives: "Цели",
+    qtBlock: "КВАНТ",
+    qtLeft: "ОСТАЛОСЬ",
+    qtSpool: "РАСКРУТКА",
+    qtCal: "КАЛИБРОВКА",
     vtol: "VTOL",
     quantum: "Квант",
     ping: "Пинг",
@@ -1494,6 +1602,14 @@ const V12 = {
     atcTakeoff: "TAKEOFF",
     atcLanding: "LANDING",
     atcSent: "REQUEST",
+    alertMissile: "MISSILE INBOUND",
+    alertFuel: "LOW FUEL",
+    alertDoor: "DOOR OPEN",
+    objectives: "Objectives",
+    qtBlock: "QUANTUM",
+    qtLeft: "LEFT",
+    qtSpool: "SPOOL",
+    qtCal: "CALIBRATION",
     vtol: "VTOL",
     quantum: "Quantum",
     ping: "Ping",

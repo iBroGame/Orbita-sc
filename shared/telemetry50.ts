@@ -234,6 +234,8 @@ export interface NormalizedTelemetryPacket {
     quantumCalibrationPct?: number;
     quantumDestination?: string;
     quantumEtaSec?: number;
+    /** v1.2.10: quantum_travel.remaining_distance_m, only while travelling. */
+    quantumRemainingM?: number;
     speedMs?: number;
     altitudeM?: number;
     radarAltitudeM?: number;
@@ -285,6 +287,11 @@ export interface NormalizedTelemetryPacket {
     contract?: string;
     /** v1.2.8: false when the player tracks no contract (or the tracked one is finished). */
     contractTracked?: boolean;
+    /** v1.2.10: tracked contract objective progress (bridge tracker). */
+    contractObjective?: string;
+    contractObjectivesDone?: number;
+    contractObjectivesTotal?: number;
+    contractEndsAtMs?: number;
   };
   debug?: {
     clientFps?: number;
@@ -448,6 +455,10 @@ export function normalizeTelemetryFrame(
       quantumCalibrationPct: qt ? pct01(qt.calibration_ratio) : undefined,
       quantumDestination: qt?.destination?.display_name || qt?.destination?.id || undefined,
       quantumEtaSec: typeof qt?.eta_seconds === "number" ? Math.round(qt.eta_seconds) : undefined,
+      quantumRemainingM:
+        typeof qt?.remaining_distance_m === "number" && Number.isFinite(qt.remaining_distance_m)
+          ? Math.max(0, qt.remaining_distance_m)
+          : undefined,
       speedMs: typeof inst.speed === "number" && Number.isFinite(inst.speed) ? Math.round(inst.speed) : undefined,
       altitudeM: typeof inst.altitude === "number" && Number.isFinite(inst.altitude) ? Math.round(inst.altitude) : undefined,
       radarAltitudeM: typeof inst.radar_altitude === "number" && Number.isFinite(inst.radar_altitude) ? Math.round(inst.radar_altitude) : undefined,
@@ -528,6 +539,7 @@ export function normalizeTelemetryFrame(
       operatorMode: st.operator_mode ? String(st.operator_mode).replace(/^ACTOR_OPERATOR_MODE_/, "") : undefined,
       locomotion: st.locomotion ? String(st.locomotion).replace(/^ACTOR_LOCOMOTION_STATE_/, "") : undefined,
       contract: st.tracked_contract?.details?.title ? String(st.tracked_contract.details.title) : undefined,
+      ...sharedContractObjectives(st.tracked_contract),
     };
   }
 
@@ -572,4 +584,27 @@ export function buildBridgeWsUrl(rawHost: string, token?: string): string {
   } catch {
     return s;
   }
+}
+
+// v1.2.10: objective progress from ActorContract.details (stateless; the bridge keeps details across revisions).
+function sharedContractObjectives(tc: unknown): {
+  contractObjective?: string;
+  contractObjectivesDone?: number;
+  contractObjectivesTotal?: number;
+  contractEndsAtMs?: number;
+} {
+  const d = (tc as { details?: Record<string, unknown> } | undefined)?.details;
+  if (!d || typeof d !== "object") return {};
+  const out: ReturnType<typeof sharedContractObjectives> = {};
+  const co = d.current_objective as { text?: unknown } | undefined;
+  if (co && typeof co.text === "string" && co.text.trim()) out.contractObjective = co.text.trim();
+  const total = Number(d.objectives_total);
+  const done = Number(d.objectives_completed);
+  if (Number.isFinite(total) && total > 0) {
+    out.contractObjectivesTotal = Math.round(total);
+    out.contractObjectivesDone = Number.isFinite(done) ? Math.max(0, Math.min(Math.round(total), Math.round(done))) : 0;
+  }
+  const ends = d.ends_at_unix_ms === undefined || d.ends_at_unix_ms === null ? NaN : Number(d.ends_at_unix_ms);
+  if (Number.isFinite(ends) && ends > 0) out.contractEndsAtMs = ends;
+  return out;
 }

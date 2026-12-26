@@ -33,8 +33,8 @@ describe("v1.2.8 tracked contract", () => {
   const frame = (state: any) => ({ actor: { state } });
   it("keeps details across revisions that omit them and clears when untracked", () => {
     const tr = norm.createContractTracker();
-    expect(tr.update({ tracked_contract: { revision: 1, details: { title: "Retrieve Additional Smuggler Intel", objectives_total: 2, objectives_completed: 0, current_objective: { text: "Go" } } } })).toEqual({ tracked: true, title: "Retrieve Additional Smuggler Intel" });
-    expect(tr.update({ tracked_contract: { revision: 1 } })).toEqual({ tracked: true, title: "Retrieve Additional Smuggler Intel" });
+    expect(tr.update({ tracked_contract: { revision: 1, details: { title: "Retrieve Additional Smuggler Intel", objectives_total: 2, objectives_completed: 0, current_objective: { text: "Go" } } } })).toMatchObject({ tracked: true, title: "Retrieve Additional Smuggler Intel" });
+    expect(tr.update({ tracked_contract: { revision: 1 } })).toMatchObject({ tracked: true, title: "Retrieve Additional Smuggler Intel" });
     expect(tr.update({})).toEqual({ tracked: false, title: "" });
   });
   it("hides a finished contract that the game keeps sending", () => {

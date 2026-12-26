@@ -14,7 +14,7 @@ import { Sc50GrpcClient } from "./grpc-client.mjs";
 import { Sc50DemoSimulator } from "./demo-sim.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const BRIDGE_VERSION = "1.2.9";
+export const BRIDGE_VERSION = "1.2.10";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",

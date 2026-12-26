@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-export const BRIDGE_VERSION = "1.2.9";
+export const BRIDGE_VERSION = "1.2.10";
 const MANIFEST_URL = process.env.ORBITA_UPDATE_MANIFEST || "https://office.aibrogame.com/orbita-bridge.json";
 const ALLOWED_HOSTS = new Set(["office.aibrogame.com"]);
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;

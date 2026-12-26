@@ -316,6 +316,10 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
       quantumCalibrationPct: qt ? pct01(qt.calibration_ratio) : undefined,
       quantumDestination: qt?.destination?.display_name || qt?.destination?.id || undefined,
       quantumEtaSec: typeof qt?.eta_seconds === "number" ? Math.round(qt.eta_seconds) : undefined,
+      // v1.2.10: distance left to the planned arrival (only set while travelling).
+      quantumRemainingM: typeof qt?.remaining_distance_m === "number" && Number.isFinite(qt.remaining_distance_m)
+        ? Math.max(0, qt.remaining_distance_m)
+        : undefined,
       speedMs: typeof inst.speed === "number" && Number.isFinite(inst.speed) ? Math.round(inst.speed) : undefined,
       altitudeM: typeof inst.altitude === "number" && Number.isFinite(inst.altitude) ? Math.round(inst.altitude) : undefined,
       radarAltitudeM: typeof inst.radar_altitude === "number" && Number.isFinite(inst.radar_altitude) ? Math.round(inst.radar_altitude) : undefined,
@@ -407,6 +411,10 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
       locomotion: st.locomotion ? String(st.locomotion).replace(/^ACTOR_LOCOMOTION_STATE_/, "") : undefined,
       contract: contractInfo.title,
       contractTracked: contractInfo.tracked,
+      contractObjective: contractInfo.objective,
+      contractObjectivesDone: contractInfo.objectivesDone,
+      contractObjectivesTotal: contractInfo.objectivesTotal,
+      contractEndsAtMs: contractInfo.endsAtMs,
     };
   }
 
@@ -472,6 +480,22 @@ export function chooseDirectionalAction(actionName, vehicle, liveActions) {
 // ActorContract.details is sent only once per revision ("keep the last details
 // received"), and tracked_contract is only set while the player tracks one.
 // ---------------------------------------------------------------------------
+// v1.2.10: objective progress of the tracked contract (ContractDetails).
+function objectiveFields(d) {
+  const out = {};
+  const text = d.current_objective && typeof d.current_objective === "object" ? d.current_objective.text : undefined;
+  if (typeof text === "string" && text.trim()) out.objective = text.trim();
+  const total = Number(d.objectives_total);
+  const done = Number(d.objectives_completed);
+  if (Number.isFinite(total) && total > 0) {
+    out.objectivesTotal = Math.round(total);
+    out.objectivesDone = Number.isFinite(done) ? Math.max(0, Math.min(Math.round(total), Math.round(done))) : 0;
+  }
+  const ends = d.ends_at_unix_ms === undefined || d.ends_at_unix_ms === null ? NaN : Number(d.ends_at_unix_ms);
+  if (Number.isFinite(ends) && ends > 0) out.endsAtMs = ends;
+  return out;
+}
+
 export function createContractTracker() {
   let revision = null;
   let details = null;
@@ -495,6 +519,7 @@ export function createContractTracker() {
       }
       const d = details;
       if (!d) return { tracked: true, title: "" };
+      const extra = objectiveFields(d);
       const total = Number(d.objectives_total ?? 0);
       const done = Number(d.objectives_completed ?? 0);
       const hasCurrent = Boolean(d.current_objective && (d.current_objective.text || d.current_objective.text === ""));
@@ -502,7 +527,7 @@ export function createContractTracker() {
       const finished = total > 0 && done >= total && !d.current_objective;
       void hasCurrent;
       if (finished) return { tracked: false, title: "" };
-      return { tracked: true, title: d.title ? String(d.title) : "" };
+      return { tracked: true, title: d.title ? String(d.title) : "", ...extra };
     },
   };
 }
