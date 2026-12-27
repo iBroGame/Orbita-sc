@@ -876,3 +876,9 @@
 .mfd-qt-bar { display: grid; grid-template-columns: 92px 1fr 40px; align-items: center; gap: 8px; font-size: 11px; }
 .mfd-qt-bar > i { display: block; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.12); overflow: hidden; }
 .mfd-qt-bar > i > i { display: block; height: 100%; background: #b48cff; }
+
+/* ===== v1.2.12: Systems tab — power distribution (power triangle) ===== */
+.deck-pdist { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px dashed rgba(94, 200, 255, 0.3); }
+.deck-pdist-lbl { font-size: 9.5px; letter-spacing: 0.14em; color: #8fd3ff; }
+.deck-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.deck-pdist .deck-tile { min-height: 64px; }

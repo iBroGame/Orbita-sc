@@ -16,6 +16,9 @@ import {
   type MfdActionId,
   type MfdShipState,
   POWER_RAILS,
+  POWER_DISTRIBUTION_ACTIONS,
+  applyPowerDistribution,
+  type PowerDistributionTarget,
   powerCommand,
   applyMasterMode,
   masterModePower,
@@ -647,6 +650,13 @@ export function FlightPage() {
   function sendPower(cmd: string) {
     if (sendBridgeAction(cmd)) return;
     pushLog(`TX [DEMO] ${cmd}`);
+  }
+  /** v1.2.12: power triangle. Sent as-is through the bridge (TriggerGameAction); the bridge/game answer is logged. */
+  function sendPowerDistribution(target: PowerDistributionTarget) {
+    const action = POWER_DISTRIBUTION_ACTIONS[target];
+    if (sendBridgeAction(action)) return;
+    pushLog(`TX [DEMO] ${action}`);
+    setPower((p) => applyPowerDistribution(p, target));
   }
   function railToggle(rail: PowerRail) {
     setPower((p) => toggleRail(p, rail));
@@ -1349,8 +1359,16 @@ export function FlightPage() {
                   <DeckTile label={L.sysRadar} icon="radar" state={railStatus("radar").label} on={railStatus("radar").on} testId="rail-toggle-radar" onClick={() => railToggle("radar")} />
                   <DeckTile label={L.sysQuantum} icon="quantum" state={railStatus("quantum").label} on={railStatus("quantum").on} testId="rail-toggle-quantum" onClick={() => railToggle("quantum")} />
                   <DeckTile label={L.power} icon="power" state={showBool(liveView, liveSeen, "powerOn", ship.powerOn, t.flight.on, t.flight.off)} on={ship.powerOn && known("powerOn")} warn={!ship.powerOn && known("powerOn")} testId="act-power" onClick={() => trigger("v_power_toggle")} />
-                  <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-systems" onClick={toggleCruise} />
-                  <DeckTile label={L.quantumJump} icon="quantum" state={known("quantum") ? qtText : LIVE_DASH} on={ship.quantum !== "READY" && known("quantum")} testId="act-quantum-jump-systems" onClick={quantumJump} />
+                </div>
+                {/* v1.2.12: power triangle — one tap = one step of power toward that system (SC default F5/F6/F7), reset = F8. */}
+                <div className="deck-pdist" data-testid="power-distribution">
+                  <span className="deck-pdist-lbl mono">{L.pdistTitle}</span>
+                  <div className="deck-grid cols-4">
+                    <DeckTile label={L.pdistWeapons} icon="weapons" state="+" testId="pdist-weapons" onClick={() => sendPowerDistribution("weapons")} />
+                    <DeckTile label={L.pdistEngines} icon="engines" state="+" testId="pdist-engines" onClick={() => sendPowerDistribution("engines")} />
+                    <DeckTile label={L.pdistShields} icon="shieldBal" state="+" testId="pdist-shields" onClick={() => sendPowerDistribution("shields")} />
+                    <DeckTile label={L.pdistReset} icon="power" state="=" testId="pdist-reset" onClick={() => sendPowerDistribution("reset")} />
+                  </div>
                 </div>
                 <div className="deck-hazard" data-testid="hazard-zone">
                   <span className="deck-hazard-lbl mono">{t.hazard.title}</span>
@@ -1531,6 +1549,11 @@ const V12 = {
     sysRadar: "Радар",
     sysQuantum: "Квант. привод",
     sysLife: "СЖО",
+    pdistTitle: "РАСПРЕДЕЛЕНИЕ ЭНЕРГИИ",
+    pdistWeapons: "На оружие",
+    pdistEngines: "На двигатели",
+    pdistShields: "На щиты",
+    pdistReset: "Поровну",
     sysReactor: "Реактор",
     localOnly: "ЛОКАЛЬНО",
     weaponsPower: "ОРУЖИЕ ПОД ПИТАНИЕМ",
@@ -1622,6 +1645,11 @@ const V12 = {
     sysRadar: "Radar",
     sysQuantum: "Quantum drive",
     sysLife: "Life support",
+    pdistTitle: "POWER DISTRIBUTION",
+    pdistWeapons: "To weapons",
+    pdistEngines: "To engines",
+    pdistShields: "To shields",
+    pdistReset: "Balanced",
     sysReactor: "Reactor",
     localOnly: "LOCAL",
     weaponsPower: "WEAPONS POWERED",
