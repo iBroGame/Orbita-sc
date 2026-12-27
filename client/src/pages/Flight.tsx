@@ -16,9 +16,8 @@ import {
   type MfdActionId,
   type MfdShipState,
   POWER_RAILS,
-  POWER_DISTRIBUTION_ACTIONS,
-  applyPowerDistribution,
-  type PowerDistributionTarget,
+  keyResultText,
+  type KeyCommand,
   powerCommand,
   applyMasterMode,
   masterModePower,
@@ -583,6 +582,11 @@ export function FlightPage() {
             if (typeof msg.updateNotice === "string" && msg.updateNotice) pushAlert("ok", msg.updateNotice);
             return;
           }
+          if (msg.type === "keyResult") {
+            pushLog(`RX [KEY] ${msg.command}: ${msg.status}${msg.key ? ` (${msg.key})` : ""}`);
+            if (!msg.ok) pushAlert("warn", keyResultText(String(msg.command || ""), String(msg.status || ""), appLang));
+            return;
+          }
           if (msg.type === "actionResult") {
             pushLog(`RX [SC5.0] ${msg.action}: ${msg.status}${msg.message ? ` (${msg.message})` : ""}`);
             if (!msg.ok && msg.status && msg.status !== "OK") {
@@ -651,12 +655,14 @@ export function FlightPage() {
     if (sendBridgeAction(cmd)) return;
     pushLog(`TX [DEMO] ${cmd}`);
   }
-  /** v1.2.12: power triangle. Sent as-is through the bridge (TriggerGameAction); the bridge/game answer is logged. */
-  function sendPowerDistribution(target: PowerDistributionTarget) {
-    const action = POWER_DISTRIBUTION_ACTIONS[target];
-    if (sendBridgeAction(action)) return;
-    pushLog(`TX [DEMO] ${action}`);
-    setPower((p) => applyPowerDistribution(p, target));
+  /** v1.2.13: one key press per tap via the bridge tray (stream-deck style). */
+  function sendKey(command: KeyCommand) {
+    if (mode === "bridge" && wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "PressKey", command }));
+      pushLog(`TX [KEY] ${command}`);
+      return;
+    }
+    pushLog(`TX [DEMO] KEY ${command}`);
   }
   function railToggle(rail: PowerRail) {
     setPower((p) => toggleRail(p, rail));
@@ -848,6 +854,11 @@ export function FlightPage() {
   }
 
   function launchCountermeasure(kind: "decoy" | "noise") {
+    // v1.2.13: live launch = one key press (default H / J) through the bridge tray.
+    if (mode === "bridge" && wsRef.current?.readyState === WebSocket.OPEN) {
+      sendKey(kind === "decoy" ? "cm_decoy" : "cm_noise");
+      return;
+    }
     if (mode !== "demo") {
       // Live bridge (connected or not): never change counters locally; the game owns them.
       if (isLiveShip) pushLog("CM " + kind.toUpperCase() + ": launch not exposed by SC 5.0 API v1");
@@ -1185,6 +1196,8 @@ export function FlightPage() {
                   </div>
                 ) : null}
                 {isLiveSc50 ? <div className="mfd-api-note mono" data-testid="sc50-api-note">{L.apiNote}</div> : null}
+                {/* v1.2.13: repair all components — one key press of the player's "Mfd Quick Action Repair All" binding. */}
+                <button type="button" className="mfd-chip-btn mfd-repair-btn" data-testid="pkey-repair" onClick={() => sendKey("repair_all")}>{L.repairAll}</button>
               </div>
             ) : null}
 
@@ -1360,14 +1373,17 @@ export function FlightPage() {
                   <DeckTile label={L.sysQuantum} icon="quantum" state={railStatus("quantum").label} on={railStatus("quantum").on} testId="rail-toggle-quantum" onClick={() => railToggle("quantum")} />
                   <DeckTile label={L.power} icon="power" state={showBool(liveView, liveSeen, "powerOn", ship.powerOn, t.flight.on, t.flight.off)} on={ship.powerOn && known("powerOn")} warn={!ship.powerOn && known("powerOn")} testId="act-power" onClick={() => trigger("v_power_toggle")} />
                 </div>
-                {/* v1.2.12: power triangle — one tap = one step of power toward that system (SC default F5/F6/F7), reset = F8. */}
+                {/* v1.2.13: power distribution by single key press (defaults F5/F6/F7 +1, Alt+F5..F7 -1, F8 reset). */}
                 <div className="deck-pdist" data-testid="power-distribution">
                   <span className="deck-pdist-lbl mono">{L.pdistTitle}</span>
                   <div className="deck-grid cols-4">
-                    <DeckTile label={L.pdistWeapons} icon="weapons" state="+" testId="pdist-weapons" onClick={() => sendPowerDistribution("weapons")} />
-                    <DeckTile label={L.pdistEngines} icon="engines" state="+" testId="pdist-engines" onClick={() => sendPowerDistribution("engines")} />
-                    <DeckTile label={L.pdistShields} icon="shieldBal" state="+" testId="pdist-shields" onClick={() => sendPowerDistribution("shields")} />
-                    <DeckTile label={L.pdistReset} icon="power" state="=" testId="pdist-reset" onClick={() => sendPowerDistribution("reset")} />
+                    <DeckTile label={L.pdistWeapons} icon="weapons" state="+" testId="pkey-weapons" onClick={() => sendKey("power_weapons")} />
+                    <DeckTile label={L.pdistEngines} icon="engines" state="+" testId="pkey-engines" onClick={() => sendKey("power_engines")} />
+                    <DeckTile label={L.pdistShields} icon="shieldBal" state="+" testId="pkey-shields" onClick={() => sendKey("power_shields")} />
+                    <DeckTile label={L.pdistReset} icon="power" state="=" testId="pkey-reset" onClick={() => sendKey("power_reset")} />
+                    <DeckTile label={L.pdistWeapons} icon="weapons" state="−" testId="pkey-weapons-dec" onClick={() => sendKey("power_weapons_dec")} />
+                    <DeckTile label={L.pdistEngines} icon="engines" state="−" testId="pkey-engines-dec" onClick={() => sendKey("power_engines_dec")} />
+                    <DeckTile label={L.pdistShields} icon="shieldBal" state="−" testId="pkey-shields-dec" onClick={() => sendKey("power_shields_dec")} />
                   </div>
                 </div>
                 <div className="deck-hazard" data-testid="hazard-zone">
@@ -1554,6 +1570,7 @@ const V12 = {
     pdistEngines: "На двигатели",
     pdistShields: "На щиты",
     pdistReset: "Поровну",
+    repairAll: "Ремонт",
     sysReactor: "Реактор",
     localOnly: "ЛОКАЛЬНО",
     weaponsPower: "ОРУЖИЕ ПОД ПИТАНИЕМ",
@@ -1650,6 +1667,7 @@ const V12 = {
     pdistEngines: "To engines",
     pdistShields: "To shields",
     pdistReset: "Balanced",
+    repairAll: "Repair",
     sysReactor: "Reactor",
     localOnly: "LOCAL",
     weaponsPower: "WEAPONS POWERED",

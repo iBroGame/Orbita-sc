@@ -153,6 +153,9 @@ func (a *app) runTray() {
 
 	go a.pollLoop()
 
+	// v1.2.13: loopback endpoint for single key presses (stream-deck style), called by the Node bridge.
+	a.startKeysEndpoint(a.opts.Port)
+
 	if !a.opts.Autostart {
 		a.showQR()
 	}

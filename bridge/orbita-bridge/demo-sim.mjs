@@ -175,6 +175,12 @@ export class Sc50DemoSimulator {
       case "v_ifcs_throttle_set_normal":
         s.cruiseOn = false;
         break;
+      case "v_set_mining_mode":
+        s.operatorScanMining = "ACTOR_OPERATOR_MODE_MINING";
+        break;
+      case "v_set_scan_mode":
+        s.operatorScanMining = "ACTOR_OPERATOR_MODE_SCANNING";
+        break;
       case "v_set_quantum_mode":
         s.operatorMode = "QUANTUM";
         break;
@@ -284,6 +290,8 @@ export class Sc50DemoSimulator {
           uec_balance: s.uec,
           operator_mode: s.remoteTurret
             ? "ACTOR_OPERATOR_MODE_TURRET"
+            : s.operatorScanMining
+              ? s.operatorScanMining
             : s.masterMode === "VEHICLE_MASTER_MODE_NAVIGATION"
               ? "ACTOR_OPERATOR_MODE_QUANTUM_NAVIGATION"
               : "ACTOR_OPERATOR_MODE_FLIGHT",

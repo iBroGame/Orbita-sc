@@ -20,7 +20,10 @@ const LS_DEMO_SHIP = "orbita_demo_ship";
 const TXT = {
   ru: {
     title: "Пульт майнинга",
-    mode: "Режим майнинга",
+    mode: "Скан ⇄ Майнинг",
+    stateMining: "МАЙНИНГ",
+    stateScan: "СКАН",
+    stateToMining: "→ МАЙНИНГ",
     mod1: "Модуль 1",
     mod2: "Модуль 2",
     mod3: "Модуль 3",
@@ -37,7 +40,10 @@ const TXT = {
   },
   en: {
     title: "Mining control deck",
-    mode: "Mining mode",
+    mode: "Scan ⇄ Mining",
+    stateMining: "MINING",
+    stateScan: "SCAN",
+    stateToMining: "→ MINING",
     mod1: "Module 1",
     mod2: "Module 2",
     mod3: "Module 3",
@@ -93,7 +99,9 @@ export function MiningControlDeck() {
   const L = TXT[lang === "ru" ? "ru" : "en"];
   const { brand, ship } = useMiningBrand();
   const [link, setLink] = useState<LinkState>("demo");
+  // v1.2.13: scan <-> mining toggle (like takeoff / landing). Live state comes from telemetry operatorMode.
   const [miningOn, setMiningOn] = useState(false);
+  const [liveOperatorMode, setLiveOperatorMode] = useState<string | null>(null);
   const [mods, setMods] = useState<[boolean, boolean, boolean]>([false, false, false]);
   const [perm, setPerm] = useState(false);
   const [log, setLog] = useState("");
@@ -121,6 +129,8 @@ export function MiningControlDeck() {
         try {
           const msg = JSON.parse(String(ev.data)) as { type?: string; action?: string; status?: string; ok?: boolean };
           if (msg.type === "actionResult") setLog((msg.action || "") + " · " + (msg.status || (msg.ok ? "OK" : "ERR")));
+          const actor = (msg as { actor?: { operatorMode?: unknown } }).actor;
+          if (actor && typeof actor.operatorMode === "string") setLiveOperatorMode(actor.operatorMode);
         } catch {
           /* ignore */
         }
@@ -139,6 +149,19 @@ export function MiningControlDeck() {
       wsRef.current = null;
     };
   }, []);
+
+  // Telemetry decides only when it reports SCANNING / MINING; in any other operator mode
+  // (e.g. FLIGHT) the last tap decides, otherwise the button would always send mining.
+  const telemetryKnowsMode = liveOperatorMode === "MINING" || liveOperatorMode === "SCANNING";
+  const miningActive = telemetryKnowsMode ? liveOperatorMode === "MINING" : miningOn;
+
+  /** In mining -> back to scan (v_set_scan_mode); otherwise -> mining (v_set_mining_mode). */
+  function toggleMiningScan() {
+    const next = miningActive ? "v_set_scan_mode" : "v_set_mining_mode";
+    setMiningOn(!miningActive);
+    if (telemetryKnowsMode) setLiveOperatorMode(miningActive ? "SCANNING" : "MINING");
+    send(next);
+  }
 
   function send(action: string) {
     const ws = wsRef.current;
@@ -165,11 +188,11 @@ export function MiningControlDeck() {
         <span className={"mine-deck-link mono " + linkCls} data-testid="mining-deck-link"><i /> {linkText}</span>
       </div>
       <div className="deck-grid">
-        <button type="button" className={miningOn ? "deck-tile is-on" : "deck-tile"} aria-pressed={miningOn} data-testid="mine-act-mode" onClick={() => { setMiningOn((v) => !v); send("v_set_mining_mode"); }}>
+        <button type="button" className={miningActive ? "deck-tile is-on" : "deck-tile"} aria-pressed={miningActive} data-testid="mine-act-mode" data-mode={miningActive ? "mining" : "scan"} onClick={toggleMiningScan}>
           <i className="deck-led" aria-hidden="true" />
           <Icon name="mode" />
           <span className="deck-label">{L.mode}</span>
-          <span className="deck-state mono">v_set_mining_mode</span>
+          <span className="deck-state mono">{miningActive ? L.stateMining : L.stateScan}</span>
         </button>
         {([1, 2, 3] as const).map((n) => (
           <button key={n} type="button" className={mods[n - 1] ? "deck-tile is-on" : "deck-tile"} aria-pressed={mods[n - 1]} data-testid={"mine-act-module-" + n} onClick={() => { setMods((m) => { const next = [...m] as [boolean, boolean, boolean]; next[n - 1] = !next[n - 1]; return next; }); send("v_mining_use_consumable" + n); }}>

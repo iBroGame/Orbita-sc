@@ -372,40 +372,36 @@ export function masterModeCommand(mode: MasterMode): "MASTER_MODE_NAV" | "MASTER
   return mode === "NAV" ? "MASTER_MODE_NAV" : "MASTER_MODE_SCM";
 }
 
-// ===== v1.2.12: SC power triangle (power distribution) =====
-// Game commands (present in StarCitizen.exe command table, SC 5.0): tap = one step toward that system, hold = max.
-// Default keys per current community lists: weapons F5, thrusters/engines F6, shields F7, reset F8.
-export type PowerDistributionTarget = "weapons" | "engines" | "shields" | "reset";
-export const POWER_DISTRIBUTION_ACTIONS: Readonly<Record<PowerDistributionTarget, string>> = {
-  weapons: "v_power_focus_weapons",
-  engines: "v_power_focus_thrusters",
-  shields: "v_power_focus_shields",
-  reset: "v_power_reset_focus",
-};
 
-/** Demo-only local preview of the power triangle: move one pip toward the chosen rail (or rebalance weapons/engines/shields). */
-export function applyPowerDistribution(p: PowerState, target: PowerDistributionTarget): PowerState {
-  const trio: PowerRail[] = ["weapons", "engines", "shields"];
-  if (target === "reset") {
-    const total = trio.reduce((s, r) => s + (p.rails[r].on ? p.rails[r].pips : 0), 0);
-    const base = Math.floor(total / 3);
-    let rest = total - base * 3;
-    const rails = { ...p.rails };
-    for (const r of trio) {
-      const extra = rest > 0 ? 1 : 0;
-      rest -= extra;
-      rails[r] = { ...rails[r], pips: Math.min(rails[r].max, base + extra) };
-    }
-    return { ...p, rails };
+// ===== v1.2.13: single key presses via the bridge tray (stream-deck style) =====
+export type KeyCommand =
+  | "power_weapons"
+  | "power_engines"
+  | "power_shields"
+  | "power_reset"
+  | "power_weapons_dec"
+  | "power_engines_dec"
+  | "power_shields_dec"
+  | "cm_decoy"
+  | "cm_noise"
+  | "repair_all";
+
+export function keyResultText(command: string, status: string, lang: string): string {
+  const ru = lang === "ru";
+  switch (status) {
+    case "GAME_NOT_FOCUSED":
+      return ru ? "Клавиша не отправлена: окно Star Citizen не в фокусе" : "Key not sent: Star Citizen window is not focused";
+    case "NOT_BOUND":
+      return command === "repair_all"
+        ? (ru ? "Ремонт: назначь клавишу на «Mfd Quick Action Repair All» в настройках управления SC" : "Repair: assign a key to \"Mfd Quick Action Repair All\" in SC keybindings")
+        : (ru ? "Для этой команды в SC не назначена клавиша" : "No key assigned to this command in SC");
+    case "NOT_KEYBOARD":
+      return ru ? "Команда назначена не на клавиатуру — мост не может её нажать" : "Command is bound to a non-keyboard input";
+    case "KEYS_UNAVAILABLE":
+      return ru ? "Мост не может нажимать клавиши (нужен orbita-bridge.exe 1.2.13)" : "Bridge cannot press keys (orbita-bridge.exe 1.2.13 required)";
+    case "RATE_LIMITED":
+      return ru ? "Слишком часто — подожди немного" : "Too fast, wait a moment";
+    default:
+      return `${command}: ${status}`;
   }
-  const cur = p.rails[target];
-  if (!cur.on || cur.pips >= cur.max) return p;
-  const rails = { ...p.rails, [target]: { ...cur, pips: cur.pips + 1 } };
-  // Take the pip from the largest of the other two triangle rails.
-  const others = trio.filter((r) => r !== target && rails[r].on && rails[r].pips > 0).sort((a, b) => rails[b].pips - rails[a].pips);
-  if (others.length) {
-    const d = others[0];
-    rails[d] = { ...rails[d], pips: rails[d].pips - 1 };
-  }
-  return { ...p, rails };
 }

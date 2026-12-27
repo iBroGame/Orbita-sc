@@ -14,7 +14,7 @@ import { Sc50GrpcClient } from "./grpc-client.mjs";
 import { Sc50DemoSimulator } from "./demo-sim.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const BRIDGE_VERSION = "1.2.11";
+export const BRIDGE_VERSION = "1.2.13";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -363,6 +363,40 @@ ${process.env.ORBITA_UPDATE_NOTICE ? `<p><b>${escapeHtml(process.env.ORBITA_UPDA
         return;
       }
 
+      // v1.2.13: one key press per user tap (stream-deck style). Only whitelisted commands; the Go tray
+      // resolves the player's key from actionmaps.xml and presses it only while Star Citizen is focused.
+      if (msg?.type === "PressKey") {
+        const command = String(msg.command || "");
+        if (!KEY_COMMANDS.has(command)) {
+          ws.send(JSON.stringify({ type: "keyResult", command, ok: false, status: "UNKNOWN_COMMAND" }));
+          return;
+        }
+        const now = Date.now();
+        while (actionTimestamps.length > 0 && now - actionTimestamps[0] > 1000) actionTimestamps.shift();
+        if (actionTimestamps.length >= 8) {
+          ws.send(JSON.stringify({ type: "keyResult", command, ok: false, status: "RATE_LIMITED" }));
+          return;
+        }
+        actionTimestamps.push(now);
+        if (!controlToken) {
+          ws.send(JSON.stringify({ type: "keyResult", command, ok: false, status: "KEYS_UNAVAILABLE", message: "bridge runs without tray" }));
+          return;
+        }
+        try {
+          const resp = await fetch(`http://127.0.0.1:${port + 1}/press`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Orbita-Control": controlToken },
+            body: JSON.stringify({ command }),
+            signal: AbortSignal.timeout(3000),
+          });
+          const result = await resp.json();
+          ws.send(JSON.stringify({ type: "keyResult", command, ...result }));
+        } catch {
+          ws.send(JSON.stringify({ type: "keyResult", command, ok: false, status: "KEYS_UNAVAILABLE", message: "tray key endpoint not reachable" }));
+        }
+        return;
+      }
+
       if (msg?.type === "TriggerGameAction") {
         const now = Date.now();
         while (actionTimestamps.length > 0 && now - actionTimestamps[0] > 1000) {
@@ -504,6 +538,19 @@ ${process.env.ORBITA_UPDATE_NOTICE ? `<p><b>${escapeHtml(process.env.ORBITA_UPDA
 }
 
 // CLI execution
+const KEY_COMMANDS = new Set([
+  "power_weapons",
+  "power_engines",
+  "power_shields",
+  "power_reset",
+  "power_weapons_dec",
+  "power_engines_dec",
+  "power_shields_dec",
+  "cm_decoy",
+  "cm_noise",
+  "repair_all",
+]);
+
 const isMain = !globalThis.__ORBITA_SEA_ENTRY && process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const args = process.argv.slice(2);

@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const bridgeVersion = "1.2.11"
+const bridgeVersion = "1.2.13"
 
 // launchOptions is the parsed command line of OrbitaBridge.exe.
 type launchOptions struct {
