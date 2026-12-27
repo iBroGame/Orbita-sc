@@ -26,6 +26,20 @@
 
 ## ПК-мост для Windows (LAN)
 
+### Готовый exe (рекомендуется)
+
+Скачайте **Orbita Bridge v1.2.11** со страницы релиза: [Orbita Bridge v1.2.11](https://github.com/iBroGame/Orbita-sc/releases/tag/bridge-v1.2.11) (файл `orbita-bridge.exe`). Прямая ссылка: https://office.aibrogame.com/orbita-bridge.exe
+
+1. В Star Citizen включите **Game Telemetry** и **Game Telemetry Actions** (Options → Comms, FOIP & Head Tracking).
+2. Запустите `orbita-bridge.exe`. Если Windows SmartScreen покажет «Неизвестный издатель» / «Windows защитила ваш компьютер», это нормально: exe не подписан. Нажмите **«Подробнее» → «Выполнить в любом случае»**.
+3. Мост запустится в трее и покажет окно с QR-кодом и PIN (порт 2943). Если QR не виден, кликните левой кнопкой по иконке в трее.
+4. В приложении «Орбита» отсканируйте QR-код или введите PIN — телефон и ПК свяжутся (оба устройства в одной домашней сети).
+5. Мост обновляется сам: при запуске проверяет версию и подтягивает свежую.
+
+SHA-256 `orbita-bridge.exe`: `ea55222f720b47adabcb448f436c2cec3bd1169a54b8f696cd5ed953625f3ee8`
+
+### Из исходников (Node.js)
+
 Папка `bridge/orbita-bridge` (подробно — `bridge/orbita-bridge/README_RU.txt`):
 
 1. В Star Citizen включите **Game Telemetry** и **Game Telemetry Actions** (Options → Comms, FOIP & Head Tracking).
@@ -88,6 +102,16 @@ npm run build        # dist/client + dist/server.cjs
 - Data honesty: the SC 5.0 API v1 does not expose power pips, IR/EM signatures, component temperatures or rock scan data, and Orbita does not fake them.
 
 Run locally: `npm install && npm test && npm run build && npm start`, then open http://127.0.0.1:8080.
+
+## Windows PC bridge (exe)
+
+Download **Orbita Bridge v1.2.11** from the release page: [Orbita Bridge v1.2.11](https://github.com/iBroGame/Orbita-sc/releases/tag/bridge-v1.2.11) (`orbita-bridge.exe`). Direct link: https://office.aibrogame.com/orbita-bridge.exe
+
+1. In Star Citizen, enable **Game Telemetry** and **Game Telemetry Actions** (Options → Comms, FOIP & Head Tracking).
+2. Run `orbita-bridge.exe`. If Windows SmartScreen shows "Unknown publisher" / "Windows protected your PC", this is expected (the exe is unsigned): click **"More info" → "Run anyway"**.
+3. The bridge starts in the tray and shows a window with a QR code and a PIN (port 2943). Left-click the tray icon to show the QR code again.
+4. In the Orbita app, scan the QR code or enter the PIN to pair the phone with the PC (both on the same home network).
+5. The bridge updates itself: on launch it checks the version and downloads the latest one.
 
 ## iPhone / iPad (iOS)
 
