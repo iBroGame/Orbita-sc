@@ -1,5 +1,5 @@
 /**
- * Orbita bridge single-file Windows build (Node SEA) entry — v1.2.9.
+ * Orbita bridge single-file Windows build (Node SEA) entry — v1.2.11.
  * Bundled with esbuild into one CJS file and injected into node.exe together
  * with proto/ and public/ as SEA assets. At start the assets are unpacked into
  * %LOCALAPPDATA%\OrbitaBridge\assets-<version> and the normal bridge runs.
@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-export const BRIDGE_VERSION = "1.2.10";
+export const BRIDGE_VERSION = "1.2.11";
 const MANIFEST_URL = process.env.ORBITA_UPDATE_MANIFEST || "https://office.aibrogame.com/orbita-bridge.json";
 const ALLOWED_HOSTS = new Set(["office.aibrogame.com"]);
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -166,6 +166,7 @@ async function checkForUpdate() {
     }
     fs.writeFileSync(noticeFile(), JSON.stringify({ version: m.version, at: Date.now() }));
     log("updated to v" + m.version + ", restarting");
+    stopTray();
     const child = spawn(exePath, process.argv.slice(1), {
       detached: true,
       stdio: "ignore",
@@ -179,6 +180,76 @@ async function checkForUpdate() {
   } finally {
     updating = false;
   }
+}
+
+
+let trayProc = null;
+let trayStopping = false;
+
+function unpackTray() {
+  if (!isSea) return null;
+  let keys = [];
+  try { keys = sea.getAssetKeys(); } catch { return null; }
+  if (!keys.includes("tray/OrbitaBridge.exe")) return null;
+  const destDir = path.join(dataDir(), "tray-" + BRIDGE_VERSION);
+  const dest = path.join(destDir, "OrbitaBridge.exe");
+  const bytes = Buffer.from(sea.getAsset("tray/OrbitaBridge.exe"));
+  let same = false;
+  try {
+    const cur = fs.readFileSync(dest);
+    same = cur.length === bytes.length && crypto.createHash("sha256").update(cur).digest("hex") === crypto.createHash("sha256").update(bytes).digest("hex");
+  } catch { same = false; }
+  if (!same) {
+    fs.mkdirSync(destDir, { recursive: true });
+    const tmp = dest + ".tmp";
+    fs.writeFileSync(tmp, bytes);
+    try { fs.rmSync(dest, { force: true }); } catch { /* locked by previous tray */ }
+    try { fs.renameSync(tmp, dest); } catch {
+      fs.writeFileSync(dest, bytes);
+      try { fs.rmSync(tmp, { force: true }); } catch { /* ignore */ }
+    }
+  }
+  return dest;
+}
+
+function launchTray(opts, controlToken) {
+  if (process.env.ORBITA_NO_TRAY === "1") return;
+  const trayPath = unpackTray();
+  if (!trayPath) {
+    log("tray asset missing");
+    return;
+  }
+  const args = [];
+  if (opts.demo) args.push("--demo");
+  if (opts.port) args.push("--port", String(opts.port));
+  const child = spawn(trayPath, args, {
+    detached: false,
+    stdio: "ignore",
+    cwd: path.dirname(trayPath),
+    windowsHide: true,
+    env: {
+      ...process.env,
+      ORBITA_SEA_ATTACH: "1",
+      ORBITA_CONTROL_TOKEN: controlToken,
+      ORBITA_PARENT_PID: String(process.pid),
+      ORBITA_SELF_EXE: exePath,
+    },
+  });
+  trayProc = child;
+  child.on("exit", () => {
+    if (trayStopping) return;
+    log("tray closed, stopping bridge");
+    process.exit(0);
+  });
+  child.on("error", (err) => {
+    log("tray failed: " + (err && err.message ? err.message : err));
+  });
+}
+
+function stopTray() {
+  trayStopping = true;
+  if (!trayProc || trayProc.killed) return;
+  try { trayProc.kill(); } catch { /* ignore */ }
 }
 
 async function main() {
@@ -198,8 +269,15 @@ async function main() {
     else if (a === "--sc-dir" && args[i + 1]) opts.scRoots = [args[++i]];
     else if (a === "--quiet" || a === "--tray") opts.quiet = true;
   }
+  const controlToken = crypto.randomBytes(24).toString("hex");
+  opts.controlToken = controlToken;
+  opts.quiet = true;
   const bridge = await server.startBridge(opts);
-  const stop = () => Promise.resolve(bridge.close()).finally(() => process.exit(0));
+  launchTray(opts, controlToken);
+  const stop = () => {
+    stopTray();
+    Promise.resolve(bridge.close()).finally(() => process.exit(0));
+  };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
   setTimeout(() => void checkForUpdate(), 4000);

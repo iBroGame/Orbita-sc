@@ -105,6 +105,7 @@ var (
 	pAssignProcessToJobObject = kernel32.NewProc("AssignProcessToJobObject")
 	pOpenProcess              = kernel32.NewProc("OpenProcess")
 	pCloseHandle              = kernel32.NewProc("CloseHandle")
+	pGetExitCodeProcess       = kernel32.NewProc("GetExitCodeProcess")
 	pAttachConsole            = kernel32.NewProc("AttachConsole")
 )
 
@@ -122,6 +123,7 @@ const (
 	wmApp           = 0x8000
 	wmTray          = wmApp + 1
 	wmRefresh       = wmApp + 2
+	wmQuitTray      = wmApp + 3
 
 	ninSelect    = 0x0400
 	ninKeySelect = 0x0401
@@ -279,6 +281,8 @@ type app struct {
 	controlToken string
 	job          windows.Handle
 	ownsBridge   bool
+	attach       bool
+	launcherPath string
 	exited       bool
 	quitting     bool
 	logFile      *os.File
@@ -478,7 +482,22 @@ func (a *app) stopBridge() {
 	a.mu.Lock()
 	a.quitting = true
 	a.mu.Unlock()
-	if !a.ownsBridge || a.cmd == nil || a.cmd.Process == nil {
+	// Single-file build: the tray is attached to the SEA process and does not own it,
+	// but "Выход" must still stop that bridge through the per-run control token.
+	if !a.ownsBridge {
+		if a.attach && a.controlToken != "" {
+			req, _ := http.NewRequest("GET", fmt.Sprintf("http://127.0.0.1:%d/api/tray/shutdown", a.opts.Port), nil)
+			if req != nil {
+				req.Header.Set("X-Orbita-Control", a.controlToken)
+				client := &http.Client{Timeout: 1500 * time.Millisecond}
+				if resp, err := client.Do(req); err == nil {
+					resp.Body.Close()
+				}
+			}
+		}
+		return
+	}
+	if a.cmd == nil || a.cmd.Process == nil {
 		return
 	}
 	req, _ := http.NewRequest("GET", fmt.Sprintf("http://127.0.0.1:%d/api/tray/shutdown", a.opts.Port), nil)

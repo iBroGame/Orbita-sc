@@ -8,6 +8,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -118,10 +120,24 @@ func (a *app) runTray() {
 	a.createQRWindow()
 	a.addTrayIcon()
 	a.createJob()
-	refreshAutostartPath(a.exePath)
+	a.attach = os.Getenv("ORBITA_SEA_ATTACH") == "1"
+	a.launcherPath = a.exePath
+	if self := strings.TrimSpace(os.Getenv("ORBITA_SELF_EXE")); self != "" {
+		a.launcherPath = self
+	}
+	if a.attach {
+		a.controlToken = os.Getenv("ORBITA_CONTROL_TOKEN")
+	}
+	if !a.attach {
+		refreshAutostartPath(a.exePath)
+	}
 
 	// If an Orbita bridge is already serving this port (e.g. old console version still open), reuse it.
-	if portInUse(a.opts.Port) {
+	if a.attach {
+		a.ownsBridge = false
+		a.logf("attached to single-file bridge on port %d", a.opts.Port)
+		go a.watchParent()
+	} else if portInUse(a.opts.Port) {
 		if s, err := a.fetchStatus(); err == nil && s != nil {
 			a.ownsBridge = false
 			a.logf("reusing bridge already listening on port %d", a.opts.Port)
@@ -328,7 +344,7 @@ func (a *app) handleCommand(id uint16) {
 		}
 	case idAutostart:
 		on := !autostartEnabled()
-		if err := setAutostart(a.exePath, on); err != nil {
+		if err := setAutostart(a.launcherPath, on); err != nil {
 			a.logf("autostart change failed: %v", err)
 			messageBox("Не удалось изменить автозапуск: "+err.Error(), "ORBITA Bridge", 0x10)
 		}
@@ -337,6 +353,46 @@ func (a *app) handleCommand(id uint16) {
 	case idHideBtn:
 		a.hideQR()
 	}
+}
+
+
+func (a *app) watchParent() {
+	pidText := strings.TrimSpace(os.Getenv("ORBITA_PARENT_PID"))
+	pid, err := strconv.Atoi(pidText)
+	if err != nil || pid <= 0 {
+		return
+	}
+	for {
+		time.Sleep(700 * time.Millisecond)
+		if !processAlive(pid) {
+			a.mu.Lock()
+			q := a.quitting
+			a.mu.Unlock()
+			if q {
+				return
+			}
+			a.logf("single-file parent %d exited, closing tray", pid)
+			if a.hwndTray != 0 {
+				pPostMessage.Call(uintptr(a.hwndTray), wmQuitTray, 0, 0)
+			}
+			return
+		}
+	}
+}
+
+func processAlive(pid int) bool {
+	const query = 0x1000 // PROCESS_QUERY_LIMITED_INFORMATION
+	h, _, _ := pOpenProcess.Call(query, 0, uintptr(pid))
+	if h == 0 {
+		return false
+	}
+	defer pCloseHandle.Call(h)
+	var code uint32
+	r, _, _ := pGetExitCodeProcess.Call(h, uintptr(unsafe.Pointer(&code)))
+	if r == 0 {
+		return false
+	}
+	return code == 259 // STILL_ACTIVE
 }
 
 func (a *app) quit() {
@@ -382,6 +438,9 @@ func trayWndProc(hwnd windows.Handle, m uint32, wParam, lParam uintptr) uintptr 
 		pShellNotifyIcon.Call(nimAdd, uintptr(unsafe.Pointer(&a.nid)))
 		a.nid.UVersion = notifyIconVersion4
 		pShellNotifyIcon.Call(nimSetVersion, uintptr(unsafe.Pointer(&a.nid)))
+		return 0
+	case m == wmQuitTray:
+		a.quit()
 		return 0
 	case m == wmDestroy:
 		return 0
