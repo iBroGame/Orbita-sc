@@ -30,6 +30,9 @@ import {
   resolveModeSliderRelease,
   type HazardAction,
   type PowerState,
+  shouldShowWifiHint,
+  lunaClipUrl,
+  type LunaVoiceKey,
 } from "@shared/mfd";
 import {
   buildBridgeWsUrl,
@@ -73,6 +76,7 @@ type BridgeGameStatus = "demo" | "connected" | "waiting_for_game" | "auth_error"
 const LS_BRIDGE_HOST = "orbita_bridge_host";
 const LS_BRIDGE_TOKEN = "orbita_bridge_token";
 const LS_BRIDGE_AUTO = "orbita_bridge_auto";
+const LS_LUNA_VOICE = "orbita_luna_voice_v1";
 
 function readInitialBridgeConfig(): { host: string; token: string; autoConnect: boolean } {
   if (typeof window === "undefined") return { host: "192.168.1.100:2943", token: "", autoConnect: false };
@@ -171,7 +175,60 @@ export function FlightPage() {
   const [liveOperatorMode, setLiveOperatorMode] = useState<string | null>(null);
   const [turretIndex, setTurretIndex] = useState(0);
   const [dbg, setDbg] = useState<DebugTelemetry>(INITIAL_DEBUG);
-  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceOn, setVoiceOn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(LS_LUNA_VOICE) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const voiceOnRef = useRef<boolean>(voiceOn);
+  voiceOnRef.current = voiceOn;
+  const lunaAudioRef = useRef<HTMLAudioElement | null>(null);
+  const lunaCooldownRef = useRef<Record<string, number>>({});
+  const [wsFailCount, setWsFailCount] = useState(0);
+  const [netConnType, setNetConnType] = useState<string | null>(() => {
+    try {
+      return (navigator as unknown as { connection?: { type?: string } }).connection?.type ?? null;
+    } catch {
+      return null;
+    }
+  });
+  const wasConnectedRef = useRef(false);
+  const cruiseHoldUntilRef = useRef(0);
+  const [testMissileAlert, setTestMissileAlert] = useState<"lock" | "incoming" | null>(null);
+  const testMissileTimerRef = useRef<number | null>(null);
+  const [missileDismissed, setMissileDismissed] = useState(false);
+  const [missileGraceVisible, setMissileGraceVisible] = useState(false);
+  const missileGraceTimerRef = useRef<number | null>(null);
+  const prevTelemetryRef = useRef<{
+    initialized: boolean;
+    hullPct: number;
+    shieldAvg: number;
+    shieldsWereLow: boolean;
+    masterMode: MasterMode;
+    gearDown: boolean;
+    cruiseOn: boolean;
+    vtolOn: boolean;
+    lightsOn: boolean;
+    powerOn: boolean;
+    quantum: string;
+    misl: string;
+    coupled?: boolean;
+  }>({
+    initialized: false,
+    hullPct: INITIAL_MFD_SHIP.hullPct,
+    shieldAvg: 100,
+    shieldsWereLow: false,
+    masterMode: INITIAL_MFD_SHIP.masterMode,
+    gearDown: INITIAL_MFD_SHIP.gearDown,
+    cruiseOn: INITIAL_MFD_SHIP.cruiseOn,
+    vtolOn: INITIAL_MFD_SHIP.vtolOn,
+    lightsOn: INITIAL_MFD_SHIP.lightsOn,
+    powerOn: INITIAL_MFD_SHIP.powerOn,
+    quantum: INITIAL_MFD_SHIP.quantum,
+    misl: "",
+  });
   const [power, setPower] = useState<PowerState>(() => masterModePower("SCM"));
   const [hasUnreadCrit, setHasUnreadCrit] = useState(false);
   const [showHauling, setShowHauling] = useState(false);
@@ -216,23 +273,77 @@ export function FlightPage() {
   const [cmPeak, setCmPeak] = useState<CmPeakState>(EMPTY_CM_PEAK);
   const [liveWeaponsSummary, setLiveWeaponsSummary] = useState<{ total: number; powered: number; ready: number } | null>(null);
 
-  function speakLuna(text: string) {
-    if (!voiceOn || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  /** v1.2.14: Play offline pre-rendered Luna voice clip (./audio/luna/{ru|en}/{key}.mp3). */
+  function playLunaClip(key: LunaVoiceKey, opts?: { force?: boolean; cooldownMs?: number }) {
+    if (!opts?.force && !voiceOnRef.current) return;
+    if (typeof window === "undefined" || typeof Audio === "undefined") return;
+    const cd = opts?.cooldownMs ?? 0;
+    const now = Date.now();
+    if (cd > 0) {
+      const last = lunaCooldownRef.current[key] ?? 0;
+      if (now - last < cd) return;
+    }
+    lunaCooldownRef.current[key] = now;
     try {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      utt.lang = lang === "ru" ? "ru-RU" : "en-US";
-      utt.rate = 1.04;
-      window.speechSynthesis.speak(utt);
+      if (lunaAudioRef.current) {
+        lunaAudioRef.current.pause();
+        lunaAudioRef.current.currentTime = 0;
+      }
+      const audio = new Audio(lunaClipUrl(lang, key));
+      audio.preload = "auto";
+      lunaAudioRef.current = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") p.catch(() => { /* ignore autoplay block */ });
     } catch {
-      // ignore
+      // ignore audio errors
     }
   }
+
+  function toggleLunaVoice() {
+    setVoiceOn((prev) => {
+      const next = !prev;
+      voiceOnRef.current = next;
+      try {
+        localStorage.setItem(LS_LUNA_VOICE, next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      if (next) {
+        playLunaClip("voice_on", { force: true });
+      } else if (lunaAudioRef.current) {
+        try {
+          lunaAudioRef.current.pause();
+          lunaAudioRef.current.currentTime = 0;
+        } catch {
+          /* ignore */
+        }
+      }
+      return next;
+    });
+  }
+
+  function triggerTestMissileAlert() {
+    setMissileDismissed(false);
+    setTestMissileAlert("incoming");
+    playLunaClip("missile_incoming", { force: voiceOnRef.current });
+    pushAlert("crit", L.alertMissile);
+    if (testMissileTimerRef.current !== null) window.clearTimeout(testMissileTimerRef.current);
+    testMissileTimerRef.current = window.setTimeout(() => {
+      setTestMissileAlert(null);
+    }, 8000);
+  }
+
+  useEffect(() => {
+    const conn = (navigator as unknown as { connection?: { type?: string; addEventListener?: (e: string, cb: () => void) => void; removeEventListener?: (e: string, cb: () => void) => void } }).connection;
+    if (!conn || typeof conn.addEventListener !== "function") return;
+    const onChange = () => setNetConnType(conn.type ?? null);
+    conn.addEventListener("change", onChange);
+    return () => conn.removeEventListener?.("change", onChange);
+  }, []);
 
   function pushAlert(level: AlertLevel, text: string) {
     setAlerts((prev) => [{ id: `a-${Date.now()}-${Math.random()}`, time: nowStamp(), level, text }, ...prev].slice(0, 8));
     if ((level === "crit" || level === "warn") && mfdScreenRef.current !== "comms" && deckGroupRef.current !== "luna") setHasUnreadCrit(true);
-    speakLuna(text);
   }
 
   function pushLog(line: string) {
@@ -385,7 +496,7 @@ export function FlightPage() {
           ? { front: v.shields.front, rear: v.shields.rear, left: v.shields.left, right: v.shields.right }
           : prev.shields,
         masterMode: v.masterMode ?? prev.masterMode,
-        cruiseOn: typeof v.cruiseOn === "boolean" ? v.cruiseOn : prev.cruiseOn,
+        cruiseOn: typeof v.cruiseOn === "boolean" && (Date.now() >= cruiseHoldUntilRef.current || v.cruiseOn === prev.cruiseOn) ? v.cruiseOn : prev.cruiseOn,
         lagPips: typeof v.lagPips === "boolean" ? v.lagPips : prev.lagPips,
         staggeredFire: typeof v.staggeredFire === "boolean" ? v.staggeredFire : prev.staggeredFire,
         quantum: v.quantum ?? prev.quantum,
@@ -403,6 +514,97 @@ export function FlightPage() {
         decoy: v.decoy ?? prev.decoy,
         noise: v.noise ?? prev.noise,
       }));
+
+      // v1.2.14: Luna voice alerts on live/demo telemetry transitions with cooldowns
+      {
+        const prevT = prevTelemetryRef.current;
+        const curHull = typeof v.hullPct === "number" ? v.hullPct : prevT.hullPct;
+        const curShieldAvg = v.shields
+          ? Math.round((v.shields.front + v.shields.rear + v.shields.left + v.shields.right) / 4)
+          : prevT.shieldAvg;
+        const curMisl = String(v.annunciators?.misl || "");
+        const curCoupled = typeof (v as unknown as { coupled?: boolean }).coupled === "boolean"
+          ? (v as unknown as { coupled?: boolean }).coupled
+          : prevT.coupled;
+
+        if (prevT.initialized) {
+          if (curHull === 0 && prevT.hullPct > 0) {
+            playLunaClip("ship_destroyed", { cooldownMs: 12000 });
+          } else if (curHull > 0 && curHull < 30 && prevT.hullPct >= 30) {
+            playLunaClip("hull_crit", { cooldownMs: 12000 });
+          } else if (curHull >= 30 && curHull < 75 && prevT.hullPct >= 75) {
+            playLunaClip("hull_warn", { cooldownMs: 12000 });
+          } else if (prevT.hullPct - curHull >= 5 && curHull > 0) {
+            playLunaClip("under_attack", { cooldownMs: 10000 });
+          }
+
+          if (curMisl !== prevT.misl) {
+            if (curMisl.includes("MAJOR")) playLunaClip("missile_incoming", { cooldownMs: 8000 });
+            else if (curMisl.includes("MINOR")) playLunaClip("missile_lock", { cooldownMs: 8000 });
+          }
+
+          if (v.shields) {
+            if (curShieldAvg === 0 && prevT.shieldAvg > 0) {
+              playLunaClip("shields_down", { cooldownMs: 12000 });
+            } else if (curShieldAvg > 0 && curShieldAvg < 25 && prevT.shieldAvg >= 25) {
+              playLunaClip("shields_low", { cooldownMs: 12000 });
+            } else if (curShieldAvg >= 98 && prevT.shieldsWereLow) {
+              playLunaClip("shields_full", { cooldownMs: 12000 });
+            }
+          }
+
+          if (v.masterMode && v.masterMode !== prevT.masterMode) {
+            playLunaClip(v.masterMode === "SCM" ? "mode_scm" : "mode_nav", { cooldownMs: 1500 });
+          }
+          if (typeof v.gearDown === "boolean" && v.gearDown !== prevT.gearDown) {
+            playLunaClip(v.gearDown ? "gear_down" : "gear_up", { cooldownMs: 1500 });
+          }
+          if (typeof v.vtolOn === "boolean" && v.vtolOn !== prevT.vtolOn) {
+            playLunaClip(v.vtolOn ? "vtol_on" : "vtol_off", { cooldownMs: 1500 });
+          }
+          if (typeof v.lightsOn === "boolean" && v.lightsOn !== prevT.lightsOn) {
+            playLunaClip(v.lightsOn ? "lights_on" : "lights_off", { cooldownMs: 1500 });
+          }
+          if (typeof v.powerOn === "boolean" && v.powerOn !== prevT.powerOn) {
+            playLunaClip(v.powerOn ? "power_on" : "power_off", { cooldownMs: 1500 });
+          }
+          if (typeof curCoupled === "boolean" && typeof prevT.coupled === "boolean" && curCoupled !== prevT.coupled) {
+            playLunaClip(curCoupled ? "coupled_on" : "coupled_off", { cooldownMs: 1500 });
+          }
+          if (v.quantum && v.quantum !== prevT.quantum) {
+            if (v.quantum === "SPOOLING") playLunaClip("qt_spool", { cooldownMs: 4000 });
+            else if (v.quantum === "ENGAGED") playLunaClip("qt_engaged", { cooldownMs: 4000 });
+            else if (v.quantum === "READY" && (prevT.quantum === "SPOOLING" || prevT.quantum === "ENGAGED")) playLunaClip("qt_ready", { cooldownMs: 4000 });
+          }
+          if (typeof v.hydroFuelPct === "number" && v.hydroFuelPct < 20) {
+            playLunaClip("fuel_low", { cooldownMs: 15000 });
+          }
+          if (typeof v.qtFuelPct === "number" && v.qtFuelPct < 20) {
+            playLunaClip("qfuel_low", { cooldownMs: 15000 });
+          }
+          if (typeof v.decoy === "number" || typeof v.noise === "number") {
+            const minCm = Math.min(typeof v.decoy === "number" ? v.decoy : 99, typeof v.noise === "number" ? v.noise : 99);
+            if (minCm === 0) playLunaClip("cm_empty", { cooldownMs: 12000 });
+            else if (minCm <= 2) playLunaClip("cm_low", { cooldownMs: 12000 });
+          }
+        }
+
+        prevTelemetryRef.current = {
+          initialized: true,
+          hullPct: curHull,
+          shieldAvg: curShieldAvg,
+          shieldsWereLow: curShieldAvg < 60 ? true : curShieldAvg >= 98 ? false : prevT.shieldsWereLow,
+          masterMode: v.masterMode ?? prevT.masterMode,
+          gearDown: typeof v.gearDown === "boolean" ? v.gearDown : prevT.gearDown,
+          cruiseOn: typeof v.cruiseOn === "boolean" ? v.cruiseOn : prevT.cruiseOn,
+          vtolOn: typeof v.vtolOn === "boolean" ? v.vtolOn : prevT.vtolOn,
+          lightsOn: typeof v.lightsOn === "boolean" ? v.lightsOn : prevT.lightsOn,
+          powerOn: typeof v.powerOn === "boolean" ? v.powerOn : prevT.powerOn,
+          quantum: v.quantum ?? prevT.quantum,
+          misl: curMisl,
+          coupled: curCoupled,
+        };
+      }
 
       if (v.powerState) {
         const ps = v.powerState;
@@ -565,8 +767,11 @@ export function FlightPage() {
       wsRef.current = ws;
       ws.onopen = () => {
         reconnectAttemptRef.current = 0;
+        setWsFailCount(0);
+        wasConnectedRef.current = true;
         setStatus("connected");
         pushLog("WS CONNECTED · BRIDGE READY");
+        playLunaClip("bridge_connected", { cooldownMs: 5000 });
       };
       ws.onmessage = (ev) => {
         try {
@@ -609,11 +814,18 @@ export function FlightPage() {
         }
       };
       ws.onerror = () => {
+        setWsFailCount((c) => c + 1);
         setStatus("disconnected");
         pushLog("WS ERROR (check IP / PIN / Firewall)");
       };
       ws.onclose = () => {
         if (wsRef.current === ws) wsRef.current = null;
+        if (wasConnectedRef.current) {
+          wasConnectedRef.current = false;
+          playLunaClip("bridge_lost", { cooldownMs: 6000 });
+        } else {
+          setWsFailCount((c) => c + 1);
+        }
         setStatus((s) => (s === "demo" ? "demo" : "disconnected"));
         if (wantBridgeRef.current) scheduleReconnect();
       };
@@ -638,6 +850,12 @@ export function FlightPage() {
   }
 
   function trigger(action: MfdActionId) {
+    if (action === "v_doors_open_all" || action === "v_doors_close_all") playLunaClip("doors_toggle", { cooldownMs: 1000 });
+    else if (action === "v_radar_ping_hold") playLunaClip("radar_ping", { cooldownMs: 1500 });
+    else if (action === "v_toggle_landing_gear") playLunaClip(ship.gearDown ? "gear_up" : "gear_down", { cooldownMs: 1200 });
+    else if (action === "v_toggle_vtol") playLunaClip(ship.vtolOn ? "vtol_off" : "vtol_on", { cooldownMs: 1200 });
+    else if (action === "v_lights_toggle") playLunaClip(ship.lightsOn ? "lights_off" : "lights_on", { cooldownMs: 1200 });
+    else if (action === "v_power_toggle") playLunaClip(ship.powerOn ? "power_off" : "power_on", { cooldownMs: 1200 });
     if (sendBridgeAction(action)) return;
     if (action === "v_master_mode_cycle") { setMaster(ship.masterMode === "SCM" ? "NAV" : "SCM"); return; }
     pushLog(`TX [DEMO] ${action}`);
@@ -657,6 +875,10 @@ export function FlightPage() {
   }
   /** v1.2.13: one key press per tap via the bridge tray (stream-deck style). */
   function sendKey(command: KeyCommand) {
+    if (command === "power_reset") playLunaClip("power_balanced", { cooldownMs: 1200 });
+    else if (command === "power_weapons") playLunaClip("power_weapons", { cooldownMs: 2500 });
+    else if (command === "power_shields") playLunaClip("power_shields", { cooldownMs: 2500 });
+    else if (command === "power_engines") playLunaClip("power_engines", { cooldownMs: 2500 });
     if (mode === "bridge" && wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "PressKey", command }));
       pushLog(`TX [KEY] ${command}`);
@@ -679,6 +901,7 @@ export function FlightPage() {
   function switchMasterBySlider(m: MasterMode) {
     if (m === ship.masterMode) return;
     setMaster(m);
+    playLunaClip(m === "SCM" ? "mode_scm" : "mode_nav", { cooldownMs: 1000 });
     // Bring the mode panel forward so the pilot immediately sees the buttons of the new mode.
     deckManualRef.current = false;
     setDeckGroup("combat");
@@ -727,13 +950,17 @@ export function FlightPage() {
 
   function toggleCruise() {
     const next = !ship.cruiseOn;
+    cruiseHoldUntilRef.current = Date.now() + 900;
     setShip((prev) => ({ ...prev, cruiseOn: next }));
+    setLiveSeen((prev) => (prev.cruiseOn ? prev : { ...prev, cruiseOn: true }));
+    playLunaClip(next ? "autopilot_on" : "autopilot_off", { cooldownMs: 800 });
     if (sendBridgeAction("CRUISE_TOGGLE")) return;
     pushLog(`TX [DEMO] CRUISE_TOGGLE -> ${next ? "ON" : "OFF"}`);
   }
 
   /** Quantum jump: select the QT operator mode, then engage the quantum drive. */
   function quantumJump() {
+    playLunaClip("qt_engaged", { cooldownMs: 3000 });
     if (sendBridgeAction("v_set_quantum_mode")) {
       window.setTimeout(() => sendBridgeAction("QUANTUM_JUMP"), 240);
       return;
@@ -854,6 +1081,7 @@ export function FlightPage() {
   }
 
   function launchCountermeasure(kind: "decoy" | "noise") {
+    playLunaClip(kind === "decoy" ? "cm_decoy" : "cm_noise", { cooldownMs: 1200 });
     // v1.2.13: live launch = one key press (default H / J) through the bridge tray.
     if (mode === "bridge" && wsRef.current?.readyState === WebSocket.OPEN) {
       sendKey(kind === "decoy" ? "cm_decoy" : "cm_noise");
@@ -887,7 +1115,43 @@ export function FlightPage() {
     doorsOpen: known("doorsOpen") ? ship.doorsOpen : null,
     speedMs: known("speedMs") ? ship.speedMs : null,
   });
-  const missileOn = cockpitAlert === "missile";
+  const liveMissileOn = cockpitAlert === "missile";
+  const missileOn = liveMissileOn || testMissileAlert !== null;
+  const missileIsIncoming =
+    testMissileAlert === "incoming" || Boolean(liveAnnunciators?.misl && liveAnnunciators.misl.includes("MAJOR"));
+
+  useEffect(() => {
+    if (missileOn) {
+      if (missileGraceTimerRef.current !== null) {
+        window.clearTimeout(missileGraceTimerRef.current);
+        missileGraceTimerRef.current = null;
+      }
+      setMissileGraceVisible(true);
+    } else if (missileGraceVisible) {
+      missileGraceTimerRef.current = window.setTimeout(() => {
+        setMissileGraceVisible(false);
+        setMissileDismissed(false);
+        missileGraceTimerRef.current = null;
+      }, 1500);
+    }
+    return () => {
+      if (missileGraceTimerRef.current !== null) {
+        window.clearTimeout(missileGraceTimerRef.current);
+        missileGraceTimerRef.current = null;
+      }
+    };
+  }, [missileOn, missileGraceVisible]);
+
+  const showMissileOverlay = (missileOn || missileGraceVisible) && !missileDismissed;
+  const showWifiHint = shouldShowWifiHint({
+    mode,
+    status,
+    wsUrl,
+    connectionType: netConnType,
+    failedAttempts: wsFailCount,
+  });
+  const autopilotOn = ship.cruiseOn && known("cruiseOn");
+  const autopilotState = showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off);
   useEffect(() => {
     if (!missileOn) {
       if (missileVibeRef.current !== null) {
@@ -919,6 +1183,7 @@ export function FlightPage() {
     ? liveLanded ?? (known("gearDown") && known("speedMs") ? ship.gearDown && Math.abs(ship.speedMs) < 1 : null)
     : ship.gearDown && Math.abs(ship.speedMs) < 1;
   function requestAtc() {
+    playLunaClip("atc_landing", { cooldownMs: 2000 });
     trigger("v_atc_request");
     setAtcSent(true);
     if (atcTimerRef.current !== null) window.clearTimeout(atcTimerRef.current);
@@ -963,6 +1228,60 @@ export function FlightPage() {
       {cockpitAlert ? (
         <div className={"ck-alert-banner is-" + cockpitAlert + " mono"} role="status" data-testid={"alert-" + cockpitAlert}>
           {cockpitAlert === "missile" ? L.alertMissile : cockpitAlert === "fuel" ? L.alertFuel : L.alertDoor}
+        </div>
+      ) : null}
+      {showMissileOverlay ? (
+        <div className="ck-missile-overlay" role="alertdialog" aria-modal="false" aria-label={missileIsIncoming ? L.missileIncomingTitle : L.missileLockTitle} data-testid="missile-cm-overlay">
+          <div className="ck-missile-card">
+            <div className="ck-missile-head mono">
+              <span className="ck-missile-title">⚠ {missileIsIncoming ? L.missileIncomingTitle : L.missileLockTitle}</span>
+              <span className="ck-missile-counts" data-testid="missile-cm-counts">
+                {L.decoy}: {cmDecoy.text} · {L.noise}: {cmNoise.text}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="ck-missile-decoy-btn"
+              data-testid="missile-btn-decoy"
+              onClick={() => {
+                try { navigator.vibrate?.(45); } catch { /* ignore */ }
+                launchCountermeasure("decoy");
+              }}
+            >
+              <span className="ck-missile-btn-main">{L.missileBtnDecoy}</span>
+              <span className="ck-missile-btn-sub mono">{cmDecoy.text}</span>
+            </button>
+            <div className="ck-missile-row">
+              <button
+                type="button"
+                className="ck-missile-noise-btn"
+                data-testid="missile-btn-noise"
+                onClick={() => {
+                  try { navigator.vibrate?.(35); } catch { /* ignore */ }
+                  launchCountermeasure("noise");
+                }}
+              >
+                <span>{L.missileBtnNoise}</span>
+                <small className="mono">{cmNoise.text}</small>
+              </button>
+              <button
+                type="button"
+                className="ck-missile-hide-btn mono"
+                data-testid="missile-overlay-dismiss"
+                onClick={() => {
+                  setMissileDismissed(true);
+                  setTestMissileAlert(null);
+                }}
+              >
+                {L.missileHide}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {showWifiHint ? (
+        <div className="ck-wifi-hint mono" role="status" data-testid="wifi-hint-banner">
+          {L.wifiHint}
         </div>
       ) : null}
       {/* ===== Compact cockpit header (max 2 slim rows) ===== */}
@@ -1027,6 +1346,9 @@ export function FlightPage() {
                 <button type="button" aria-pressed={mode === "bridge"} onClick={() => switchMode("bridge")} data-testid="mode-bridge">{t.flight.modeBridge}</button>
               </div>
               <span className={"mfd-status-dot is-" + status + " mono"}><i /> {statusText}</span>
+              {showWifiHint ? (
+                <div className="ck-wifi-hint is-inline mono" data-testid="wifi-hint-drawer">{L.wifiHint}</div>
+              ) : null}
               {mode === "bridge" ? (
                 <div className="mfd-ws-inline" data-testid="bridge-bar">
                   <input type="text" className="mono" value={wsUrl} placeholder={t.flight.wsPlaceholder} onChange={(e) => setWsUrl(e.target.value)} data-testid="bridge-ws-url" />
@@ -1196,8 +1518,7 @@ export function FlightPage() {
                   </div>
                 ) : null}
                 {isLiveSc50 ? <div className="mfd-api-note mono" data-testid="sc50-api-note">{L.apiNote}</div> : null}
-                {/* v1.2.13: repair all components — one key press of the player's "Mfd Quick Action Repair All" binding. */}
-                <button type="button" className="mfd-chip-btn mfd-repair-btn" data-testid="pkey-repair" onClick={() => sendKey("repair_all")}>{L.repairAll}</button>
+                {/* v1.2.14: repair button hidden until CIG exposes MFD Quick Action Repair All in SC keybindings UI (bridge keeps repair_all support). */}
               </div>
             ) : null}
 
@@ -1331,12 +1652,12 @@ export function FlightPage() {
                     <DeckTile label={L.turretNext} icon="turretNext" state={turretIndex > 0 ? String(turretIndex) : "1-2-3"} on={inRemoteTurret} testId="act-turret-next" onClick={turretNext} />
                     <DeckTile label={L.decoy} icon="decoy" state={cmDecoy.text} warn={cmDecoy.warn} testId="cm-decoy" onClick={() => launchCountermeasure("decoy")} />
                     <DeckTile label={L.noise} icon="noise" state={cmNoise.text} warn={cmNoise.warn} testId="cm-noise" onClick={() => launchCountermeasure("noise")} />
-                    <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-scm" onClick={toggleCruise} />
+                    <DeckTile label={L.autopilot} icon="autopilot" state={autopilotState} on={autopilotOn} testId="act-autopilot-scm" onClick={toggleCruise} />
                   </div>
                 ) : (
                   <div className="deck-grid deck-nav" data-testid="deck-nav-buttons">
                     <DeckTile label={L.quantumJump} icon="quantum" state={known("quantum") ? qtText : LIVE_DASH} on={ship.quantum !== "READY" && known("quantum")} testId="act-quantum-jump" onClick={quantumJump} />
-                    <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-nav" onClick={toggleCruise} />
+                    <DeckTile label={L.autopilot} icon="autopilot" state={autopilotState} on={autopilotOn} testId="act-autopilot-nav" onClick={toggleCruise} />
                     <DeckTile label={L.qtMode} icon="mode" state="QT" on={ship.quantum !== "READY"} testId="act-qt-mode" onClick={() => { if (!sendBridgeAction("v_set_quantum_mode")) pushLog("TX [DEMO] v_set_quantum_mode"); }} />
                     <DeckTile label={L.route} icon="route" state={ship.quantumDestination || L.starmap} on={Boolean(ship.quantumDestination)} testId="act-route-nav" onClick={() => { if (!sendBridgeAction("v_starmap")) pushLog("TX [DEMO] v_starmap"); }} />
                     <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping-nav" onClick={() => trigger("v_radar_ping_hold")} />
@@ -1348,17 +1669,14 @@ export function FlightPage() {
             ) : null}
 
             {deckGroup === "ship" ? (
-              <div className="deck-grid">
+              <div className="deck-grid" data-testid="deck-ship-buttons">
                 <DeckTile label={L.gear} icon="gear" state={showBool(liveView, liveSeen, "gearDown", ship.gearDown, t.flight.deployed, t.flight.retracted)} on={ship.gearDown && known("gearDown")} warn={ship.gearDown && known("gearDown") && ship.speedMs > 120} testId="act-gear" onClick={() => trigger("v_toggle_landing_gear")} />
                 <DeckTile label={L.doors} icon="doors" state={showBool(liveView, liveSeen, "doorsOpen", ship.doorsOpen, t.flight.open, t.flight.closed)} on={ship.doorsOpen && known("doorsOpen")} testId="act-doors" onClick={() => trigger(ship.doorsOpen ? "v_doors_close_all" : "v_doors_open_all")} />
                 <DeckTile label={L.lights} icon="lights" state={showBool(liveView, liveSeen, "lightsOn", ship.lightsOn, t.flight.on, t.flight.off)} on={ship.lightsOn && known("lightsOn")} testId="act-lights" onClick={() => trigger("v_lights_toggle")} />
                 <DeckTile label={L.locks} icon="lock" state={showBool(liveView, liveSeen, "exteriorLocked", ship.exteriorLocked, t.flight.locked, t.flight.unlocked)} on={ship.exteriorLocked && known("exteriorLocked")} warn={!ship.exteriorLocked && known("exteriorLocked")} testId="act-exterior-lock" onClick={() => trigger("v_doors_lock_toggle")} />
                 <DeckTile label={L.atc} icon="atc" state={atcSent ? L.atcSent : atcLanded === null ? LIVE_DASH : atcLanded ? L.atcTakeoff : L.atcLanding} on={atcSent} testId="act-atc" onClick={requestAtc} />
                 <DeckTile label={L.vtol} icon="vtol" state={showBool(liveView, liveSeen, "vtolOn", ship.vtolOn, t.flight.on, t.flight.off)} on={ship.vtolOn && known("vtolOn")} testId="act-vtol" onClick={() => trigger("v_toggle_vtol")} />
-                <DeckTile label={L.quantum} icon="quantum" state={known("quantum") ? qtText : LIVE_DASH} on={ship.quantum !== "READY" && known("quantum")} testId="act-quantum" onClick={() => trigger("v_quantum_engage")} />
-                <DeckTile label={L.ping} icon="ping" state="SCAN" testId="act-ping" onClick={() => trigger("v_radar_ping_hold")} />
                 <DeckTile label={L.mobi} icon="mobi" state="F1" testId="act-mobiglas" onClick={() => trigger("pc_mobiglas")} />
-                <DeckTile label={L.autopilot} icon="autopilot" state={showBool(liveView, liveSeen, "cruiseOn", ship.cruiseOn, t.flight.on, t.flight.off)} on={ship.cruiseOn && known("cruiseOn")} testId="act-autopilot-ship" onClick={toggleCruise} />
               </div>
             ) : null}
 
@@ -1373,17 +1691,45 @@ export function FlightPage() {
                   <DeckTile label={L.sysQuantum} icon="quantum" state={railStatus("quantum").label} on={railStatus("quantum").on} testId="rail-toggle-quantum" onClick={() => railToggle("quantum")} />
                   <DeckTile label={L.power} icon="power" state={showBool(liveView, liveSeen, "powerOn", ship.powerOn, t.flight.on, t.flight.off)} on={ship.powerOn && known("powerOn")} warn={!ship.powerOn && known("powerOn")} testId="act-power" onClick={() => trigger("v_power_toggle")} />
                 </div>
-                {/* v1.2.13: power distribution by single key press (defaults F5/F6/F7 +1, Alt+F5..F7 -1, F8 reset). */}
+                {/* v1.2.14: 3 vertical spring-loaded (MOM)-0-(MOM) power distribution toggles + Поровну */}
                 <div className="deck-pdist" data-testid="power-distribution">
-                  <span className="deck-pdist-lbl mono">{L.pdistTitle}</span>
-                  <div className="deck-grid cols-4">
-                    <DeckTile label={L.pdistWeapons} icon="weapons" state="+" testId="pkey-weapons" onClick={() => sendKey("power_weapons")} />
-                    <DeckTile label={L.pdistEngines} icon="engines" state="+" testId="pkey-engines" onClick={() => sendKey("power_engines")} />
-                    <DeckTile label={L.pdistShields} icon="shieldBal" state="+" testId="pkey-shields" onClick={() => sendKey("power_shields")} />
-                    <DeckTile label={L.pdistReset} icon="power" state="=" testId="pkey-reset" onClick={() => sendKey("power_reset")} />
-                    <DeckTile label={L.pdistWeapons} icon="weapons" state="−" testId="pkey-weapons-dec" onClick={() => sendKey("power_weapons_dec")} />
-                    <DeckTile label={L.pdistEngines} icon="engines" state="−" testId="pkey-engines-dec" onClick={() => sendKey("power_engines_dec")} />
-                    <DeckTile label={L.pdistShields} icon="shieldBal" state="−" testId="pkey-shields-dec" onClick={() => sendKey("power_shields_dec")} />
+                  <div className="deck-pdist-head">
+                    <span className="deck-pdist-lbl mono">{L.pdistTitle}</span>
+                    <button type="button" className="pkey-reset-btn mono" data-testid="pkey-reset" onClick={() => sendKey("power_reset")}>
+                      <DeckIcon name="power" /> <span>{L.pdistReset}</span>
+                    </button>
+                  </div>
+                  <div className="pdist-toggles-row" data-testid="power-toggles-row">
+                    <PowerMomentaryToggle
+                      label={L.sysWeapons}
+                      icon="weapons"
+                      tone="weapons"
+                      testId="ptoggle-weapons"
+                      upTestId="pkey-weapons"
+                      downTestId="pkey-weapons-dec"
+                      onUp={() => sendKey("power_weapons")}
+                      onDown={() => sendKey("power_weapons_dec")}
+                    />
+                    <PowerMomentaryToggle
+                      label={L.sysEngines}
+                      icon="engines"
+                      tone="engines"
+                      testId="ptoggle-engines"
+                      upTestId="pkey-engines"
+                      downTestId="pkey-engines-dec"
+                      onUp={() => sendKey("power_engines")}
+                      onDown={() => sendKey("power_engines_dec")}
+                    />
+                    <PowerMomentaryToggle
+                      label={L.sysShields}
+                      icon="shieldBal"
+                      tone="shields"
+                      testId="ptoggle-shields"
+                      upTestId="pkey-shields"
+                      downTestId="pkey-shields-dec"
+                      onUp={() => sendKey("power_shields")}
+                      onDown={() => sendKey("power_shields_dec")}
+                    />
                   </div>
                 </div>
                 <div className="deck-hazard" data-testid="hazard-zone">
@@ -1399,7 +1745,13 @@ export function FlightPage() {
 
             {deckGroup === "luna" ? (
               <div className="deck-luna">
-                <DeckTile label={voiceOn ? t.flight.voiceOn : t.flight.voiceOff} icon="voice" state={voiceOn ? t.flight.on : t.flight.off} on={voiceOn} testId="luna-voice-toggle" onClick={() => setVoiceOn((v) => !v)} />
+                <div className="deck-luna-controls">
+                  <DeckTile label={voiceOn ? t.flight.voiceOn : t.flight.voiceOff} icon="voice" state={voiceOn ? t.flight.on : t.flight.off} on={voiceOn} testId="luna-voice-toggle" onClick={toggleLunaVoice} />
+                  <div className="deck-luna-quick">
+                    <button type="button" className="mfd-chip-btn" data-testid="luna-voice-test" onClick={() => playLunaClip("voice_on", { force: true })}>{L.lunaVoiceTest}</button>
+                    <button type="button" className="mfd-chip-btn crit" data-testid="luna-missile-test" onClick={triggerTestMissileAlert}>{L.lunaMissileTest}</button>
+                  </div>
+                </div>
                 <div className="mfd-luna-feed deck-luna-feed">
                   {alerts.slice(0, 4).map((a) => (
                     <div key={a.id} className={"luna-msg is-" + a.level}>
@@ -1586,6 +1938,14 @@ const V12 = {
     demo: "DEMO",
     qtDest: "ТОЧКА КВАНТА",
     cmNote: "Отстрел ловушек SC 5.0 API не передаёт — показан остаток",
+    wifiHint: "Проверь, что на телефоне включён Wi-Fi (та же сеть, что у ПК)",
+    lunaVoiceTest: "Тест голоса",
+    lunaMissileTest: "Тест тревоги",
+    missileLockTitle: "РАКЕТНЫЙ ЗАХВАТ!",
+    missileIncomingTitle: "ПУСК РАКЕТЫ!",
+    missileBtnDecoy: "ЛОВУШКИ",
+    missileBtnNoise: "ПОМЕХИ",
+    missileHide: "Скрыть",
   },
   en: {
     settings: "Settings",
@@ -1683,6 +2043,14 @@ const V12 = {
     demo: "DEMO",
     qtDest: "QT TARGET",
     cmNote: "SC 5.0 API does not expose countermeasure launch — remaining count shown",
+    wifiHint: "Check that Wi-Fi is on (same network as your PC)",
+    lunaVoiceTest: "Test voice",
+    lunaMissileTest: "Test alert",
+    missileLockTitle: "MISSILE LOCK!",
+    missileIncomingTitle: "MISSILE INCOMING!",
+    missileBtnDecoy: "DECOYS",
+    missileBtnNoise: "NOISE",
+    missileHide: "Hide",
   },
 } as const;
 
@@ -2044,5 +2412,146 @@ function ModeSwitcher({ labels }: { labels: { flight: string; mining: string; sa
         </a>
       ))}
     </nav>
+  );
+}
+
+/**
+ * v1.2.14: 3-position spring-loaded momentary toggle switch (MOM)-0-(MOM).
+ * Tap upper half OR swipe up -> +1 key press, lever snaps up and springs back to center.
+ * Tap lower half OR swipe down -> -1 key press, lever snaps down and springs back to center.
+ * Strictly 1 action per 1 tap/swipe (no auto-repeat or macros).
+ */
+function PowerMomentaryToggle({
+  label,
+  icon,
+  tone,
+  testId,
+  upTestId,
+  downTestId,
+  onUp,
+  onDown,
+}: {
+  label: string;
+  icon: DeckIconName;
+  tone: "weapons" | "engines" | "shields";
+  testId: string;
+  upTestId: string;
+  downTestId: string;
+  onUp: () => void;
+  onDown: () => void;
+}) {
+  const [pos, setPos] = useState<"up" | "center" | "down">("center");
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const startYRef = useRef<number>(0);
+  const midYRef = useRef<number>(0);
+  const firedRef = useRef<boolean>(false);
+  const activePointerRef = useRef<number | null>(null);
+  const suppressClickUntilRef = useRef<number>(0);
+  const springTimerRef = useRef<number | null>(null);
+
+  function fire(dir: "up" | "down") {
+    setPos(dir);
+    try { navigator.vibrate?.(18); } catch { /* ignore */ }
+    if (dir === "up") onUp();
+    else onDown();
+    if (springTimerRef.current !== null) window.clearTimeout(springTimerRef.current);
+    springTimerRef.current = window.setTimeout(() => {
+      setPos("center");
+      springTimerRef.current = null;
+    }, 220);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (springTimerRef.current !== null) window.clearTimeout(springTimerRef.current);
+    };
+  }, []);
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    activePointerRef.current = e.pointerId;
+    startYRef.current = e.clientY;
+    midYRef.current = rect.top + rect.height / 2;
+    firedRef.current = false;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (activePointerRef.current !== e.pointerId || firedRef.current) return;
+    const dy = e.clientY - startYRef.current;
+    if (Math.abs(dy) >= 14) {
+      firedRef.current = true;
+      suppressClickUntilRef.current = Date.now() + 400;
+      fire(dy < 0 ? "up" : "down");
+    }
+  }
+
+  function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (activePointerRef.current !== e.pointerId) return;
+    activePointerRef.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (!firedRef.current) {
+      firedRef.current = true;
+      suppressClickUntilRef.current = Date.now() + 400;
+      fire(e.clientY <= midYRef.current ? "up" : "down");
+    }
+  }
+
+  function onPointerCancel(e: React.PointerEvent<HTMLDivElement>) {
+    if (activePointerRef.current !== e.pointerId) return;
+    activePointerRef.current = null;
+    firedRef.current = false;
+  }
+
+  return (
+    <div className={"pdist-toggle is-" + tone + " pos-" + pos} data-testid={testId} data-pos={pos}>
+      <div className="pdist-toggle-lbl">
+        <DeckIcon name={icon} />
+        <span>{label}</span>
+      </div>
+      <div
+        ref={trackRef}
+        className="pdist-toggle-housing"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+      >
+        <button
+          type="button"
+          className="pdist-zone is-up mono"
+          data-testid={upTestId}
+          aria-label={label + " +"}
+          onClick={() => {
+            if (Date.now() < suppressClickUntilRef.current) return;
+            fire("up");
+          }}
+        >
+          <span>+</span>
+        </button>
+        <div className="pdist-slot" aria-hidden="true">
+          <i className="pdist-tick is-top" />
+          <i className="pdist-tick is-mid" />
+          <i className="pdist-tick is-bot" />
+          <div className="pdist-lever">
+            <i className="pdist-lever-led" />
+          </div>
+        </div>
+        <button
+          type="button"
+          className="pdist-zone is-down mono"
+          data-testid={downTestId}
+          aria-label={label + " -"}
+          onClick={() => {
+            if (Date.now() < suppressClickUntilRef.current) return;
+            fire("down");
+          }}
+        >
+          <span>−</span>
+        </button>
+      </div>
+    </div>
   );
 }

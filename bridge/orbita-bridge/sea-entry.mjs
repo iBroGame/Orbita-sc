@@ -15,7 +15,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 
-export const BRIDGE_VERSION = "1.2.13";
+export const BRIDGE_VERSION = "1.2.14";
 const MANIFEST_URL = process.env.ORBITA_UPDATE_MANIFEST || "https://office.aibrogame.com/orbita-bridge.json";
 const ALLOWED_HOSTS = new Set(["office.aibrogame.com"]);
 const UPDATE_INTERVAL_MS = 6 * 60 * 60 * 1000;
@@ -264,6 +264,7 @@ async function main() {
     else if (a === "--port" && args[i + 1]) opts.port = Number(args[++i]);
     else if (a === "--hz" && args[i + 1]) opts.hz = Number(args[++i]);
     else if (a === "--pin" && args[i + 1]) opts.pin = args[++i];
+    else if (a === "--reset-pin") opts.resetPin = true;
     else if (a === "--grpc-target" && args[i + 1]) opts.grpcTarget = args[++i];
     else if (a === "--passphrase" && args[i + 1]) opts.passphrase = args[++i];
     else if (a === "--sc-dir" && args[i + 1]) opts.scRoots = [args[++i]];

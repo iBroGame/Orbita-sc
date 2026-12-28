@@ -882,3 +882,183 @@
 .deck-pdist-lbl { font-size: 9.5px; letter-spacing: 0.14em; color: #8fd3ff; }
 .deck-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .deck-pdist .deck-tile { min-height: 64px; }
+
+/* ===== v1.2.14: Vertical spring-loaded power toggles (MOM)-0-(MOM) ===== */
+.deck-pdist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pkey-reset-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 4px;
+  border: 1px solid rgba(94, 200, 255, 0.35);
+  background: linear-gradient(180deg, rgba(24, 42, 60, 0.9), rgba(10, 18, 28, 0.95));
+  color: #bce6ff; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; cursor: pointer;
+}
+.pkey-reset-btn svg { width: 13px; height: 13px; }
+.pkey-reset-btn:active { transform: translateY(1px); border-color: var(--mfd-accent); color: #fff; }
+
+.pdist-toggles-row {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.pdist-toggle {
+  --pt-accent: var(--mfd-accent, #28d7ff);
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 7px 6px 8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.95), rgba(8, 14, 21, 0.98));
+  border: 1px solid rgba(94, 200, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.4);
+  user-select: none; -webkit-user-select: none;
+}
+.pdist-toggle.is-weapons { --pt-accent: #ff8a3d; }
+.pdist-toggle.is-engines { --pt-accent: #28d7ff; }
+.pdist-toggle.is-shields { --pt-accent: #52a8ff; }
+
+.pdist-toggle-lbl {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; color: var(--mfd-ink, #dff6ff);
+  white-space: nowrap;
+}
+.pdist-toggle-lbl svg { width: 13px; height: 13px; color: var(--pt-accent); }
+
+.pdist-toggle-housing {
+  position: relative;
+  width: 100%; max-width: 86px; height: 98px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #050a10 0%, #0b141e 50%, #050a10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.85), inset 0 -4px 10px rgba(0, 0, 0, 0.85);
+  display: flex; flex-direction: column; justify-content: space-between;
+  touch-action: none;
+  overflow: hidden;
+  cursor: pointer;
+}
+.pdist-zone {
+  position: relative; z-index: 2;
+  flex: 1; width: 100%; border: 0; background: transparent; padding: 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  color: rgba(215, 240, 255, 0.55); font-size: 14px; font-weight: 800; line-height: 1;
+  cursor: pointer;
+}
+.pdist-zone.is-up { padding-top: 6px; }
+.pdist-zone.is-down { align-items: flex-end; padding-bottom: 6px; }
+.pdist-toggle.pos-up .pdist-zone.is-up { color: var(--pt-accent); text-shadow: 0 0 10px var(--pt-accent); }
+.pdist-toggle.pos-down .pdist-zone.is-down { color: #ff5b6b; text-shadow: 0 0 10px #ff5b6b; }
+
+.pdist-slot {
+  position: absolute; inset: 14px 50% 14px 50%; width: 14px; margin-left: -7px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #020508, #08111a 50%, #020508);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+  pointer-events: none; z-index: 1;
+}
+.pdist-tick {
+  position: absolute; left: -14px; right: -14px; height: 1px;
+  background: rgba(143, 211, 255, 0.18);
+}
+.pdist-tick.is-top { top: 8px; }
+.pdist-tick.is-mid { top: 50%; background: rgba(143, 211, 255, 0.35); }
+.pdist-tick.is-bot { bottom: 8px; }
+
+.pdist-lever {
+  position: absolute; left: 50%; top: 50%;
+  width: 44px; height: 26px; margin-left: -22px; margin-top: -13px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.09) 0px, rgba(255,255,255,0.09) 2px, rgba(0,0,0,0.22) 2px, rgba(0,0,0,0.22) 4px),
+    linear-gradient(180deg, #33485c 0%, #1d2b38 52%, #111a24 100%);
+  border: 1px solid rgba(180, 224, 255, 0.32);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  display: flex; align-items: center; justify-content: center;
+  transform: translateY(0);
+  transition: transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1), border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.pdist-lever-led {
+  width: 24px; height: 3px; border-radius: 2px;
+  background: var(--pt-accent);
+  box-shadow: 0 0 8px var(--pt-accent);
+  opacity: 0.75;
+}
+.pdist-toggle.pos-up .pdist-lever {
+  transform: translateY(-20px);
+  border-color: var(--pt-accent);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.8), 0 0 12px color-mix(in srgb, var(--pt-accent) 45%, transparent);
+}
+.pdist-toggle.pos-up .pdist-lever-led { opacity: 1; }
+.pdist-toggle.pos-down .pdist-lever {
+  transform: translateY(20px);
+  border-color: #ff5b6b;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.8), 0 0 12px rgba(255, 91, 107, 0.45);
+}
+.pdist-toggle.pos-down .pdist-lever-led { background: #ff5b6b; box-shadow: 0 0 8px #ff5b6b; opacity: 1; }
+
+/* ===== v1.2.14: Wi-Fi hint banner ===== */
+.ck-wifi-hint {
+  margin: 4px 0 6px; padding: 6px 10px; border-radius: 5px;
+  background: rgba(255, 176, 32, 0.14);
+  border: 1px solid rgba(255, 176, 32, 0.48);
+  color: #ffd788; font-size: 11px; line-height: 1.35; text-align: center;
+}
+.ck-wifi-hint.is-inline { margin: 6px 0 2px; text-align: left; }
+
+/* ===== v1.2.14: Luna tab controls ===== */
+.deck-luna-controls { display: flex; flex-direction: column; gap: 6px; }
+.deck-luna-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* ===== v1.2.14: Big red pulsing missile countermeasure overlay ===== */
+@keyframes ckMissilePulse {
+  0%, 100% { box-shadow: 0 0 24px rgba(255, 42, 64, 0.55), inset 0 0 24px rgba(255, 42, 64, 0.25); border-color: rgba(255, 72, 92, 0.95); }
+  50% { box-shadow: 0 0 42px rgba(255, 42, 64, 0.92), inset 0 0 36px rgba(255, 42, 64, 0.45); border-color: #ff9aa4; }
+}
+.ck-missile-overlay {
+  position: fixed; inset: 0; z-index: 950;
+  background: rgba(28, 4, 8, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.ck-missile-card {
+  width: 100%; max-width: 370px;
+  padding: 16px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(48, 8, 14, 0.97), rgba(22, 4, 8, 0.99));
+  border: 2px solid #ff485c;
+  animation: ckMissilePulse 0.9s ease-in-out infinite;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ck-missile-head {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+}
+.ck-missile-title {
+  font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: #ff6b7a;
+  text-shadow: 0 0 14px rgba(255, 52, 74, 0.8);
+}
+.ck-missile-counts {
+  font-size: 12px; color: #ffd4d9; letter-spacing: 0.06em;
+}
+.ck-missile-decoy-btn {
+  width: 100%; min-height: 112px; border-radius: 10px;
+  border: 2px solid #ff9aa4;
+  background: linear-gradient(180deg, #ff2a40 0%, #c80e24 65%, #960618 100%);
+  box-shadow: 0 8px 26px rgba(255, 30, 56, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  color: #fff; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.ck-missile-decoy-btn:active { transform: scale(0.97); filter: brightness(1.12); }
+.ck-missile-btn-main { font-size: 28px; font-weight: 900; letter-spacing: 0.12em; }
+.ck-missile-btn-sub { font-size: 13px; color: rgba(255, 235, 238, 0.92); }
+.ck-missile-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ck-missile-noise-btn {
+  min-height: 58px; border-radius: 8px; padding: 8px 14px;
+  border: 1.5px solid rgba(255, 176, 32, 0.85);
+  background: linear-gradient(180deg, rgba(165, 92, 10, 0.95), rgba(98, 52, 4, 0.98));
+  color: #fff3d6; font-size: 16px; font-weight: 800; letter-spacing: 0.08em;
+  display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+}
+.ck-missile-noise-btn:active { transform: scale(0.98); }
+.ck-missile-noise-btn small { font-size: 12px; opacity: 0.9; }
+.ck-missile-hide-btn {
+  min-height: 58px; padding: 0 14px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 28, 36, 0.85); color: #cbd8e6;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}

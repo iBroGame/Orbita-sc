@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const bridgeVersion = "1.2.13"
+const bridgeVersion = "1.2.14"
 
 // launchOptions is the parsed command line of OrbitaBridge.exe.
 type launchOptions struct {
@@ -48,6 +48,8 @@ func parseArgs(args []string) launchOptions {
 			o.Help = true
 		case "--tray", "--quiet":
 			// default behaviour, accepted for compatibility
+		case "--reset-pin":
+			o.Forward = append(o.Forward, "--reset-pin")
 		default:
 			if valueFlags[key] && i+1 < len(args) {
 				val := args[i+1]

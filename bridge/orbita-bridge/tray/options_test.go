@@ -66,3 +66,11 @@ func TestAutostartCommandQuoting(t *testing.T) {
 		t.Fatalf("plain = %s", got)
 	}
 }
+
+func TestParseArgsResetPin(t *testing.T) {
+	o := parseArgs([]string{"--reset-pin", "--port", "2943"})
+	want := []string{"server.mjs", "--quiet", "--reset-pin", "--port", "2943"}
+	if got := o.nodeArgs(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("nodeArgs = %v, want %v", got, want)
+	}
+}

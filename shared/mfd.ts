@@ -405,3 +405,82 @@ export function keyResultText(command: string, status: string, lang: string): st
       return `${command}: ${status}`;
   }
 }
+
+
+// ===== v1.2.14: Wi-Fi hint & Luna offline voice pack =====
+export function isPrivateLanHost(raw: string): boolean {
+  const s = String(raw || "").trim();
+  const m = s.match(/(?:^|\/|\b)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:[:/]|$)/);
+  if (!m) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  if (a === 192 && b === 168) return true;
+  if (a === 10) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  return false;
+}
+
+export function shouldShowWifiHint(input: {
+  mode: "demo" | "bridge";
+  status: string;
+  wsUrl: string;
+  connectionType?: string | null;
+  failedAttempts: number;
+}): boolean {
+  if (input.mode !== "bridge" || input.status === "connected") return false;
+  if (input.connectionType === "cellular") return true;
+  return input.failedAttempts >= 1 && isPrivateLanHost(input.wsUrl);
+}
+
+export const LUNA_VOICE_KEYS = [
+  "voice_on",
+  "bridge_connected",
+  "bridge_lost",
+  "power_on",
+  "power_off",
+  "missile_lock",
+  "missile_incoming",
+  "cm_decoy",
+  "cm_noise",
+  "cm_low",
+  "cm_empty",
+  "shields_low",
+  "shields_down",
+  "shields_full",
+  "hull_warn",
+  "hull_crit",
+  "under_attack",
+  "mode_scm",
+  "mode_nav",
+  "autopilot_on",
+  "autopilot_off",
+  "coupled_off",
+  "coupled_on",
+  "vtol_on",
+  "vtol_off",
+  "gear_down",
+  "gear_up",
+  "atc_landing",
+  "doors_toggle",
+  "lights_on",
+  "lights_off",
+  "qt_spool",
+  "qt_ready",
+  "qt_engaged",
+  "fuel_low",
+  "qfuel_low",
+  "power_balanced",
+  "power_weapons",
+  "power_shields",
+  "power_engines",
+  "radar_ping",
+  "vitals_low",
+  "ship_destroyed",
+] as const;
+
+export type LunaVoiceKey = (typeof LUNA_VOICE_KEYS)[number];
+
+export function lunaClipUrl(lang: string, key: LunaVoiceKey): string {
+  const folder = lang === "ru" ? "ru" : "en";
+  return `./audio/luna/${folder}/${key}.mp3`;
+}

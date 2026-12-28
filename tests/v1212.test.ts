@@ -36,7 +36,8 @@ describe("v1.2.12 Systems tab", () => {
   });
   it("v1.2.13: repair is a key press of the player's binding, not an invented API action", () => {
     expect(flight).not.toContain('trigger("repair_all")');
-    expect(flight).toContain('sendKey("repair_all")');
+    // v1.2.14: repair button hidden from UI until CIG exposes the binding in SC menu (bridge keeps repair_all).
+    expect(flight).not.toContain('data-testid="pkey-repair"');
   });
 });
 

@@ -14,7 +14,7 @@ import { Sc50GrpcClient } from "./grpc-client.mjs";
 import { Sc50DemoSimulator } from "./demo-sim.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const BRIDGE_VERSION = "1.2.13";
+export const BRIDGE_VERSION = "1.2.14";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -30,18 +30,87 @@ const MIME_TYPES = {
   ".webmanifest": "application/manifest+json",
 };
 
-function getLanIps() {
-  const ips = [];
-  const ifaces = os.networkInterfaces();
-  for (const list of Object.values(ifaces)) {
+const VIRTUAL_IFACE_RE = /(wsl|hyper-?v|vethernet|docker|wireguard|\bwg\d*\b|tailscale|zerotier|\btap\b|\btun\b|radmin|hamachi|virtualbox|vbox|vmware|vmnet|loopback|nordlynx|proton|mullvad|openvpn|cisco|anyconnect|outline|v2ray|sing-box|clash|\butun)/i;
+const PHYSICAL_IFACE_RE = /(wi-?fi|wlan|ethernet|беспроводн)/i;
+
+function isCgnat100(ip) {
+  const p = ip.split(".").map(Number);
+  return p[0] === 100 && p[1] >= 64 && p[1] <= 127;
+}
+
+function isRfc1918_172(ip) {
+  const p = ip.split(".").map(Number);
+  return p[0] === 172 && p[1] >= 16 && p[1] <= 31;
+}
+
+/**
+ * Prioritize real home Wi-Fi/Ethernet LAN IPs (192.168.x.x first) and push
+ * virtual/VPN adapters (WSL, Hyper-V, Docker, WireGuard, Tailscale, Radmin, etc.) to the end.
+ */
+export function selectLanIps(ifaces) {
+  const scored = [];
+  for (const [name, list] of Object.entries(ifaces || {})) {
     if (!list) continue;
+    const isVirtual = VIRTUAL_IFACE_RE.test(name);
+    const isPhysical = !isVirtual && PHYSICAL_IFACE_RE.test(name);
     for (const addr of list) {
-      if (addr.family === "IPv4" && !addr.internal) {
-        ips.push(addr.address);
-      }
+      if (!addr || (addr.family !== "IPv4" && addr.family !== 4) || addr.internal) continue;
+      const ip = String(addr.address || "");
+      if (!ip) continue;
+      let score;
+      if (ip.startsWith("169.254.")) score = 50;
+      else if (isCgnat100(ip)) score = 40;
+      else if (isVirtual) score = ip.startsWith("192.168.") ? 30 : 35;
+      else if (ip.startsWith("192.168.")) score = 0;
+      else if (ip.startsWith("10.")) score = 10;
+      else if (isRfc1918_172(ip)) score = 15;
+      else score = 20;
+      if (isPhysical && score < 30) score -= 2;
+      scored.push({ ip, score });
     }
   }
-  return ips.length > 0 ? ips : ["127.0.0.1"];
+  scored.sort((a, b) => a.score - b.score);
+  const out = [];
+  for (const item of scored) {
+    if (!out.includes(item.ip)) out.push(item.ip);
+  }
+  return out.length > 0 ? out : ["127.0.0.1"];
+}
+
+function getLanIps() {
+  return selectLanIps(os.networkInterfaces());
+}
+
+export function defaultPinPath() {
+  const base = process.env.LOCALAPPDATA || path.join(os.homedir(), ".orbita-bridge");
+  return path.join(base, "OrbitaBridge", "pin.txt");
+}
+
+/**
+ * Load persistent PIN from %LOCALAPPDATA%\OrbitaBridge\pin.txt or generate & save once.
+ * Explicit --pin overrides without overwriting pin.txt; --reset-pin rotates pin.txt.
+ */
+export function loadOrCreatePin({ explicitPin, pinFile, resetPin } = {}) {
+  if (explicitPin && String(explicitPin).trim()) {
+    return String(explicitPin).trim().toUpperCase();
+  }
+  const target = pinFile || process.env.ORBITA_PIN_FILE || defaultPinPath();
+  if (!resetPin) {
+    try {
+      const existing = fs.readFileSync(target, "utf8").trim().toUpperCase();
+      if (/^[A-Z0-9]{4,16}$/.test(existing)) return existing;
+    } catch {
+      // not created yet
+    }
+  }
+  const fresh = crypto.randomBytes(3).toString("hex").toUpperCase();
+  try {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, fresh + "\n", "utf8");
+  } catch {
+    // read-only environment fallback
+  }
+  return fresh;
 }
 
 function isLoopback(remoteAddress) {
@@ -74,7 +143,7 @@ export async function startBridge(options = {}) {
   const demoMode = Boolean(options.demo);
   const hz = Math.max(1, Math.min(20, Number(options.hz ?? 10)));
   const minIntervalMs = Math.floor(1000 / hz);
-  const pin = String(options.pin || crypto.randomBytes(3).toString("hex").toUpperCase());
+  const pin = loadOrCreatePin({ explicitPin: options.pin, pinFile: options.pinFile, resetPin: Boolean(options.resetPin) });
   const publicDir = options.publicDir || process.env.ORBITA_PUBLIC_DIR || path.join(__dirname, "public");
   const configPath = options.configPath || process.env.ORBITA_CONFIG_PATH || path.join(__dirname, "bridge.config.json");
   const quiet = Boolean(options.quiet);
@@ -561,6 +630,7 @@ if (isMain) {
     else if (a === "--port" && args[i + 1]) opts.port = Number(args[++i]);
     else if (a === "--hz" && args[i + 1]) opts.hz = Number(args[++i]);
     else if (a === "--pin" && args[i + 1]) opts.pin = args[++i];
+    else if (a === "--reset-pin") opts.resetPin = true;
     else if (a === "--grpc-target" && args[i + 1]) opts.grpcTarget = args[++i];
     else if (a === "--passphrase" && args[i + 1]) opts.passphrase = args[++i];
     else if (a === "--sc-dir" && args[i + 1]) opts.scRoots = [args[++i]];

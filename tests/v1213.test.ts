@@ -19,7 +19,8 @@ describe("v1.2.13 key presses", () => {
     for (const id of ["pkey-weapons", "pkey-engines", "pkey-shields", "pkey-reset", "rail-toggle-shields", "rail-toggle-engines"]) {
       expect(flight).toContain(id);
     }
-    expect(flight).toContain('data-testid="pkey-repair"');
+    // v1.2.14: repair button hidden from UI; bridge keeps repair_all whitelisted.
+    expect(server).toContain('"repair_all"');
   });
   it("bridge accepts only whitelisted key commands", () => {
     expect(server).toContain('msg?.type === "PressKey"');
