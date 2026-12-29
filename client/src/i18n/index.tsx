@@ -36,6 +36,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
+    try {
+      window.OrbitaNative?.setUiLang?.(next);
+    } catch {
+      /* not running inside the APK */
+    }
   };
   useEffect(() => {
     document.documentElement.lang = lang;

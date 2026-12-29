@@ -980,6 +980,7 @@ export const en = {
     supportTitle: "Support the project",
     supportText: "Orbita is completely free: every feature is open to everyone, with no paid restrictions. If you find the app useful, you can voluntarily support development on Boosty. It is a community thank-you, not a payment for access.",
     supportBtn: "Support on Boosty",
+    checkUpdates: "Check for updates",
     offlineTitle: "Offline",
     offline: "The installed app keeps the shell and the calculators. Trade and the language-model fit need a network; without one, trade uses the snapshot and the fit advisor uses the built-in optimizer.",
   },

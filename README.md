@@ -69,10 +69,12 @@ Orbita полностью бесплатна: все функции открыт
 ```bash
 npm install
 npm run build
-./build-apk.sh 1.2.14    # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
+./build-apk.sh 1.2.15    # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
 ```
 
 Подпись берётся из файла вне репозитория (`<path-to-keystore.env>` по умолчанию, см. `android-app/app/build.gradle.kts`). Никогда не коммитьте keystore и пароли.
+
+**Обновление внутри приложения (с 1.2.15).** APK при запуске (не чаще раза в ~6 часов) проверяет https://office.aibrogame.com/orbita-apk.json и, если вышла новая версия, спрашивает «Доступна версия X. Обновить?». По кнопке «Обновить» приложение скачивает APK, сверяет SHA-256 и открывает системный установщик Android — установку всегда подтверждает пользователь. Проверить вручную: «О приложении» → «Проверить обновления». Версию 1.2.14 и старше нужно один раз обновить вручную, скачав APK из [последнего релиза](https://github.com/iBroGame/Orbita-sc/releases/latest).
 
 ## Разработка
 
@@ -112,6 +114,8 @@ Download the **latest version** from the release page: [latest Orbita release](h
 3. The bridge starts in the tray and shows a window with a QR code and a PIN (port 2943). Left-click the tray icon to show the QR code again.
 4. In the Orbita app, scan the QR code or enter the PIN to pair the phone with the PC (both on the same home network).
 5. The bridge updates itself: on launch it checks the version and downloads the latest one.
+
+**In-app updates (since 1.2.15).** On launch (at most once per ~6 hours) the APK checks https://office.aibrogame.com/orbita-apk.json and, if a newer version exists, asks "Version X is available. Update?". "Update" downloads the APK, verifies its SHA-256 and opens the Android system installer — the user always confirms the installation. Manual check: About → "Check for updates". Version 1.2.14 and older must be updated once manually by downloading the APK from the [latest release](https://github.com/iBroGame/Orbita-sc/releases/latest).
 
 ## iPhone / iPad (iOS)
 

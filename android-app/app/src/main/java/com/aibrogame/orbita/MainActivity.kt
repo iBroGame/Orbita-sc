@@ -20,6 +20,7 @@ import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private lateinit var updater: AppUpdater
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +52,17 @@ class MainActivity : AppCompatActivity() {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             addJavascriptInterface(OrbitaBridge(this@MainActivity), "OrbitaNative")
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) {
+                    super.onPageFinished(view, url)
+                    // Remember the language chosen inside the app so native update dialogs match it.
+                    view.evaluateJavascript(
+                        "(function(){try{return localStorage.getItem('orbita.lang')||''}catch(e){return ''}})()"
+                    ) { value ->
+                        val lang = value?.trim('"')
+                        if (::updater.isInitialized) updater.rememberLang(lang)
+                    }
+                }
+
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: WebResourceRequest
@@ -77,6 +89,10 @@ class MainActivity : AppCompatActivity() {
             loadUrl("http://appassets.androidplatform.net/")
         }
         setContentView(webView)
+
+        // v1.2.15: in-app update check (at most once per ~6 h).
+        updater = AppUpdater(this)
+        updater.onAppStart()
     }
 
     @Deprecated("Deprecated in Java")
@@ -98,6 +114,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemUI()
+        if (::updater.isInitialized) updater.onResume()
         if (::webView.isInitialized) {
             webView.keepScreenOn = true
             webView.onResume()
@@ -124,7 +141,7 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    class OrbitaBridge(private val ctx: Context) {
+    inner class OrbitaBridge(private val ctx: Context) {
         @JavascriptInterface
         fun vibrate(ms: Long) {
             @Suppress("DEPRECATION")
@@ -140,5 +157,16 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun getPlatform(): String = "android-apk"
+
+        /** v1.2.15: manual «Проверить обновления» from the About page. */
+        @JavascriptInterface
+        fun checkForUpdates(lang: String?) {
+            runOnUiThread { if (::updater.isInitialized) updater.checkManually(lang) }
+        }
+
+        @JavascriptInterface
+        fun setUiLang(lang: String?) {
+            if (::updater.isInitialized) updater.rememberLang(lang)
+        }
     }
 }

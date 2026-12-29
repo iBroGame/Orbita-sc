@@ -20,8 +20,8 @@ android {
         applicationId = "com.aibrogame.orbita"
         minSdk = 24
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.2.14"
+        versionCode = 17
+        versionName = "1.2.15"
     }
 
     signingConfigs {
