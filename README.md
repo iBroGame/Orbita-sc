@@ -72,7 +72,7 @@ Linux / macOS: `sha256sum orbita-bridge.exe`. Android: сравнить можн
 
 ### Сборка из исходников
 
-Весь код открыт (лицензия MIT), поэтому мост и приложение можно собрать самому и сравнить поведение с готовыми файлами.
+Весь код открыт (некоммерческая лицензия PolyForm Noncommercial 1.0.0: собирать и менять для себя можно, продавать нельзя), поэтому мост и приложение можно собрать самому и сравнить поведение с готовыми файлами.
 
 **ПК-мост (Node.js 20+):**
 
@@ -326,6 +326,8 @@ Orbita is completely free and every feature is open to everyone. If you want to 
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+PolyForm Noncommercial 1.0.0 — see [LICENSE](LICENSE). You may use, study, build and modify Orbita for yourself and any noncommercial purpose; selling it, its builds or modified versions, or other commercial use requires the author's written permission. Releases up to and including v1.2.15 were published under MIT.
+
+Лицензия PolyForm Noncommercial 1.0.0: собирать, изучать и менять «Орбиту» для себя можно, продавать её или её сборки нельзя без письменного разрешения автора. Релизы до v1.2.15 включительно выходили под MIT.
 
 **Disclaimer:** This is an unofficial Star Citizen fan project, not affiliated with Cloud Imperium Games. Star Citizen®, Roberts Space Industries® and Cloud Imperium® are registered trademarks of Cloud Imperium Rights LLC / Cloud Imperium Rights Ltd.
