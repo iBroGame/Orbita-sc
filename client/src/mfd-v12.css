@@ -1062,3 +1062,237 @@
   background: rgba(20, 28, 36, 0.85); color: #cbd8e6;
   font-size: 12px; font-weight: 600; cursor: pointer;
 }
+
+/* ===== Dual-Brain Live Voice Conversation with Luna ===== */
+.luna-voice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(56, 214, 245, 0.32);
+  background: rgba(8, 22, 34, 0.72);
+}
+.luna-voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.luna-brain-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(56, 214, 245, 0.35);
+  background: rgba(56, 214, 245, 0.1);
+  color: #8eeeff;
+}
+.luna-brain-pill.is-fast {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #7df7c5;
+}
+.luna-brain-pill.is-ready {
+  cursor: pointer;
+  border-color: rgba(56, 214, 245, 0.55);
+  color: #9beeff;
+}
+.luna-brain-pill.is-thinking {
+  cursor: pointer;
+  border-color: rgba(255, 176, 32, 0.75);
+  background: rgba(255, 176, 32, 0.18);
+  color: #ffd788;
+}
+.luna-brain-pill.is-off {
+  cursor: pointer;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #9cb0c4;
+}
+.luna-mic-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 6px;
+}
+.luna-ptt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(56, 214, 245, 0.55);
+  background: linear-gradient(180deg, rgba(16, 62, 86, 0.9), rgba(10, 36, 52, 0.95));
+  color: #e6fbff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.luna-ptt-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.luna-ptt-btn.is-live {
+  border-color: #ff5b6b;
+  background: linear-gradient(180deg, rgba(165, 22, 42, 0.92), rgba(102, 12, 24, 0.96));
+  box-shadow: 0 0 14px rgba(255, 64, 86, 0.45);
+}
+.luna-mic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38d6f5;
+  box-shadow: 0 0 6px #38d6f5;
+}
+.luna-ptt-btn.is-live .luna-mic-dot {
+  background: #ff6b7a;
+  box-shadow: 0 0 10px #ff6b7a;
+}
+.luna-voice-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 10.5px;
+  color: #a9bfd4;
+}
+.luna-opt-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.luna-voice-hint {
+  font-size: 10.5px;
+  color: #8fa6bc;
+  line-height: 1.35;
+}
+.luna-interim {
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(56, 214, 245, 0.12);
+  border: 1px dashed rgba(56, 214, 245, 0.4);
+  color: #b8f4ff;
+}
+.luna-voice-err {
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(255, 72, 92, 0.16);
+  border: 1px solid rgba(255, 72, 92, 0.45);
+  color: #ffb0b9;
+}
+.luna-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.luna-prompt-chip {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(56, 214, 245, 0.28);
+  background: rgba(16, 40, 58, 0.72);
+  color: #cdefff;
+  cursor: pointer;
+}
+.luna-prompt-chip:hover {
+  border-color: rgba(56, 214, 245, 0.65);
+  background: rgba(22, 56, 82, 0.88);
+}
+.luna-text-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.luna-text-input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 214, 245, 0.32);
+  background: rgba(6, 14, 22, 0.88);
+  color: #e6f6ff;
+  font-size: 12px;
+}
+.luna-dialog-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.luna-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border-left: 2px solid rgba(56, 214, 245, 0.55);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+}
+.luna-turn.is-pilot {
+  border-left-color: rgba(255, 196, 76, 0.72);
+  background: rgba(255, 196, 76, 0.05);
+}
+.luna-turn.brain-slow {
+  border-left-color: #a78bfa;
+  background: rgba(167, 139, 250, 0.08);
+}
+.luna-turn.brain-notice {
+  border-left-color: rgba(255, 176, 32, 0.7);
+  color: #ffd788;
+}
+.luna-turn-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #8fa6bc;
+  flex-wrap: wrap;
+}
+.luna-turn-meta b {
+  color: #d6f2ff;
+}
+.luna-turn.is-pilot .luna-turn-meta b {
+  color: #ffe2a4;
+}
+.luna-tag {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.luna-tag.is-fast {
+  background: rgba(16, 185, 129, 0.18);
+  color: #7df7c5;
+}
+.luna-tag.is-slow {
+  background: rgba(167, 139, 250, 0.22);
+  color: #d8c7ff;
+}
+.luna-tag.is-act {
+  background: rgba(56, 214, 245, 0.2);
+  color: #9beeff;
+}
+.luna-turn-text {
+  line-height: 1.35;
+  color: #e6f4ff;
+}
+.luna-slow-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.luna-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

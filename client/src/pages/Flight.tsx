@@ -67,6 +67,9 @@ import {
 import { money } from "../format";
 import { ActionMapsImport, loadStoredBindings } from "../components/ActionMapsImport";
 import { HaulingChecklist } from "../components/HaulingChecklist";
+import { LunaVoicePanel, LunaSlowBrainSettings } from "../components/LunaVoicePanel";
+import { lunaAnyClipUrl, type LunaAnyClipKey, type LunaVoiceAction } from "@shared/lunaVoice";
+import { loadSlowBrainConfig, saveSlowBrainConfig, type SlowBrainConfig } from "../luna/slowBrain";
 import { useI18n } from "../i18n";
 
 type BridgeMode = "demo" | "bridge";
@@ -186,6 +189,11 @@ export function FlightPage() {
   voiceOnRef.current = voiceOn;
   const lunaAudioRef = useRef<HTMLAudioElement | null>(null);
   const lunaCooldownRef = useRef<Record<string, number>>({});
+  const [slowBrain, setSlowBrain] = useState<SlowBrainConfig>(() => loadSlowBrainConfig());
+  function updateSlowBrain(next: SlowBrainConfig) {
+    setSlowBrain(next);
+    saveSlowBrainConfig(next);
+  }
   const [wsFailCount, setWsFailCount] = useState(0);
   const [netConnType, setNetConnType] = useState<string | null>(() => {
     try {
@@ -297,6 +305,49 @@ export function FlightPage() {
     } catch {
       // ignore audio errors
     }
+  }
+
+  /** Play any Luna voice clip (alert or live dialog) with optional onEnded callback. */
+  function playLunaAnyClip(key: LunaAnyClipKey, onEnded?: () => void) {
+    if (!voiceOnRef.current) return;
+    if (typeof window === "undefined" || typeof Audio === "undefined") return;
+    try {
+      if (lunaAudioRef.current) {
+        lunaAudioRef.current.pause();
+        lunaAudioRef.current.currentTime = 0;
+      }
+      const audio = new Audio(lunaAnyClipUrl(lang, key));
+      audio.preload = "auto";
+      if (onEnded) {
+        audio.onended = () => onEnded();
+      }
+      lunaAudioRef.current = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === "function") p.catch(() => { onEnded?.(); });
+    } catch {
+      onEnded?.();
+    }
+  }
+
+  function stopLunaAudio() {
+    if (lunaAudioRef.current) {
+      lunaAudioRef.current.onended = null;
+      lunaAudioRef.current.pause();
+      lunaAudioRef.current.currentTime = 0;
+    }
+  }
+
+  function handleLunaVoiceAction(act: LunaVoiceAction) {
+    if (act.kind === "key") {
+      if (act.command === "cm_decoy") {
+        setShip((s) => ({ ...s, decoy: Math.max(0, s.decoy - 1) }));
+      } else if (act.command === "cm_noise") {
+        setShip((s) => ({ ...s, noise: Math.max(0, s.noise - 1) }));
+      }
+      sendKey(act.command);
+      return;
+    }
+    trigger(act.action);
   }
 
   function toggleLunaVoice() {
@@ -1401,6 +1452,8 @@ export function FlightPage() {
               </div>
             </div>
 
+            <LunaSlowBrainSettings config={slowBrain} lang={lang} onChange={updateSlowBrain} />
+
             <div className="ck-drawer-sec">
               <span className="ck-drawer-lbl">{L.language}</span>
               <div className="langs" role="group" aria-label={t.lang.label}>
@@ -1752,6 +1805,21 @@ export function FlightPage() {
                     <button type="button" className="mfd-chip-btn crit" data-testid="luna-missile-test" onClick={triggerTestMissileAlert}>{L.lunaMissileTest}</button>
                   </div>
                 </div>
+                <LunaVoicePanel
+                  ctx={{
+                    ship,
+                    actor,
+                    missileState: missileIsIncoming ? "MAJOR" : missileOn ? "MINOR" : "NONE",
+                    mode,
+                  }}
+                  lang={lang}
+                  voiceOn={voiceOn}
+                  slowBrain={slowBrain}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                  onPlayClip={playLunaAnyClip}
+                  onStopAudio={stopLunaAudio}
+                  onAction={handleLunaVoiceAction}
+                />
                 <div className="mfd-luna-feed deck-luna-feed">
                   {alerts.slice(0, 4).map((a) => (
                     <div key={a.id} className={"luna-msg is-" + a.level}>
