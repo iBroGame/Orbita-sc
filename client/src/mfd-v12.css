@@ -1296,3 +1296,47 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+
+.luna-brain-pill.is-listening {
+  background: rgba(56, 214, 245, 0.2);
+  color: #9beeff;
+  border-color: rgba(56, 214, 245, 0.55);
+}
+.luna-brain-pill.is-speaking {
+  background: rgba(255, 196, 76, 0.18);
+  color: #ffe2a4;
+  border-color: rgba(255, 196, 76, 0.5);
+}
+.luna-tag.is-debug {
+  background: rgba(143, 166, 188, 0.14);
+  color: #8fa6bc;
+  font-weight: 500;
+}
+.luna-stream-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  color: #9beeff;
+  animation: lunaBlink 0.9s steps(2, start) infinite;
+}
+@keyframes lunaBlink {
+  to { opacity: 0; }
+}
+.luna-perm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 214, 245, 0.35);
+  background: rgba(10, 22, 34, 0.85);
+}
+.luna-perm-text {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #d6f2ff;
+}
+.luna-perm-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

@@ -111,7 +111,11 @@
 - Аккаунтов и входа в RSI нет.
 - В коде интерфейса, моста и APK нет библиотек аналитики, трекинга или отправки отчётов об ошибках (проверено поиском по исходникам `client/src`, `bridge/orbita-bridge`, `android-app/app/src`).
 - Исходящие запросы в интернет, найденные в коде: проверка обновлений (мост и APK) и запрос цен UEX по номеру товара.
-- Разрешения APK: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES` (для обновления через системный установщик). См. [`AndroidManifest.xml`](../android-app/app/src/main/AndroidManifest.xml).
+- Разрешения APK: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES` (для обновления через системный установщик), `RECORD_AUDIO` (запрашивается в рантайме **только** когда пользователь включает голосовой режим Луны). См. [`AndroidManifest.xml`](../android-app/app/src/main/AndroidManifest.xml), [`NativeSpeechBridge.kt`](../android-app/app/src/main/java/com/aibrogame/orbita/NativeSpeechBridge.kt).
+- **Голосовой режим Луны и потоки данных:**
+  - Локальный контур (ответы по телеметрии и одиночные команды в игру) работает полностью на устройстве без отправки данных в сеть.
+  - Аудио с микрофона: в Android APK передаётся системному `SpeechRecognizer` Android (обычно Google Speech Services — на устройстве или через серверы Google в зависимости от версии Android и установленных офлайн-пакетов языка); в веб-версии — через Web Speech API браузера. На серверы «Орбиты» звук не отправляется.
+  - Опциональные фоновые ответы ИИ (выключены по умолчанию, только со своим API-ключом пользователя): при свободном вопросе устройство отправляет текст вопроса и JSON текущей телеметрии корабля напрямую на выбранный пользователем OpenAI-совместимый endpoint (или локальную Ollama) по SSE. Ключ хранится только в `localStorage` устройства.
 
 ## 10. Правила CIG
 
@@ -150,6 +154,6 @@ Versions: app 1.2.15, PC bridge 1.2.14.
 
 **Stored data.** PC: `%LOCALAPPDATA%\OrbitaBridge\` (`pin.txt`, `bridge.log`, unpacked assets and tray, `updated.json`); optional autostart value `OrbitaBridge` in `HKCU\...\CurrentVersion\Run`, off by default. Phone/browser: settings, pairing PIN and timers in local storage.
 
-**Accounts, analytics, data collection.** No accounts and no RSI login. No analytics, tracking or crash-reporting libraries were found in `client/src`, `bridge/orbita-bridge` or `android-app/app/src`. Outbound internet requests found in code: update checks and the UEX price lookup by commodity id. APK permissions: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES`.
+**Accounts, analytics, data collection.** No accounts and no RSI login. No analytics, tracking or crash-reporting libraries were found in `client/src`, `bridge/orbita-bridge` or `android-app/app/src`. Outbound internet requests found in code: update checks and the UEX price lookup by commodity id. APK permissions: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES`, and `RECORD_AUDIO` (requested at runtime only when the user enables Luna voice). **Luna voice data flow:** fast telemetry readouts and single-key commands run 100% locally; mic audio is handled by Android's system `SpeechRecognizer` (typically Google Speech Services, on-device or cloud depending on OS/offline packs) in the APK or browser Web Speech API on the web — never sent to Orbita servers. Optional streaming AI replies are off by default, use only the user's own key in `localStorage`, and send the question + live ship telemetry JSON directly to the user's chosen OpenAI-compatible provider (or local Ollama).
 
 **CIG terms.** [Telemetry API — RSI Developers](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/): "Use the Telemetry service for hardware integration and for companion applications and devices. Do not use it to automate gameplay, to gain an unfair advantage, to abuse the game or its players, or to hack the game."

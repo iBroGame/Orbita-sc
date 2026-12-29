@@ -633,3 +633,44 @@ export function buildSlowBrainSystemPrompt(ctx: LunaTelemetryContext, lang: "ru"
     `Telemetry: ${JSON.stringify(telemetry)}`,
   ].join("\n");
 }
+
+/** Human-readable action badge for user-facing UI (never raw KEY:/MFD: codes). */
+export function formatLunaVoiceActionLabel(action: LunaVoiceAction, lang: "ru" | "en"): string {
+  const ru = lang === "ru";
+  if (action.kind === "key") {
+    switch (action.command) {
+      case "cm_decoy":
+        return ru ? "нажала: Ловушки" : "pressed: Decoys";
+      case "cm_noise":
+        return ru ? "нажала: Помехи" : "pressed: Noise";
+      case "power_shields":
+        return ru ? "нажала: Энергия → Щиты" : "pressed: Power → Shields";
+      case "power_weapons":
+        return ru ? "нажала: Энергия → Оружие" : "pressed: Power → Weapons";
+      case "power_engines":
+        return ru ? "нажала: Энергия → Двигатели" : "pressed: Power → Engines";
+      case "power_reset":
+        return ru ? "нажала: Баланс энергии" : "pressed: Balance power";
+      default:
+        return ru ? "нажала клавишу" : "pressed key";
+    }
+  }
+  switch (action.action) {
+    case "v_toggle_landing_gear":
+      return ru ? "команда: Шасси" : "action: Landing gear";
+    case "v_toggle_vtol":
+      return ru ? "команда: Верт. тяга" : "action: VTOL";
+    case "v_lights_toggle":
+      return ru ? "команда: Освещение" : "action: Headlights";
+    case "v_atc_request":
+      return ru ? "команда: Запрос посадки" : "action: Landing request";
+    case "v_radar_ping_hold":
+      return ru ? "команда: Сканер" : "action: Radar ping";
+    case "v_doors_open_all":
+      return ru ? "команда: Открыть шлюзы" : "action: Open doors";
+    case "v_doors_close_all":
+      return ru ? "команда: Закрыть шлюзы" : "action: Close doors";
+    default:
+      return ru ? "команда отправлена" : "action sent";
+  }
+}

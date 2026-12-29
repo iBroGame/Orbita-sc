@@ -21,6 +21,7 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var updater: AppUpdater
+    private lateinit var speechBridge: NativeSpeechBridge
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,9 +91,22 @@ class MainActivity : AppCompatActivity() {
         }
         setContentView(webView)
 
+        speechBridge = NativeSpeechBridge(this, webView)
+
         // v1.2.15: in-app update check (at most once per ~6 h).
         updater = AppUpdater(this)
         updater.onAppStart()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (::speechBridge.isInitialized && speechBridge.onRequestPermissionsResult(requestCode, grantResults)) {
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
     @Deprecated("Deprecated in Java")
@@ -107,7 +121,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (::speechBridge.isInitialized) speechBridge.onHostPause()
         if (::webView.isInitialized) webView.onPause()
+    }
+
+    override fun onDestroy() {
+        if (::speechBridge.isInitialized) speechBridge.onHostDestroy()
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -167,6 +187,30 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun setUiLang(lang: String?) {
             if (::updater.isInitialized) updater.rememberLang(lang)
+        }
+
+        /** Native Android SpeechRecognizer bridge for Luna voice dialog. */
+        @JavascriptInterface
+        fun isSpeechAvailable(): Boolean =
+            ::speechBridge.isInitialized && speechBridge.isAvailable()
+
+        @JavascriptInterface
+        fun hasAudioPermission(): Boolean =
+            ::speechBridge.isInitialized && speechBridge.hasAudioPermission()
+
+        @JavascriptInterface
+        fun startSpeech(lang: String?, continuous: Boolean) {
+            if (::speechBridge.isInitialized) speechBridge.start(lang, continuous)
+        }
+
+        @JavascriptInterface
+        fun stopSpeech() {
+            if (::speechBridge.isInitialized) speechBridge.stop()
+        }
+
+        @JavascriptInterface
+        fun setSpeechPaused(paused: Boolean) {
+            if (::speechBridge.isInitialized) speechBridge.setEchoPaused(paused)
         }
     }
 }

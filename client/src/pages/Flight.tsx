@@ -307,25 +307,34 @@ export function FlightPage() {
     }
   }
 
-  /** Play any Luna voice clip (alert or live dialog) with optional onEnded callback. */
+  /** Play any Luna voice clip (alert or live dialog) with reliable onEnded callback for echo gating. */
   function playLunaAnyClip(key: LunaAnyClipKey, onEnded?: () => void) {
-    if (!voiceOnRef.current) return;
-    if (typeof window === "undefined" || typeof Audio === "undefined") return;
+    if (!voiceOnRef.current || typeof window === "undefined" || typeof Audio === "undefined") {
+      onEnded?.();
+      return;
+    }
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      onEnded?.();
+    };
     try {
       if (lunaAudioRef.current) {
+        lunaAudioRef.current.onended = null;
+        lunaAudioRef.current.onerror = null;
         lunaAudioRef.current.pause();
         lunaAudioRef.current.currentTime = 0;
       }
       const audio = new Audio(lunaAnyClipUrl(lang, key));
       audio.preload = "auto";
-      if (onEnded) {
-        audio.onended = () => onEnded();
-      }
+      audio.onended = done;
+      audio.onerror = done;
       lunaAudioRef.current = audio;
       const p = audio.play();
-      if (p && typeof p.catch === "function") p.catch(() => { onEnded?.(); });
+      if (p && typeof p.catch === "function") p.catch(done);
     } catch {
-      onEnded?.();
+      done();
     }
   }
 
@@ -344,10 +353,10 @@ export function FlightPage() {
       } else if (act.command === "cm_noise") {
         setShip((s) => ({ ...s, noise: Math.max(0, s.noise - 1) }));
       }
-      sendKey(act.command);
+      sendKey(act.command, { silent: true });
       return;
     }
-    trigger(act.action);
+    trigger(act.action, { silent: true });
   }
 
   function toggleLunaVoice() {
@@ -900,13 +909,15 @@ export function FlightPage() {
     return true;
   }
 
-  function trigger(action: MfdActionId) {
-    if (action === "v_doors_open_all" || action === "v_doors_close_all") playLunaClip("doors_toggle", { cooldownMs: 1000 });
-    else if (action === "v_radar_ping_hold") playLunaClip("radar_ping", { cooldownMs: 1500 });
-    else if (action === "v_toggle_landing_gear") playLunaClip(ship.gearDown ? "gear_up" : "gear_down", { cooldownMs: 1200 });
-    else if (action === "v_toggle_vtol") playLunaClip(ship.vtolOn ? "vtol_off" : "vtol_on", { cooldownMs: 1200 });
-    else if (action === "v_lights_toggle") playLunaClip(ship.lightsOn ? "lights_off" : "lights_on", { cooldownMs: 1200 });
-    else if (action === "v_power_toggle") playLunaClip(ship.powerOn ? "power_off" : "power_on", { cooldownMs: 1200 });
+  function trigger(action: MfdActionId, opts?: { silent?: boolean }) {
+    if (!opts?.silent) {
+      if (action === "v_doors_open_all" || action === "v_doors_close_all") playLunaClip("doors_toggle", { cooldownMs: 1000 });
+      else if (action === "v_radar_ping_hold") playLunaClip("radar_ping", { cooldownMs: 1500 });
+      else if (action === "v_toggle_landing_gear") playLunaClip(ship.gearDown ? "gear_up" : "gear_down", { cooldownMs: 1200 });
+      else if (action === "v_toggle_vtol") playLunaClip(ship.vtolOn ? "vtol_off" : "vtol_on", { cooldownMs: 1200 });
+      else if (action === "v_lights_toggle") playLunaClip(ship.lightsOn ? "lights_off" : "lights_on", { cooldownMs: 1200 });
+      else if (action === "v_power_toggle") playLunaClip(ship.powerOn ? "power_off" : "power_on", { cooldownMs: 1200 });
+    }
     if (sendBridgeAction(action)) return;
     if (action === "v_master_mode_cycle") { setMaster(ship.masterMode === "SCM" ? "NAV" : "SCM"); return; }
     pushLog(`TX [DEMO] ${action}`);
@@ -925,11 +936,13 @@ export function FlightPage() {
     pushLog(`TX [DEMO] ${cmd}`);
   }
   /** v1.2.13: one key press per tap via the bridge tray (stream-deck style). */
-  function sendKey(command: KeyCommand) {
-    if (command === "power_reset") playLunaClip("power_balanced", { cooldownMs: 1200 });
-    else if (command === "power_weapons") playLunaClip("power_weapons", { cooldownMs: 2500 });
-    else if (command === "power_shields") playLunaClip("power_shields", { cooldownMs: 2500 });
-    else if (command === "power_engines") playLunaClip("power_engines", { cooldownMs: 2500 });
+  function sendKey(command: KeyCommand, opts?: { silent?: boolean }) {
+    if (!opts?.silent) {
+      if (command === "power_reset") playLunaClip("power_balanced", { cooldownMs: 1200 });
+      else if (command === "power_weapons") playLunaClip("power_weapons", { cooldownMs: 2500 });
+      else if (command === "power_shields") playLunaClip("power_shields", { cooldownMs: 2500 });
+      else if (command === "power_engines") playLunaClip("power_engines", { cooldownMs: 2500 });
+    }
     if (mode === "bridge" && wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: "PressKey", command }));
       pushLog(`TX [KEY] ${command}`);

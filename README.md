@@ -116,6 +116,12 @@ npm run build
 ### Авто-тема MFD по производителю
 Стиль MFD автоматически подстраивается под производителя корабля из телеметрии: **Anvil, Drake, Aegis, Origin, RSI, Crusader, MISC/Mirai, Argo**. В демо-режиме корабль можно выбрать вручную в меню настроек (шестерёнка).
 
+### Живой голос Луны (вкладка «Луна»)
+- Мгновенные локальные ответы по телеметрии (< 1 мс) и одиночные команды (Ловушки, Помехи, приоритет энергии, шасси, VTOL, свет, сканер, запрос посадки, шлюзы — ровно 1 нажатие, без макросов; опасные команды голосом отключены).
+- Распознавание речи: в Android APK — через нативный `SpeechRecognizer` (разрешение `RECORD_AUDIO` запрашивается только при включении голоса; звук обрабатывается системной службой распознавания Android, обычно Google Speech — локально или на серверах Google в зависимости от ОС и офлайн-пакетов). В веб-версии — через Web Speech API браузера.
+- Эхо-гейт ставит микрофон на паузу, пока говорит Луна; перебивание кнопкой «Говорить» срабатывает сразу.
+- Фоновые ответы ИИ для свободных вопросов **выключены по умолчанию** и работают только со своим API-ключом пользователя (OpenAI, xAI, OpenRouter, локальная Ollama или свой OpenAI-совместимый endpoint): при включении текст вопроса и JSON телеметрии уходят напрямую выбранному провайдеру.
+
 ### Переключаемый MFD + тактильный пульт
 - Зона приборов — переключаемые экраны MFD: `SELF STATUS` (щиты и броня), `POWER` (питание и системы), `FUEL & NAV` (топливо и статус), `COMMS` (Луна).
 - Отдельный тактильный пульт с группами **Бой / Корабль / Системы / Луна**; авто-переключение Бой↔Корабль по SCM/NAV и выпущенному шасси.
@@ -243,6 +249,7 @@ Screenshots are from the [web version](https://office.aibrogame.com/orbita/) in 
 - MFD theme auto-adapts to the ship manufacturer: Anvil, Drake, Aegis, Origin, RSI, Crusader, MISC/Mirai, Argo.
 - Switchable MFD screens (Self Status, Power, Fuel & Nav, Comms) separated from a tactile control deck (Combat / Ship / Systems / Luna).
 - Mining and Salvage tabs include calculator tools and tactile decks wired to official SC 5.0 actions.
+- Live voice dialog with Luna (Luna tab): instant on-device telemetry readouts and whitelisted single-key commands (Decoys, Noise, power priority, landing gear, VTOL, headlights, radar ping, ATC request, doors; hazardous actions disabled by voice). Android APK uses native Android `SpeechRecognizer` (requests `RECORD_AUDIO` only when enabled; audio goes to the device's Android speech service, typically Google Speech); web uses browser Web Speech API. Optional streaming AI replies are **off by default**, require the user's own API key (stored in `localStorage`), and send only the question + live telemetry JSON directly to the user's chosen provider.
 - Data honesty: the SC 5.0 API v1 does not expose power pips, IR/EM signatures, component temperatures or rock scan data, and Orbita does not fake them.
 
 ### Security and privacy
