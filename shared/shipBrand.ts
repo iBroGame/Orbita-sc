@@ -164,6 +164,9 @@ export function nextDeckGroup(
   nextContext: "combat" | "ship",
 ): DeckGroup {
   if (prevContext === nextContext) return current;
+  // The Luna tab hosts the live voice dialog: never yank the pilot away from it
+  // (e.g. a voice "gear down" command would otherwise unmount the voice panel).
+  if (current === "luna") return current;
   if (manual && (current === "systems" || current === "luna")) return current;
   return nextContext;
 }

@@ -85,6 +85,7 @@ describe("control deck context switching", () => {
   it("keeps a manual Systems/Luna selection when the context changes and never changes without a context change", () => {
     expect(nextDeckGroup("systems", true, "combat", "ship")).toBe("systems");
     expect(nextDeckGroup("luna", true, "ship", "combat")).toBe("luna");
+    expect(nextDeckGroup("luna", false, "ship", "combat")).toBe("luna");
     expect(nextDeckGroup("ship", true, "combat", "combat")).toBe("ship");
   });
 });
