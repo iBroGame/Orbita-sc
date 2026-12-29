@@ -28,7 +28,7 @@
 
 ### Готовый exe (рекомендуется)
 
-Скачайте **Orbita Bridge v1.2.11** со страницы релиза: [Orbita Bridge v1.2.11](https://github.com/iBroGame/Orbita-sc/releases/tag/bridge-v1.2.11) (файл `orbita-bridge.exe`). Прямая ссылка: https://office.aibrogame.com/orbita-bridge.exe
+Скачайте **последнюю версию** со страницы релиза: [последний релиз Orbita](https://github.com/iBroGame/Orbita-sc/releases/latest) (файлы `orbita-bridge.exe` и APK для телефона). Мост дальше обновляется сам. Прямая ссылка: https://office.aibrogame.com/orbita-bridge.exe
 
 1. В Star Citizen включите **Game Telemetry** и **Game Telemetry Actions** (Options → Comms, FOIP & Head Tracking).
 2. Запустите `orbita-bridge.exe`. Если Windows SmartScreen покажет «Неизвестный издатель» / «Windows защитила ваш компьютер», это нормально: exe не подписан. Нажмите **«Подробнее» → «Выполнить в любом случае»**.
@@ -69,7 +69,7 @@ Orbita полностью бесплатна: все функции открыт
 ```bash
 npm install
 npm run build
-./build-apk.sh 1.2.1     # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
+./build-apk.sh 1.2.14    # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
 ```
 
 Подпись берётся из файла вне репозитория (`<path-to-keystore.env>` по умолчанию, см. `android-app/app/build.gradle.kts`). Никогда не коммитьте keystore и пароли.
@@ -105,7 +105,7 @@ Run locally: `npm install && npm test && npm run build && npm start`, then open 
 
 ## Windows PC bridge (exe)
 
-Download **Orbita Bridge v1.2.11** from the release page: [Orbita Bridge v1.2.11](https://github.com/iBroGame/Orbita-sc/releases/tag/bridge-v1.2.11) (`orbita-bridge.exe`). Direct link: https://office.aibrogame.com/orbita-bridge.exe
+Download the **latest version** from the release page: [latest Orbita release](https://github.com/iBroGame/Orbita-sc/releases/latest) (`orbita-bridge.exe` and the phone APK). The bridge then updates itself. Direct link: https://office.aibrogame.com/orbita-bridge.exe
 
 1. In Star Citizen, enable **Game Telemetry** and **Game Telemetry Actions** (Options → Comms, FOIP & Head Tracking).
 2. Run `orbita-bridge.exe`. If Windows SmartScreen shows "Unknown publisher" / "Windows protected your PC", this is expected (the exe is unsigned): click **"More info" → "Run anyway"**.
