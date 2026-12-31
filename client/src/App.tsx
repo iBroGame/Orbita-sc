@@ -5,6 +5,7 @@ import { FlightPage } from "./pages/Flight";
 import { MiningPage } from "./pages/Mining";
 import { SalvagePage } from "./pages/Salvage";
 import { useRefineryTimers } from "./state/timersStore";
+import { isHostedOrbita, routeHref, watchConnectivity } from "./pwa";
 
 export type RouteId = "flight" | "mining" | "salvage" | "about";
 
@@ -19,7 +20,7 @@ function readRoute(): RouteId {
 
 function go(event: { preventDefault: () => void }, route: RouteId) {
   event.preventDefault();
-  const next = route === "flight" ? "/#/" : `/#/${route}`;
+  const next = routeHref(route);
   history.pushState(null, "", next);
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
@@ -32,15 +33,11 @@ export function App() {
 
   useEffect(() => {
     const sync = () => setRoute(readRoute());
-    const onOnline = () => setOffline(false);
-    const onOffline = () => setOffline(true);
     window.addEventListener("popstate", sync);
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
+    const stop = watchConnectivity(setOffline);
     return () => {
       window.removeEventListener("popstate", sync);
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
+      stop();
     };
   }, []);
 
@@ -118,7 +115,7 @@ export function App() {
           <div className="side-foot-row">
             <LangSwitch lang={lang} setLang={setLang} label={t.lang.label} />
             <a
-              href="/#/about"
+              href={routeHref("about")}
               className="topbar-info"
               data-testid="nav-about-side"
               aria-current={route === "about" ? "page" : undefined}
@@ -136,7 +133,7 @@ export function App() {
           <Brand />
           <div className="topbar-right">
             <a
-              href="/#/about"
+              href={routeHref("about")}
               className="topbar-info"
               data-testid="nav-about-top"
               aria-current={route === "about" ? "page" : undefined}
@@ -152,7 +149,20 @@ export function App() {
         <TechLine />
       </header>
       <main id="main" className="content">
-        {offline ? <div className="banner">{t.shell.offline}</div> : null}
+        {offline ? (
+          isHostedOrbita() ? (
+            <div className="pwa-offline" role="status" data-testid="offline-banner">
+              <div>
+                <strong>{lang === "ru" ? "Нет подключения к сети" : "You're offline"}</strong>
+                {lang === "ru"
+                  ? "Приложение открыто из памяти устройства. Данные игры и обновления появятся, когда связь восстановится."
+                  : "The app is open from this device. Game data and updates will return when you reconnect."}
+              </div>
+            </div>
+          ) : (
+            <div className="banner">{t.shell.offline}</div>
+          )
+        ) : null}
         {route === "flight" ? <FlightPage /> : null}
         {route === "mining" ? <MiningPage /> : null}
         {route === "salvage" ? <SalvagePage /> : null}
@@ -170,7 +180,7 @@ export function App() {
 
 function Brand() {
   return (
-    <a className="brand" href="/#/" onClick={(event) => go(event, "flight")} aria-label="Orbita">
+    <a className="brand" href={routeHref("flight")} onClick={(event) => go(event, "flight")} aria-label="Orbita">
       <Mark />
       <span className="brand-stack">
         <span className="brand-name">ORBITA</span>
@@ -243,7 +253,7 @@ function NavLinks({
       {items.map((item) => (
         <a
           key={item.id}
-          href={item.id === "flight" ? "/#/" : `/#/${item.id}`}
+          href={routeHref(item.id)}
           data-testid={`nav-${item.id}`}
           aria-current={route === item.id ? "page" : undefined}
           onClick={(event) => go(event, item.id)}

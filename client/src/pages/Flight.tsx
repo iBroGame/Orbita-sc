@@ -1,3 +1,4 @@
+import { routeHref } from "../pwa";
 import { useEffect, useRef, useState } from "react";
 import {
   BRAND_LABELS,
@@ -1395,7 +1396,7 @@ export function FlightPage() {
                 <button type="button" className={showActionMaps ? "mfd-chip-btn is-on" : "mfd-chip-btn"} data-testid="toggle-actionmaps" onClick={() => { setShowActionMaps((v) => !v); setShowHauling(false); setSettingsOpen(false); }}>
                   {t.actionmaps.btn}{actionMaps.customCount > 0 ? " (" + actionMaps.customCount + ")" : ""}
                 </button>
-                <a href="/#/about" className="mfd-chip-btn" data-testid="nav-about-settings" onClick={(e) => { e.preventDefault(); setSettingsOpen(false); history.pushState(null, "", "/#/about"); window.dispatchEvent(new PopStateEvent("popstate")); }}>
+                <a href={routeHref("about")} className="mfd-chip-btn" data-testid="nav-about-settings" onClick={(e) => { e.preventDefault(); setSettingsOpen(false); history.pushState(null, "", routeHref("about")); window.dispatchEvent(new PopStateEvent("popstate")); }}>
                   {L.about}
                 </a>
               </div>
@@ -2396,7 +2397,7 @@ function ModeSlider({
 function ModeSwitcher({ labels }: { labels: { flight: string; mining: string; salvage: string } }) {
   const go = (route: string) => (e: { preventDefault: () => void }) => {
     e.preventDefault();
-    history.pushState(null, "", route === "flight" ? "/#/" : "/#/" + route);
+    history.pushState(null, "", routeHref(route));
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
   const items: Array<["flight" | "mining" | "salvage", string]> = [
@@ -2407,7 +2408,7 @@ function ModeSwitcher({ labels }: { labels: { flight: string; mining: string; sa
   return (
     <nav className="mfd-modes" aria-label="mode" data-testid="mfd-mode-switcher">
       {items.map(([id, label]) => (
-        <a key={id} href={id === "flight" ? "/#/" : "/#/" + id} aria-current={id === "flight" ? "page" : undefined} data-testid={"modes-" + id} onClick={go(id)}>
+        <a key={id} href={routeHref(id)} aria-current={id === "flight" ? "page" : undefined} data-testid={"modes-" + id} onClick={go(id)}>
           {label}
         </a>
       ))}

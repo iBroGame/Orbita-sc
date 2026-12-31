@@ -1,0 +1,116 @@
+/* Hosted web app: keep controls clear of the status bar, notch and Home Indicator. */
+html.orbita-web {
+  background: #07090d;
+  overscroll-behavior-y: none;
+}
+
+html.orbita-web.orbita-standalone body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.orbita-web .shell > .topbar {
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  padding-right: calc(16px + env(safe-area-inset-right, 0px));
+}
+
+html.orbita-web .shell > .tabbar {
+  padding: 6px calc(4px + env(safe-area-inset-right, 0px))
+    calc(6px + env(safe-area-inset-bottom, 0px))
+    calc(4px + env(safe-area-inset-left, 0px));
+}
+
+html.orbita-web .shell.route-flight > .content,
+html.orbita-web .shell.route-mining > .content,
+html.orbita-web .shell.route-salvage > .content {
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  padding-left: calc(8px + env(safe-area-inset-left, 0px));
+  padding-right: calc(8px + env(safe-area-inset-right, 0px));
+}
+
+html.orbita-web .shell.route-about > .content {
+  padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+
+html.orbita-web .ck-drawer {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-right: calc(14px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(14px + env(safe-area-inset-left, 0px));
+}
+
+html.orbita-web .ck-missile-overlay {
+  padding: calc(16px + env(safe-area-inset-top, 0px))
+    calc(16px + env(safe-area-inset-right, 0px))
+    calc(16px + env(safe-area-inset-bottom, 0px))
+    calc(16px + env(safe-area-inset-left, 0px));
+}
+
+html.orbita-web .ck-alert-banner {
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  max-width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px);
+  white-space: normal;
+  text-align: center;
+}
+
+html.orbita-web .sticky-sum {
+  top: env(safe-area-inset-top, 0px);
+}
+
+html.orbita-web .pwa-offline {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(240, 180, 41, 0.45);
+  border-radius: 12px;
+  background: #17150f;
+  color: #e8f1f6;
+  font-size: 13px;
+  line-height: 1.4;
+  position: relative;
+  z-index: 2;
+}
+
+html.orbita-web .pwa-offline::before {
+  content: "";
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #f0b429;
+}
+
+html.orbita-web .pwa-offline strong {
+  display: block;
+  color: #f0b429;
+  font-weight: 600;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  html.orbita-web .shell.route-flight > .content,
+  html.orbita-web .shell.route-mining > .content,
+  html.orbita-web .shell.route-salvage > .content {
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    padding-left: calc(6px + env(safe-area-inset-left, 0px));
+    padding-right: calc(6px + env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 980px) {
+  html.orbita-web .shell > .sidebar {
+    padding-top: calc(22px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  }
+
+  html.orbita-web .shell.route-about > .content {
+    padding-left: calc(28px + env(safe-area-inset-left, 0px));
+    padding-right: calc(28px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+}

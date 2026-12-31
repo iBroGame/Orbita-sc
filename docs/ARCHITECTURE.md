@@ -111,6 +111,7 @@
 - Аккаунтов и входа в RSI нет.
 - В коде интерфейса, моста и APK нет библиотек аналитики, трекинга или отправки отчётов об ошибках (проверено поиском по исходникам `client/src`, `bridge/orbita-bridge`, `android-app/app/src`).
 - Исходящие запросы в интернет, найденные в коде: проверка обновлений (мост и APK) и запрос цен UEX по номеру товара.
+- Публичная веб-версия office.aibrogame.com/orbita/ отправляет анонимный счётчик открытий на тот же сервер: платформа и режим запуска, без идентификаторов. См. раздел о веб-приложении в конце документа.
 - Разрешения APK: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES` (для обновления через системный установщик). См. [`AndroidManifest.xml`](../android-app/app/src/main/AndroidManifest.xml).
 
 ## 10. Правила CIG
@@ -150,6 +151,18 @@ Versions: app 1.2.15, PC bridge 1.2.14.
 
 **Stored data.** PC: `%LOCALAPPDATA%\OrbitaBridge\` (`pin.txt`, `bridge.log`, unpacked assets and tray, `updated.json`); optional autostart value `OrbitaBridge` in `HKCU\...\CurrentVersion\Run`, off by default. Phone/browser: settings, pairing PIN and timers in local storage.
 
-**Accounts, analytics, data collection.** No accounts and no RSI login. No analytics, tracking or crash-reporting libraries were found in `client/src`, `bridge/orbita-bridge` or `android-app/app/src`. Outbound internet requests found in code: update checks and the UEX price lookup by commodity id. APK permissions: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES`.
+**Accounts, analytics, data collection.** No accounts and no RSI login. No analytics, tracking or crash-reporting libraries were found in `client/src`, `bridge/orbita-bridge` or `android-app/app/src`. Outbound internet requests found in code: update checks and the UEX price lookup by commodity id. The public web version at office.aibrogame.com/orbita/ also sends an anonymous visit count to the same server (platform and browser/standalone mode, no identifier). APK permissions: `INTERNET`, `VIBRATE`, `REQUEST_INSTALL_PACKAGES`.
 
 **CIG terms.** [Telemetry API — RSI Developers](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/): "Use the Telemetry service for hardware integration and for companion applications and devices. Do not use it to automate gameplay, to gain an unfair advantage, to abuse the game or its players, or to hack the game."
+
+## Веб-приложение «Орбита» для iPhone
+
+По адресу https://office.aibrogame.com/orbita/ приложение можно добавить на экран «Домой»: Safari → «Поделиться» → «На экран "Домой"». Сборка `npm run build` автоматически создаёт версионный service worker с полным набором файлов для запуска без сети. Данные игры, API и подключения к мосту не кэшируются.
+
+Одна и та же сборка используется в APK и ПК-мосте, поэтому их `manifest.webmanifest` содержит относительные пути. Для публичного сайта nginx отдаёт по адресу `/orbita/manifest.webmanifest` файл `manifest-orbita.webmanifest` с путями `/orbita/`. Настройки nginx: [`deploy/orbita-pwa-http.conf`](../deploy/orbita-pwa-http.conf) (подключается в `http`) и [`deploy/orbita-pwa-location.conf`](../deploy/orbita-pwa-location.conf) (подключается в HTTPS-блок сервера). Значки и экраны запуска: `python3 scripts/make_pwa_assets.py`.
+
+### Анонимный счётчик посещений
+
+Только публичная веб-версия при каждом открытии отправляет запрос `/orbita/visit`. В отдельном журнале `/var/log/nginx/orbita-visits.log` сохраняются время, платформа (iOS, Android, desktop) и режим (браузер или приложение с экрана «Домой»). IP-адреса, cookies, идентификаторы посетителей и полная строка браузера в этот журнал не записываются. Журнал хранится 14 дней. APK и локальный ПК-мост этот счётчик не используют.
+
+Посмотреть статистику на сервере: `sudo orbita-visits` (исходный скрипт [`deploy/orbita-visits.py`](../deploy/orbita-visits.py)).
