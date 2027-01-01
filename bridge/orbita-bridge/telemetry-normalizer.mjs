@@ -221,6 +221,24 @@ function mapShields(s) {
   return { front: overall, rear: overall, left: overall, right: overall, overall };
 }
 
+/**
+ * Exterior doors / airlocks / ramps only. The SC 5.0 schema
+ * (sc.game.telemetry.v1, SDK sc-5.0.4/5.0.5) has a single aggregate
+ * VehicleDoorState { open_state, lock_state } for all doors, interior included,
+ * and no per-door or exterior-only field. Returns undefined unless a future
+ * schema adds an explicit exterior field, so the cockpit door alert never
+ * fires on interior doors.
+ */
+export function readExteriorDoorsOpen(doors) {
+  if (!doors || typeof doors !== "object") return undefined;
+  const d = doors;
+  const ext = d.exterior && typeof d.exterior === "object" ? d.exterior.open_state : undefined;
+  const v = d.exterior_open_state ?? ext;
+  if (v === 1 || v === "DOOR_OPEN_STATE_OPENED") return true;
+  if (v === 2 || v === "DOOR_OPEN_STATE_CLOSED") return false;
+  return undefined;
+}
+
 export function normalizeTelemetryFrame(raw, source = "sc50") {
   const header = raw.header || {};
   const game = raw.game || {};
@@ -335,6 +353,7 @@ export function normalizeTelemetryFrame(raw, source = "sc50") {
           : doors?.open_state === 2 || doors?.open_state === "DOOR_OPEN_STATE_CLOSED"
             ? false
             : undefined,
+      exteriorDoorsOpen: readExteriorDoorsOpen(doors),
       exteriorLocked:
         doors?.lock_state === 2 || doors?.lock_state === "DOOR_LOCK_STATE_LOCKED"
           ? true

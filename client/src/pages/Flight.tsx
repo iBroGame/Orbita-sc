@@ -63,6 +63,13 @@ import {
   formatEta,
   pickCockpitAlert,
   quantumProgressVisible,
+  doorAlertCondition,
+  stepDoorAlert,
+  doorAlertVisible,
+  takeDoorAnnouncement,
+  EMPTY_DOOR_ALERT,
+  DOOR_ALERT_DEBOUNCE_MS,
+  type DoorAlertState,
 } from "@shared/flightAlerts";
 import { money } from "../format";
 import { ActionMapsImport, loadStoredBindings } from "../components/ActionMapsImport";
@@ -209,6 +216,10 @@ export function FlightPage() {
   const [missileDismissed, setMissileDismissed] = useState(false);
   const [missileGraceVisible, setMissileGraceVisible] = useState(false);
   const missileGraceTimerRef = useRef<number | null>(null);
+  // Door alert: exterior doors only, debounced, announced by Luna at most once per open event.
+  const [liveExteriorDoorsOpen, setLiveExteriorDoorsOpen] = useState<boolean | null>(null);
+  const doorAlertRef = useRef<DoorAlertState>(EMPTY_DOOR_ALERT);
+  const [doorAlertReady, setDoorAlertReady] = useState(false);
   const prevTelemetryRef = useRef<{
     initialized: boolean;
     hullPct: number;
@@ -521,6 +532,7 @@ export function FlightPage() {
 
     if (pkt.vehicle) {
       const v = pkt.vehicle;
+      setLiveExteriorDoorsOpen(typeof v.exteriorDoorsOpen === "boolean" ? v.exteriorDoorsOpen : null);
       setShip((prev) => ({
         ...prev,
         shipName: v.shipName ?? prev.shipName,
@@ -1171,14 +1183,42 @@ export function FlightPage() {
   const cmDecoy = liveView ? cmDisplay(cmPeak.decoy, cmPeak.decoyPeak) : demoCmDisplay(ship.decoy, ship.decoyMax);
   const cmNoise = liveView ? cmDisplay(cmPeak.noise, cmPeak.noisePeak) : demoCmDisplay(ship.noise, ship.noiseMax);
 
-  // v1.2.10: one cockpit alert at a time (missile > low fuel > door open while moving).
+  // Door alert input: exterior doors/airlocks/ramps only. The aggregate doorsOpen
+  // counts interior doors (Igor: interior doors open, exterior closed -> false alarm),
+  // and SC 5.0 telemetry has no exterior-only field, so this is unknown and the alert stays off.
+  const doorAlertInput = {
+    exteriorDoorsOpen: liveView && typeof liveExteriorDoorsOpen === "boolean" ? liveExteriorDoorsOpen : null,
+    speedMs: known("speedMs") ? ship.speedMs : null,
+  };
+  const doorCond = doorAlertCondition(doorAlertInput);
+  useEffect(() => {
+    const evaluate = () => {
+      const now = Date.now();
+      let next = stepDoorAlert(doorAlertRef.current, doorCond, now);
+      const visible = doorAlertVisible(next, doorCond, now);
+      const taken = takeDoorAnnouncement(next, visible);
+      next = taken.state;
+      doorAlertRef.current = next;
+      setDoorAlertReady(visible);
+      // No Luna clip exists for "door open"; if one is added, play it only when taken.announce.
+      return { next, visible };
+    };
+    const { next, visible } = evaluate();
+    if (doorCond && !visible && next.sinceMs !== null) {
+      const wait = Math.max(0, DOOR_ALERT_DEBOUNCE_MS - (Date.now() - next.sinceMs)) + 20;
+      const id = window.setTimeout(evaluate, wait);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+  }, [doorCond]);
+
+  // v1.2.10: one cockpit alert at a time (missile > low fuel > exterior door open while moving).
   const cockpitAlert = pickCockpitAlert({
     missile: liveAnnunciators?.misl,
     hydroFuelPct: known("hydroFuelPct") ? ship.hydroFuelPct : null,
     qtFuelPct: known("qtFuelPct") ? ship.qtFuelPct : null,
-    doorsOpen: known("doorsOpen") ? ship.doorsOpen : null,
-    speedMs: known("speedMs") ? ship.speedMs : null,
-  });
+    ...doorAlertInput,
+  }, doorAlertReady);
   const liveMissileOn = cockpitAlert === "missile";
   const missileOn = liveMissileOn || testMissileAlert !== null;
   const missileIsIncoming =
