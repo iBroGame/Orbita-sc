@@ -25,8 +25,10 @@ describe("v1.2.10 alerts", () => {
     expect(pickCockpitAlert({ missile: "MAJOR_ON", hydroFuelPct: 5, doorsOpen: true, speedMs: 100 })).toBe("missile");
     expect(pickCockpitAlert({ hydroFuelPct: 15, doorsOpen: true, speedMs: 100 })).toBe("fuel");
     expect(pickCockpitAlert({ qtFuelPct: 10 })).toBe("fuel");
-    expect(pickCockpitAlert({ hydroFuelPct: 80, doorsOpen: true, speedMs: 40 })).toBe("door");
-    expect(pickCockpitAlert({ doorsOpen: true, speedMs: 2 })).toBe(null);
+    // Aggregate doorsOpen counts interior doors: never a door alert by itself.
+    expect(pickCockpitAlert({ hydroFuelPct: 80, doorsOpen: true, speedMs: 40 })).toBe(null);
+    expect(pickCockpitAlert({ hydroFuelPct: 80, doorsOpen: true, exteriorDoorsOpen: true, speedMs: 40 }, true)).toBe("door");
+    expect(pickCockpitAlert({ exteriorDoorsOpen: true, speedMs: 2 }, true)).toBe(null);
     expect(pickCockpitAlert({ doorsOpen: true, speedMs: null })).toBe(null);
     expect(pickCockpitAlert({})).toBe(null);
   });

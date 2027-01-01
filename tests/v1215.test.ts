@@ -11,9 +11,9 @@ describe("v1.2.15 in-app APK updater", () => {
   const activity = read("android-app/app/src/main/java/com/aibrogame/orbita/MainActivity.kt");
   const about = read("client/src/pages/About.tsx");
 
-  it("is version 1.2.15 / versionCode 17", () => {
-    expect(gradle).toContain("versionCode = 17");
-    expect(gradle).toContain('versionName = "1.2.15"');
+  it("is version 1.2.15.1 / versionCode 18", () => {
+    expect(gradle).toContain("versionCode = 18");
+    expect(gradle).toContain('versionName = "1.2.15.1"');
   });
 
   it("declares REQUEST_INSTALL_PACKAGES and a non-exported FileProvider", () => {

@@ -69,7 +69,7 @@ Orbita полностью бесплатна: все функции открыт
 ```bash
 npm install
 npm run build
-./build-apk.sh 1.2.15    # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
+./build-apk.sh 1.2.15.1    # нужен JDK 17 и Android SDK 34; ключ подписи задаётся вне репозитория
 ```
 
 Подпись берётся из файла вне репозитория (`<path-to-keystore.env>` по умолчанию, см. `android-app/app/build.gradle.kts`). Никогда не коммитьте keystore и пароли.
